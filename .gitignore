@@ -6,3 +6,12 @@
 !/.nojekyll
 !/.gitignore
 !/lamp-scene.js
+!/garden.html
+!/garden.css
+!/garden.js
+!/garden-store.js
+!/garden-supabase.js
+!/README.md
+!/images/
+/images/*
+!/images/plants/

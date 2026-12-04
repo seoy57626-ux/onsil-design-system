@@ -1,0 +1,320 @@
+/* =========================================================
+   온실 화면 (garden.html)
+   style.css의 토큰과 컴포넌트 위에 배치만 더합니다.
+   색, 간격, 글자, 모션은 모두 var(--*)만 씁니다.
+   ========================================================= */
+
+/* ---------- 3 · Component tokens · Plant ---------- */
+:root,
+[data-theme] {
+  --plant-bg: var(--card-media-bg);
+  --plant-leaf: var(--color-bg-accent);
+  --plant-line: var(--color-border-strong);
+  --plant-pot: var(--color-bg-inverse);
+  --plant-fruit: var(--color-bg-inverse);
+  --plant-cut: var(--card-media-bg);
+  --plant-label: var(--color-text-secondary);
+  --plant-grow-duration: calc(var(--motion-duration-cinematic) * 3);
+  --plant-fruit-size: 7%; /* 그림 칸 너비 기준 */
+
+  /* 시든 모습: 살짝 기울고 색이 바랩니다 */
+  --plant-wilt-tilt: -6deg;
+  --plant-wilt-saturate: 0.3;
+  --plant-wilt-opacity: 0.7;
+}
+
+/* ---------- Page ---------- */
+.garden {
+  padding-block: var(--space-2xl) var(--section-padding-y);
+}
+.garden [hidden] {
+  display: none;
+}
+.garden__nav {
+  display: flex;
+}
+@media (max-width: 767px) {
+  .garden__nav .btn--s {
+    padding-inline: var(--space-sm);
+  }
+}
+.garden__actions {
+  margin-top: var(--section-gap);
+}
+
+/* ---------- 1 · Pot picker ---------- */
+.pot-picker {
+  display: grid;
+  grid-template-columns: minmax(var(--space-0), 1fr);
+  gap: var(--grid-gutter);
+}
+.pot-choice {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.pot-choice:focus-visible {
+  border-color: var(--card-border-strong);
+}
+.pot-choice__media {
+  display: block;
+  background: var(--plant-bg);
+}
+@media (min-width: 768px) {
+  .pot-picker {
+    grid-template-columns: repeat(3, minmax(var(--space-0), 1fr));
+  }
+}
+
+/* ---------- 2 · Garden screen ---------- */
+.garden__grid {
+  display: grid;
+  gap: var(--space-xl);
+}
+.plant-card__media {
+  aspect-ratio: 1 / 1;
+  background: var(--plant-bg);
+}
+.garden__stages {
+  margin-top: var(--space-xl);
+}
+@media (min-width: 768px) {
+  .garden__stages {
+    grid-template-columns: repeat(4, minmax(var(--space-0), 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .garden__grid {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+}
+
+/* Gauge */
+.gauge {
+  display: grid;
+  gap: var(--space-xs);
+}
+.gauge__row {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.gauge__track {
+  height: var(--space-sm);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+.gauge__fill {
+  height: 100%;
+  background: var(--color-bg-inverse);
+  transform-origin: left center;
+  transform: scaleX(var(--gauge, 0));
+  transition: transform var(--motion-duration-cinematic) var(--motion-ease-standard);
+}
+.gauge.is-falling .gauge__fill {
+  background: var(--color-text-secondary);
+}
+
+/* Lamp readings */
+.readings {
+  display: grid;
+}
+.readings > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-block: var(--space-xs);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-hairline);
+}
+.readings dd {
+  margin: var(--space-0);
+  font-variant-numeric: tabular-nums;
+}
+.card-hud[data-lamp="on"] .card-hud__header {
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-accent);
+}
+
+/* ---------- Plant figure ---------- */
+.plant-box {
+  position: absolute;
+  inset: var(--space-0);
+}
+.plant {
+  position: absolute;
+  inset: var(--space-0);
+  transform-origin: 50% 95%;
+  transition:
+    transform var(--motion-duration-cinematic) var(--motion-ease-drift),
+    filter var(--motion-duration-cinematic) var(--motion-ease-drift);
+}
+.plant.is-wilting {
+  transform: rotate(var(--plant-wilt-tilt));
+  filter: saturate(var(--plant-wilt-saturate)) opacity(var(--plant-wilt-opacity));
+}
+.plant__body {
+  position: absolute;
+  inset: var(--space-0);
+  transform-origin: 50% 95%;
+  transform: scale(var(--plant-scale, 1));
+  filter: saturate(var(--plant-saturate, 1)) opacity(var(--plant-tone, 1));
+  transition:
+    transform var(--plant-grow-duration) var(--motion-ease-drift),
+    filter var(--plant-grow-duration) var(--motion-ease-drift);
+}
+.plant__layer {
+  position: absolute;
+  inset: var(--space-0);
+  transform-origin: 50% 95%;
+}
+.plant__layer > img,
+.plant__layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.plant__layer.is-entering {
+  animation: plant-grow-in var(--plant-grow-duration) var(--motion-ease-drift) both;
+}
+.plant__layer.is-leaving {
+  animation: plant-grow-out var(--plant-grow-duration) var(--motion-ease-drift) both;
+}
+/* 새 그림은 화분에서 위로 차오르고, 이전 그림은 천천히 사라집니다. 화분은 움직이지 않습니다. */
+@keyframes plant-grow-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes plant-grow-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Fruit overlay: 개수는 garden.js가 점수로 정합니다 */
+.plant__fruits {
+  position: absolute;
+  inset: var(--space-0);
+  pointer-events: none;
+}
+.plant__fruit {
+  position: absolute;
+  width: var(--plant-fruit-size);
+  aspect-ratio: 1 / 1;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  background: var(--plant-fruit);
+  transition:
+    scale var(--motion-duration-cinematic) var(--motion-ease-drift),
+    opacity var(--motion-duration-cinematic) var(--motion-ease-drift);
+}
+.plant__fruit.is-image {
+  border-radius: var(--radius-none);
+  background: none;
+  object-fit: contain;
+}
+.plant__fruit.is-hidden {
+  scale: 0;
+  opacity: 0;
+}
+
+/* Placeholder drawing (그림 파일이 없을 때) */
+.ph-pot {
+  fill: var(--plant-pot);
+}
+.ph-stem {
+  fill: none;
+  stroke: var(--plant-line);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+.ph-trunk {
+  fill: none;
+  stroke: var(--plant-pot);
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.ph-leaf {
+  fill: var(--plant-leaf);
+  stroke: var(--plant-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.ph-cut {
+  stroke: var(--plant-cut);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.ph-label {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  fill: var(--plant-label);
+  text-anchor: middle;
+}
+
+/* ---------- 3 · Collection ---------- */
+.garden__shelf .card-project__media {
+  aspect-ratio: 1 / 1;
+  background: var(--plant-bg);
+}
+.garden__empty {
+  color: var(--color-text-secondary);
+}
+
+/* ---------- 실시간 (Supabase) ---------- */
+.garden[data-mode="receive"] [data-send-only] {
+  display: none;
+}
+.card-hud[data-sync="on"] .card-hud__header {
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-accent);
+}
+.garden__mode-link {
+  align-self: flex-start;
+}
+
+/* ---------- 4 · QR ---------- */
+.garden__qr {
+  margin-top: var(--section-padding-y);
+}
+.qr-card {
+  grid-column: 1 / -1;
+  margin: var(--space-0);
+  justify-self: start;
+}
+.qr {
+  width: calc(var(--space-6xl) + var(--space-4xl));
+  aspect-ratio: 1 / 1;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.qr-card a {
+  color: var(--card-meta);
+  text-transform: none;
+  word-break: break-all;
+}
+@media (min-width: 768px) {
+  .qr-card {
+    grid-column: 3 / -1;
+  }
+}
+@media (min-width: 1280px) {
+  .qr-card {
+    grid-column: 4 / -1;
+  }
+}

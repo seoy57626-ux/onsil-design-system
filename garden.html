@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>온실 화면 · 온실 (溫室)</title>
+    <meta name="description" content="램프의 온도와 습도로 화분을 키우는 온실 화면" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Silkscreen&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css?v=onsil4" />
+    <link rel="stylesheet" href="garden.css?v=garden6" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="container nav__inner">
+        <a class="nav__logo t-tech-label" href="index.html">Onsil™</a>
+        <nav class="nav__links garden__nav" aria-label="온실 화면">
+          <a class="btn btn--utility btn--s" href="index.html">[ 컨셉 ]</a>
+          <button class="btn btn--utility btn--s" type="button" data-go="garden">[ 온실 ]</button>
+          <button class="btn btn--utility btn--s" type="button" data-go="collection">[ 컬렉션 ]</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="garden">
+      <!-- 1 · 화분 고르기 -->
+      <section class="container" data-view="pick" aria-labelledby="pick-title">
+        <div class="grid section__head">
+          <p class="section__label t-mono-m">[ 01 · Pot ]</p>
+          <div class="section__titles">
+            <h1 id="pick-title" class="t-h1">Pick a pot</h1>
+            <p class="t-heading-kr">화분을 하나 고르세요</p>
+            <p class="section__lead t-body-kr">새싹부터 시작해요. 램프의 온도와 습도에 따라 품종이 갈려요.</p>
+          </div>
+        </div>
+
+        <ul class="pot-picker" aria-label="화분">
+          <li>
+            <button class="card-project pot-choice" type="button" data-pick="tropical">
+              <span class="card-project__media pot-choice__media">
+                <span class="plant-box" data-preview="tropical"></span>
+                <span class="card-project__index t-mono-s">[ 01 ]</span>
+              </span>
+              <span class="card-project__content">
+                <span class="card-project__meta t-mono-s"><span>빠르게 자람</span><span>30~32°C</span></span>
+                <span class="card-project__title t-h3">열대</span>
+                <span class="card-project__desc t-body-s">따뜻하고 습한 곳을 좋아해요.</span>
+                <span class="tags t-mono-s"><span class="tag">몬스테라</span><span class="tag">알로카시아</span></span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="card-project pot-choice" type="button" data-pick="bonsai">
+              <span class="card-project__media pot-choice__media">
+                <span class="plant-box" data-preview="bonsai"></span>
+                <span class="card-project__index t-mono-s">[ 02 ]</span>
+              </span>
+              <span class="card-project__content">
+                <span class="card-project__meta t-mono-s"><span>천천히 자람</span><span>27~29°C</span></span>
+                <span class="card-project__title t-h3">분재</span>
+                <span class="card-project__desc t-body-s">선선하고 습도가 알맞은 곳을 좋아해요.</span>
+                <span class="tags t-mono-s"><span class="tag">단풍</span><span class="tag">소나무</span></span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button class="card-project pot-choice" type="button" data-pick="fruit">
+              <span class="card-project__media pot-choice__media">
+                <span class="plant-box" data-preview="fruit"></span>
+                <span class="card-project__index t-mono-s">[ 03 ]</span>
+              </span>
+              <span class="card-project__content">
+                <span class="card-project__meta t-mono-s"><span>보통으로 자람</span><span>29~31°C</span></span>
+                <span class="card-project__title t-h3">열매</span>
+                <span class="card-project__desc t-body-s">같은 온도가 오래 이어지면 좋아해요.</span>
+                <span class="tags t-mono-s"><span class="tag">토마토</span><span class="tag">딸기</span></span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 2 · 온실 -->
+      <section class="container" data-view="garden" hidden aria-labelledby="garden-title">
+        <div class="grid section__head">
+          <p class="section__label t-mono-m">[ 02 · Garden ]</p>
+          <div class="section__titles">
+            <h1 id="garden-title" class="t-h1">Garden</h1>
+            <p class="t-heading-kr" data-out="heading">열대 화분</p>
+            <p class="section__lead t-body-kr">2초마다 환경을 읽고 게이지를 채워요. 게이지가 다 차면 다음 단계로 자라요.</p>
+          </div>
+        </div>
+
+        <div class="screen" data-stage="sprout" data-screen>
+          <div class="screen__bar t-mono-s">
+            <span data-out="bar-title">온실 화면 · 열대</span>
+            <span data-out="bar-source">슬라이더</span>
+          </div>
+
+          <div class="screen__body">
+            <div class="garden__grid">
+              <article class="card-project plant-card">
+                <div class="card-project__media plant-card__media">
+                  <div class="plant-box" data-plant-box></div>
+                  <span class="card-project__index t-mono-s" data-out="plant-index">[ 01 · 새싹 ]</span>
+                </div>
+                <div class="card-project__content">
+                  <div class="card-project__meta t-mono-s">
+                    <span data-out="plant-meta">열대 · 품종 미정</span>
+                    <span data-out="plant-time">00:00</span>
+                  </div>
+                  <h2 class="card-project__title t-h3" data-out="plant-title">새싹</h2>
+
+                  <div class="gauge" data-gauge>
+                    <div class="gauge__row t-mono-s">
+                      <span>[ 성장 ]</span>
+                      <span data-out="gauge-num">0%</span>
+                    </div>
+                    <div
+                      class="gauge__track"
+                      role="progressbar"
+                      aria-label="다음 단계까지"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="0"
+                      data-gauge-bar
+                    >
+                      <div class="gauge__fill"></div>
+                    </div>
+                  </div>
+
+                  <p class="card-project__desc t-body-s" aria-live="polite" data-out="plant-note">환경을 읽는 중이에요.</p>
+                  <div class="tags t-mono-s" data-out="likes"></div>
+                </div>
+              </article>
+
+              <div class="screen__panel">
+                <div class="card-inverse readout">
+                  <span class="card-inverse__tag t-mono-s">화면 온도</span>
+                  <div class="readout__row">
+                    <p class="card-inverse__metric t-tech-display"><span data-out="screen-temp">27.0</span><span class="unit">°C</span></p>
+                    <p class="readout__stage t-pixel" data-out="stage-num">01</p>
+                  </div>
+                  <p class="t-body-s">습도 지수 <span data-out="hum-index-short">50</span> · 맞음 <span data-out="score-short">0.00</span></p>
+                </div>
+
+                <div class="card-hud">
+                  <div class="card-hud__header t-mono-s">
+                    <span data-out="lamp-title">램프 · DHT22</span>
+                    <span data-out="lamp-state">끊김</span>
+                  </div>
+                  <div class="card-hud__body">
+                    <dl class="readings">
+                      <div><dt class="t-mono-s">실제 온도</dt><dd class="card-hud__text" data-out="real-temp">24.0°C</dd></div>
+                      <div><dt class="t-mono-s">화면 온도</dt><dd class="card-hud__text" data-out="screen-temp-full">27.0°C</dd></div>
+                      <div><dt class="t-mono-s">습도</dt><dd class="card-hud__text" data-out="hum">50%</dd></div>
+                      <div><dt class="t-mono-s">습도 지수</dt><dd class="card-hud__text" data-out="hum-index">50</dd></div>
+                    </dl>
+                    <div class="presets" data-send-only>
+                      <button class="btn btn--secondary btn--s" type="button" data-connect>램프 연결</button>
+                    </div>
+                    <p class="card-hud__meta t-mono-s" aria-live="polite" data-out="lamp-note" data-send-only>9600bps · 크롬에서 연결해요</p>
+                  </div>
+                </div>
+
+                <div class="card-hud" data-sync-card>
+                  <div class="card-hud__header t-mono-s">
+                    <span data-out="sync-title">실시간 · 보내기</span>
+                    <span data-out="sync-state">꺼짐</span>
+                  </div>
+                  <div class="card-hud__body">
+                    <dl class="readings">
+                      <div><dt class="t-mono-s" data-out="sync-label-1">보내는 값</dt><dd class="card-hud__text" data-out="sync-value-1">슬라이더</dd></div>
+                      <div><dt class="t-mono-s" data-out="sync-label-2">마지막 보냄</dt><dd class="card-hud__text" data-out="sync-value-2">없음</dd></div>
+                    </dl>
+                    <div class="presets" data-send-only>
+                      <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-send>[ 온도 보내기 ]</button>
+                      <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-autotest>[ 자동 테스트 ]</button>
+                    </div>
+                    <p class="card-hud__meta t-mono-s" aria-live="polite" data-out="sync-note">켜면 2초마다 Supabase로 보내요.</p>
+                    <a class="btn btn--utility btn--s garden__mode-link" href="garden.html?mode=receive" data-mode-link hidden>[ 받기 모드로 열기 ]</a>
+                  </div>
+                </div>
+
+                <div class="field" data-send-only>
+                  <label class="field__label t-mono-m" for="temp">[ 실제 온도 ]</label>
+                  <div class="field__control">
+                    <input class="range" id="temp" type="range" aria-describedby="temp-help" />
+                    <output class="field__value" for="temp" data-out="temp-field">24.0°C</output>
+                  </div>
+                  <p class="field__helper t-caption" id="temp-help" data-out="temp-help">램프가 없을 때 쓰는 값이에요.</p>
+                </div>
+
+                <div class="field" data-send-only>
+                  <label class="field__label t-mono-m" for="hum">[ 실제 습도 ]</label>
+                  <div class="field__control">
+                    <input class="range" id="hum" type="range" aria-describedby="hum-help" />
+                    <output class="field__value" for="hum" data-out="hum-field">50%</output>
+                  </div>
+                  <p class="field__helper t-caption" id="hum-help" data-out="hum-help">램프가 없을 때 쓰는 값이에요.</p>
+                </div>
+
+                <div class="presets">
+                  <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-demo>[ 데모 속도 ]</button>
+                  <button class="btn btn--utility btn--s" type="button" data-restart>[ 화분 다시 고르기 ]</button>
+                </div>
+
+                <div class="card-inverse" data-done hidden>
+                  <span class="card-inverse__tag t-mono-s">완성</span>
+                  <p class="t-heading-kr" data-out="done-title">몬스테라</p>
+                  <p class="t-body-s" data-out="done-note">다 자랐어요.</p>
+                  <div class="presets">
+                    <button class="btn btn--primary" type="button" data-save>컬렉션에 담기</button>
+                    <button class="btn btn--utility btn--s" type="button" data-go="collection" hidden data-after-save>[ 컬렉션 보기 ]</button>
+                    <button class="btn btn--utility btn--s" type="button" data-new hidden data-after-save>[ 새 화분 ]</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ol class="stage-scale garden__stages" aria-label="성장 단계">
+              <li data-stage-step="1"><span class="t-mono-s">01</span><span class="t-body-s">새싹</span></li>
+              <li data-stage-step="2"><span class="t-mono-s">02</span><span class="t-body-s">어린 식물</span></li>
+              <li data-stage-step="3"><span class="t-mono-s">03</span><span class="t-body-s" data-out="stage3-name">자람</span></li>
+              <li data-stage-step="4"><span class="t-mono-s">04</span><span class="t-body-s">완성</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · 컬렉션 -->
+      <section class="container" data-view="collection" hidden aria-labelledby="collection-title">
+        <div class="grid section__head">
+          <p class="section__label t-mono-m">[ 03 · Collection ]</p>
+          <div class="section__titles">
+            <h1 id="collection-title" class="t-h1">Collection</h1>
+            <p class="t-heading-kr">모은 식물</p>
+            <p class="section__lead t-body-kr" data-out="collection-lead">아직 모은 식물이 없어요.</p>
+          </div>
+        </div>
+        <ul class="shelf garden__shelf" aria-label="모은 식물" data-collection></ul>
+        <div class="presets garden__actions">
+          <button class="btn btn--secondary" type="button" data-go="garden">온실로 돌아가기</button>
+        </div>
+      </section>
+
+      <!-- 4 · 휴대폰으로 보기 -->
+      <section class="section garden__qr" aria-labelledby="qr-title">
+        <div class="container">
+          <div class="grid section__head">
+            <p class="section__label t-mono-m">[ 04 · Phone ]</p>
+            <div class="section__titles">
+              <h2 id="qr-title" class="t-h1">On your phone</h2>
+              <p class="t-heading-kr">휴대폰으로 보기</p>
+              <p class="section__lead t-body-kr">QR을 찍으면 휴대폰에서 받기 모드로 열려요. 노트북이 보내는 온도로 각자 화분을 키워요.</p>
+            </div>
+          </div>
+          <div class="grid">
+            <figure class="card-hud qr-card">
+              <div class="card-hud__header t-mono-s">
+                <span>QR · garden.html</span>
+                <span aria-hidden="true">×</span>
+              </div>
+              <div class="card-hud__body">
+                <div class="qr" data-qr role="img" aria-label="온실 화면 주소로 가는 QR 코드"></div>
+                <figcaption class="card-hud__meta t-mono-s"><a data-qr-link href="#"></a></figcaption>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" data-theme="dark">
+      <div class="container footer__inner">
+        <p class="footer__logo t-tech-label">Onsil™</p>
+        <nav class="footer__links" aria-label="푸터">
+          <a class="btn btn--utility btn--s" href="index.html">[ 컨셉 ]</a>
+          <button class="btn btn--utility btn--s" type="button" data-go="collection">[ 컬렉션 ]</button>
+        </nav>
+        <p class="t-mono-s">온실 (溫室) · 2026</p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" defer></script>
+    <script src="garden-supabase.js?v=garden6" defer></script>
+    <script src="garden-store.js?v=garden6" defer></script>
+    <script src="garden.js?v=garden6" defer></script>
+  </body>
+</html>
