@@ -51,7 +51,7 @@
       fruit: [1, 6], // 열매 개수 범위
     },
 
-    // 카테고리. demoSeconds = 점수 1로 새싹부터 완성까지 걸리는 시간(초, 데모 속도)
+    // 카테고리. demoSeconds = 점수 1로 새싹부터 완성까지 걸리는 시간(초, 데모 속도). 4단계 기준이라 한 단계는 demoSeconds의 1/3입니다
     categories: {
       tropical: {
         name: "열대",
@@ -72,7 +72,7 @@
         hum: [40, 60],
         humFalloff: 25,
         likes: ["화면 27~29°C", "습도 지수 40~60"],
-        pick: { by: "avgScreenTemp", atMost: 28, yes: "maple", no: "pine" },
+        pick: { by: "avgScreenTemp", atMost: 28, yes: "plum", no: "pine" },
       },
       fruit: {
         name: "열매",
@@ -83,18 +83,56 @@
         streakFullSeconds: 40, // 범위에 이만큼 머물면 보너스가 다 찹니다
         streakFloor: 0.6, // 막 범위에 들어왔을 때의 비율
         likes: ["화면 29~31°C", "오래 유지할수록 좋음"],
-        pick: { by: "longestStreak", atLeastSeconds: 60, yes: "tomato", no: "strawberry" },
+        pick: { by: "longestStreak", atLeastSeconds: 60, yes: "lemon", no: "strawberry" },
       },
     },
 
+    // 품종. 3단계부터는 품종 단계를 따릅니다. stages가 없으면 자람({키}_grow), 완성({키}_done) 두 단계예요.
+    // fruit: true 이면 점수에 따라 열매 개수가 달라집니다 (fruitSlots 자리에 얹음).
     varieties: {
       monstera: { name: "몬스테라", category: "tropical" },
       alocasia: { name: "알로카시아", category: "tropical" },
-      maple: { name: "단풍", category: "bonsai" },
+      plum: { name: "매화", category: "bonsai" },
       pine: { name: "소나무", category: "bonsai" },
-      tomato: { name: "토마토", category: "fruit", fruit: true },
+      lemon: {
+        name: "레몬",
+        category: "fruit",
+        stageSeconds: 45, // 단계가 많아서 3단계부터는 한 단계를 조금 짧게 (열매 카테고리 기본은 70초)
+        // image가 작은 조각 그림(fullMinWidth 미만)이면 base 그림 위에 slots 자리마다 얹습니다.
+        // image가 800px 그림이면 그 그림만 씁니다. piece는 큰 그림 위에 덧얹을 조각 그림입니다.
+        // slots: [가로 %, 세로 %], size: 그림 칸 너비 대비 조각 크기
+        stages: [
+          { name: "성장", image: "lemon_grow" },
+          {
+            name: "꽃",
+            image: "lemon_flower",
+            base: "lemon_grow",
+            size: 9,
+            note: "꽃이 피었어요.",
+            slots: [[33, 44], [47, 36], [62, 41], [70, 53], [38, 58], [56, 55]],
+          },
+          {
+            name: "열매",
+            image: "lemon_fruit",
+            base: "lemon_done",
+            size: 11,
+            note: "열매가 맺혔어요.",
+            slots: [[34, 45], [58, 38], [47, 55]],
+          },
+          {
+            name: "완성",
+            image: "lemon_done",
+            piece: "lemon_fruit",
+            size: 11,
+            slots: [[34, 45], [58, 38], [47, 55], [70, 47], [40, 27]],
+          },
+        ],
+      },
       strawberry: { name: "딸기", category: "fruit", fruit: true },
     },
+
+    // 예전 품종 (컬렉션에 남은 기록의 이름만 보여 줍니다)
+    retired: { maple: "단풍", tomato: "토마토" },
 
     // 실시간 (Supabase readings 테이블)
     sync: {
@@ -107,15 +145,19 @@
     // 화면 아래 QR이 가리키는 주소
     qrUrl: "https://seoy57626-ux.github.io/onsil-design-system/garden.html",
 
-    stages: ["새싹", "어린 식물", "자람", "완성"],
+    stages: ["새싹", "어린 식물"], // 1~2단계. 3단계부터는 품종 단계
     screenStages: ["sprout", "leaf", "bud", "bloom"], // style.css의 화면 배경 단계
 
     // 그림 파일. 없으면 임시 그림이 나옵니다.
-    images: { dir: "images/plants", ext: "png" },
+    images: {
+      dir: "images/plants",
+      ext: "png",
+      fullMinWidth: 400, // 이보다 좁은 그림은 단계 그림이 아니라 얹는 조각 그림으로 봅니다
+      sprout: { tropical: "sprout_3", bonsai: "sprout_1", fruit: "sprout_2" }, // 카테고리별 새싹
+    },
 
-    // 열매 자리 (그림 안에서 가로 %, 세로 %)
+    // 점수에 따라 개수가 달라지는 열매 자리 (그림 안에서 가로 %, 세로 %)
     fruitSlots: {
-      tomato: [[46, 58], [56, 52], [47, 45], [56, 37], [45, 32], [54, 28]],
       strawberry: [[29, 83], [72, 83], [33, 75], [68, 75], [42, 71], [58, 71]],
     },
   };
@@ -179,6 +221,26 @@
     if (p.by === "avgScreenTemp") return early.screenT / early.ticks <= p.atMost ? p.yes : p.no;
     if (p.by === "longestStreak") return early.longest >= p.atLeastSeconds * slowFactor() ? p.yes : p.no;
     return p.no;
+  }
+
+  // 품종이 갈린 뒤 단계 목록
+  function varietyStages(variety) {
+    const v = CONFIG.varieties[variety];
+    return (v && v.stages) || [
+      { name: "자람", image: `${variety}_grow` },
+      { name: "완성", image: `${variety}_done` },
+    ];
+  }
+  const stageNames = (pot) => [...CONFIG.stages, ...(pot.variety ? varietyStages(pot.variety) : varietyStages("")).map((x) => x.name)];
+  const lastStage = (pot) => stageNames(pot).length;
+  const isDone = (pot) => pot.stage >= lastStage(pot);
+
+  // 단계마다 보여 줄 그림
+  function stageSpec(cat, stage, variety) {
+    if (stage <= 1) return { image: CONFIG.images.sprout[cat] || "sprout" };
+    if (stage === 2) return { image: `${cat}_young` };
+    const list = varietyStages(variety);
+    return list[Math.min(stage - 3, list.length - 1)];
   }
 
   /* =========================================================
@@ -249,7 +311,7 @@
   const fruitCount = (pot) => {
     const [lo, hi] = CONFIG.look.fruit;
     const n = Math.round(lo + (hi - lo) * quality(pot));
-    return pot.stage >= 4 ? n : Math.ceil(n / 2);
+    return isDone(pot) ? n : Math.ceil(n / 2);
   };
 
   /* =========================================================
@@ -258,7 +320,7 @@
   function tick() {
     const pot = state.pot;
     const e = env();
-    if (!pot || pot.stage >= 4) return render(e);
+    if (!pot || isDone(pot)) return render(e);
     pot.waiting = Boolean(e.waiting);
     if (pot.waiting) return render(e); // 받기 모드에서 새 값이 없으면 멈춥니다
 
@@ -284,7 +346,9 @@
       pot.early.longest = Math.max(pot.early.longest, pot.streak);
     }
 
-    const perStage = (c.demoSeconds / 3) * slowFactor();
+    const v = pot.variety && CONFIG.varieties[pot.variety];
+    const stageSeconds = pot.stage >= 3 && v && v.stageSeconds ? v.stageSeconds : c.demoSeconds / 3;
+    const perStage = stageSeconds * slowFactor();
     let delta = 0;
     if (score >= g.growFrom) delta = (sec / perStage) * score;
     else if (score < g.shrinkBelow) delta = -g.shrinkPerTick / slowFactor();
@@ -296,7 +360,7 @@
       if (pot.stage === 2) pot.variety = pickVariety(pot);
       pot.stage += 1;
       pot.gauge = 0;
-      if (pot.stage === 4) pot.wilting = false;
+      if (isDone(pot)) pot.wilting = false;
     }
     render(e);
   }
@@ -305,25 +369,21 @@
      5 · 그림 (파일이 있으면 파일, 없으면 임시 그림)
      ========================================================= */
   const imageCache = new Map();
+  // 그림이 있으면 { src, width }, 없으면 null
   function findImage(name) {
+    if (!name) return Promise.resolve(null);
     if (!imageCache.has(name)) {
       imageCache.set(
         name,
         new Promise((resolve) => {
           const img = new Image();
-          img.onload = () => resolve(img.src);
+          img.onload = () => resolve({ src: img.src, width: img.naturalWidth });
           img.onerror = () => resolve(null);
           img.src = `${CONFIG.images.dir}/${name}.${CONFIG.images.ext}`;
         })
       );
     }
     return imageCache.get(name);
-  }
-
-  function imageName(cat, stage, variety) {
-    if (stage <= 1) return "sprout";
-    if (stage === 2) return `${cat}_young`;
-    return `${variety}_${stage === 3 ? "grow" : "done"}`;
   }
 
   // 임시 그림 조각 (200 × 200 칸 안에 그립니다)
@@ -373,10 +433,10 @@
     alocasia_done: () =>
       fan([[64, 106], [136, 100], [82, 76], [120, 68], [100, 52]]) +
       ph.arrow(64, 98, 22) + ph.arrow(136, 92, 22) + ph.arrow(82, 66, 24) + ph.arrow(120, 58, 24) + ph.arrow(100, 40, 26),
-    maple_grow: () =>
+    plum_grow: () =>
       ph.trunk("M100 150 Q96 130 100 110 Q103 100 100 92") + ph.stem("M100 120 Q90 112 84 104") + ph.stem("M100 112 Q110 104 116 96") +
       [[84, 100, 10], [116, 92, 10], [100, 86, 11], [92, 94, 8], [108, 104, 8]].map((s) => ph.star(...s)).join(""),
-    maple_done: () =>
+    plum_done: () =>
       ph.trunk("M100 150 Q92 128 100 104 Q106 88 100 70") +
       ["M100 118 Q84 104 74 88", "M100 108 Q118 94 128 80", "M100 92 Q90 76 86 62", "M100 86 Q112 70 116 56"].map(ph.stem).join("") +
       [[70, 84, 12], [80, 72, 11], [128, 76, 12], [118, 64, 11], [92, 56, 12], [108, 52, 12], [100, 40, 12], [86, 84, 9], [114, 88, 9], [100, 66, 10]]
@@ -386,10 +446,10 @@
     pine_done: () =>
       ph.trunk("M100 150 Q80 128 98 110 Q116 94 96 76 Q86 66 100 56") + ph.trunk("M98 110 Q120 106 134 104") + ph.trunk("M96 82 Q76 80 66 82") +
       ph.pad(134, 100, 24) + ph.pad(66, 78, 24) + ph.pad(116, 72, 16) + ph.pad(100, 52, 26),
-    tomato_grow: () =>
+    lemon_grow: () =>
       ph.stem("M120 152 V60") + ph.stem("M100 150 Q94 118 104 96 Q110 82 104 70") +
       ph.leaf(88, 130, 11, 5, -25) + ph.leaf(114, 116, 11, 5, 25) + ph.leaf(90, 100, 11, 5, -25) + ph.leaf(116, 84, 10, 5, 25) + ph.leaf(98, 72, 9, 5, -15),
-    tomato_done: () =>
+    lemon_done: () =>
       ph.stem("M122 152 V36") + ph.stem("M100 150 Q92 116 104 90 Q114 66 102 42") +
       ph.leaf(86, 132, 13, 6, -25) + ph.leaf(116, 120, 13, 6, 25) + ph.leaf(86, 106, 13, 6, -25) + ph.leaf(118, 92, 13, 6, 25) +
       ph.leaf(88, 78, 12, 6, -25) + ph.leaf(116, 62, 12, 6, 25) + ph.leaf(96, 46, 10, 5, -15),
@@ -401,7 +461,7 @@
   };
 
   function placeholder(name) {
-    const draw = DRAW[name] || DRAW.sprout;
+    const draw = DRAW[name] || DRAW.sprout; // sprout_1 같은 새싹과 모르는 이름은 새싹 임시 그림
     return (
       `<svg viewBox="0 0 200 200" aria-hidden="true">` +
       `<text class="ph-label" x="100" y="14" font-size="6">${name}.${CONFIG.images.ext}</text>` +
@@ -411,18 +471,37 @@
     );
   }
 
-  async function makeLayer(name) {
+  const isPiece = (found) => Boolean(found) && found.width < CONFIG.images.fullMinWidth;
+
+  // 단계 그림 한 장. 작은 조각 그림이면 바탕 그림 위에 정해진 자리마다 얹습니다.
+  async function makeLayer(spec) {
     const layer = document.createElement("div");
     layer.className = "plant__layer";
-    layer.dataset.name = name;
-    const src = await findImage(name);
-    if (src) {
+    layer.dataset.name = spec.image;
+    const main = await findImage(spec.image);
+    const mainIsPiece = isPiece(main);
+    const fullName = mainIsPiece ? spec.base : spec.image;
+    const full = mainIsPiece ? await findImage(spec.base) : main;
+    if (full && !isPiece(full)) {
       const img = document.createElement("img");
-      img.src = src;
+      img.src = full.src;
       img.alt = "";
       layer.append(img);
     } else {
-      layer.innerHTML = placeholder(name);
+      layer.innerHTML = placeholder(fullName || spec.image);
+    }
+    const piece = mainIsPiece ? main : await findImage(spec.piece);
+    if (isPiece(piece) && spec.slots) {
+      spec.slots.forEach(([x, y]) => {
+        const img = document.createElement("img");
+        img.className = "plant__piece";
+        img.src = piece.src;
+        img.alt = "";
+        img.style.left = `${x}%`;
+        img.style.top = `${y}%`;
+        img.style.width = `${spec.size || 10}%`;
+        layer.append(img);
+      });
     }
     return layer;
   }
@@ -437,11 +516,11 @@
     let token = 0;
     let fruitFor = null;
 
-    async function setImage(name, animate) {
-      if (shown === name) return;
-      shown = name;
+    async function setImage(spec, animate) {
+      if (shown === spec.image) return;
+      shown = spec.image;
       const my = ++token;
-      const layer = await makeLayer(name);
+      const layer = await makeLayer(spec);
       if (my !== token) return;
       const olds = [...body.querySelectorAll(".plant__layer")];
       body.insertBefore(layer, fruits);
@@ -466,7 +545,8 @@
       if (fruitFor !== variety) {
         fruitFor = variety;
         fruits.innerHTML = "";
-        const src = slots.length ? await findImage(`${variety}_fruit`) : null;
+        const found = slots.length ? await findImage(`${variety}_fruit`) : null;
+        const src = found && found.src;
         slots.forEach(([x, y]) => {
           const el = document.createElement(src ? "img" : "span");
           if (src) {
@@ -617,7 +697,7 @@
     demo: $("[data-demo]"),
     done: $("[data-done]"),
     save: $("[data-save]"),
-    steps: [...document.querySelectorAll("[data-stage-step]")],
+    steps: $("[data-stage-scale]"),
     collection: $("[data-collection]"),
     syncCard: $("[data-sync-card]"),
     send: $("[data-send]"),
@@ -652,10 +732,12 @@
   }
 
   function noteFor(pot, e) {
-    if (pot.stage >= 4) return "다 자랐어요.";
+    if (isDone(pot)) return "다 자랐어요.";
     if (pot.waiting) return state.remote.t == null ? "노트북이 보내는 값을 기다리고 있어요." : "새 값이 안 들어와서 잠깐 멈췄어요.";
     if (!pot.ticks) return "환경을 읽는 중이에요.";
     if (pot.stage === 3 && pot.gauge < 0.1) return `${withRo(CONFIG.varieties[pot.variety].name)} 자라기 시작했어요.`;
+    const spec = stageSpec(pot.cat, pot.stage, pot.variety);
+    if (pot.stage > 3 && pot.gauge < 0.1 && spec.note) return spec.note;
     if (pot.stage === 2 && pot.gauge < 0.1) return "어린 식물이 됐어요.";
     const hint = hintFor(pot.cat, e);
     const s = pot.score;
@@ -705,7 +787,9 @@
     if (!pot) return;
     const c = CONFIG.categories[pot.cat];
     const v = pot.variety ? CONFIG.varieties[pot.variety] : null;
-    const stageName = CONFIG.stages[pot.stage - 1];
+    const names = stageNames(pot);
+    const stageName = names[pot.stage - 1];
+    const done = isDone(pot);
 
     out("score-short", pot.ticks ? pot.score.toFixed(2) : "0.00");
     out("heading", `${c.name} 화분`);
@@ -716,24 +800,24 @@
     out("plant-time", clock(pot.seconds));
     out("plant-title", v ? `${v.name} · ${stageName}` : stageName);
     out("plant-note", noteFor(pot, e));
-    out("stage3-name", v ? `자람 · ${v.name}` : "자람");
 
     const pct = Math.floor(pot.gauge * 100);
     out("gauge-num", `${pct}%`);
     els.gauge.style.setProperty("--gauge", pot.gauge.toFixed(4));
     els.gauge.classList.toggle("is-falling", pot.falling);
-    els.gauge.hidden = pot.stage >= 4;
+    els.gauge.hidden = done;
     els.gaugeBar.setAttribute("aria-valuenow", String(pct));
 
-    els.screen.dataset.stage = CONFIG.screenStages[pot.stage - 1];
-    els.steps.forEach((li) => li.setAttribute("aria-current", String(Number(li.dataset.stageStep) === pot.stage)));
+    const bg = CONFIG.screenStages;
+    els.screen.dataset.stage = bg[Math.round(((pot.stage - 1) / (names.length - 1)) * (bg.length - 1))];
+    renderSteps(names, pot.stage);
 
-    plantView.setImage(imageName(pot.cat, pot.stage, pot.variety), pot.ticks > 0);
+    plantView.setImage(stageSpec(pot.cat, pot.stage, pot.variety), pot.ticks > 0);
     plantView.setLook(quality(pot), pot.wilting);
     plantView.setFruits(v && v.fruit && pot.stage >= 3 ? pot.variety : null, v && v.fruit ? fruitCount(pot) : 0);
 
-    els.done.hidden = pot.stage < 4;
-    if (pot.stage >= 4) {
+    els.done.hidden = !done;
+    if (done) {
       out("done-title", v.name);
       out("done-note", `${duration(pot.seconds)} 동안 키웠어요. 평균 화면 ${(pot.sum.screenT / pot.ticks).toFixed(1)}°C, 습도 ${Math.round(pot.sum.h / pot.ticks)}%.`);
       if (pot.savedLocal) out("done-note", "연결이 안 돼서 이 기기에 임시 저장했어요. 연결되면 자동으로 올라가요.");
@@ -741,6 +825,23 @@
       els.save.textContent = pot.saved ? (pot.savedLocal ? "임시 저장했어요" : "담았어요") : "컬렉션에 담기";
       document.querySelectorAll("[data-after-save]").forEach((b) => (b.hidden = !pot.saved));
     }
+  }
+
+  // 성장 단계 표. 레몬처럼 단계가 많은 품종이면 칸이 늘어납니다.
+  function renderSteps(names, current) {
+    const ol = els.steps;
+    if (ol.dataset.names !== names.join("|")) {
+      ol.dataset.names = names.join("|");
+      ol.style.setProperty("--stage-count", names.length);
+      ol.innerHTML = "";
+      names.forEach((name, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="t-mono-s">${pad2(i + 1)}</span><span class="t-body-s"></span>`;
+        li.lastChild.textContent = name;
+        ol.append(li);
+      });
+    }
+    [...ol.children].forEach((li, i) => li.setAttribute("aria-current", String(i + 1 === current)));
   }
 
   function renderLikes(cat) {
@@ -774,8 +875,8 @@
 
   function leavePot() {
     const pot = state.pot;
-    if (pot && pot.stage < 4 && pot.ticks > 0 && !confirm("지금 화분을 두고 새로 고를까요?")) return;
-    if (pot && pot.stage >= 4 && !pot.saved && !confirm("아직 컬렉션에 담지 않았어요. 새로 고를까요?")) return;
+    if (pot && !isDone(pot) && pot.ticks > 0 && !confirm("지금 화분을 두고 새로 고를까요?")) return;
+    if (pot && isDone(pot) && !pot.saved && !confirm("아직 컬렉션에 담지 않았어요. 새로 고를까요?")) return;
     state.pot = null;
     show("pick");
   }
@@ -783,7 +884,7 @@
   /* ---------- 컬렉션 ---------- */
   async function saveCurrent() {
     const pot = state.pot;
-    if (!pot || pot.stage < 4 || pot.saved) return;
+    if (!pot || !isDone(pot) || pot.saved) return;
     const v = CONFIG.varieties[pot.variety];
     const c = CONFIG.categories[pot.cat];
     const n = pot.ticks;
@@ -839,7 +940,7 @@
       const [meta1, meta2] = li.querySelectorAll(".card-project__meta span");
       meta1.textContent = c ? c.name : item.category || "";
       meta2.textContent = item.savedAt ? new Date(item.savedAt).toLocaleDateString("ko-KR") : "";
-      li.querySelector("h3").textContent = v ? v.name : item.variety || "이름 없음";
+      li.querySelector("h3").textContent = v ? v.name : CONFIG.retired[item.variety] || item.variety || "이름 없음";
       li.querySelector(".card-project__desc").textContent = `${duration(item.grownSeconds || 0)} 동안 키웠어요.`;
       const t = Number(item.avgRealTemp);
       const tags = [
@@ -858,7 +959,8 @@
       ul.append(li);
 
       const view = createPlantView(li.querySelector(".plant-box"));
-      view.setImage(`${item.variety}_done`, false);
+      const finalSpec = v ? varietyStages(item.variety).slice(-1)[0] : { image: `${item.variety}_done` };
+      view.setImage(finalSpec, false);
       // 점수와 열매 개수가 없는 옛 기록은 가장 건강한 모습으로 보여 줍니다
       const q = Number.isFinite(Number(item.quality)) && item.quality !== null ? Number(item.quality) : 1;
       view.setLook(clamp(q, 0, 1), false);
@@ -1000,7 +1102,7 @@
   function previews() {
     document.querySelectorAll("[data-preview]").forEach((box) => {
       const view = createPlantView(box);
-      view.setImage(`${box.dataset.preview}_young`, false);
+      view.setImage(stageSpec(box.dataset.preview, 1), false);
     });
   }
 

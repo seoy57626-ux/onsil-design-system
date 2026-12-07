@@ -7,12 +7,12 @@
 /* ---------- 3 · Component tokens · Plant ---------- */
 :root,
 [data-theme] {
-  --plant-bg: var(--card-media-bg);
+  --plant-bg: var(--color-bg-surface); /* 식물 칸은 흰 바탕 */
   --plant-leaf: var(--color-bg-accent);
   --plant-line: var(--color-border-strong);
   --plant-pot: var(--color-bg-inverse);
   --plant-fruit: var(--color-bg-inverse);
-  --plant-cut: var(--card-media-bg);
+  --plant-cut: var(--plant-bg);
   --plant-label: var(--color-text-secondary);
   --plant-grow-duration: calc(var(--motion-duration-cinematic) * 3);
   --plant-fruit-size: 7%; /* 그림 칸 너비 기준 */
@@ -80,7 +80,7 @@
 }
 @media (min-width: 768px) {
   .garden__stages {
-    grid-template-columns: repeat(4, minmax(var(--space-0), 1fr));
+    grid-template-columns: repeat(var(--stage-count, 4), minmax(var(--space-0), 1fr));
   }
 }
 @media (min-width: 1280px) {
@@ -170,7 +170,7 @@
   inset: var(--space-0);
   transform-origin: 50% 95%;
 }
-.plant__layer > img,
+.plant__layer > img:not(.plant__piece),
 .plant__layer > svg {
   display: block;
   width: 100%;
@@ -199,6 +199,14 @@
   to {
     opacity: 0;
   }
+}
+
+/* 조각 그림 (레몬 꽃, 레몬처럼 단계 그림 위에 얹는 작은 그림) */
+.plant__piece {
+  position: absolute;
+  height: auto;
+  translate: -50% -50%;
+  pointer-events: none;
 }
 
 /* Fruit overlay: 개수는 garden.js가 점수로 정합니다 */

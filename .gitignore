@@ -15,3 +15,6 @@
 !/images/
 /images/*
 !/images/plants/
+
+# macOS
+.DS_Store
