@@ -4,7 +4,7 @@
 //
 // 테이블: collection (id, species text, category text, grow_seconds int, avg_temp real, avg_hum real,
 //                     score real, fruit_count int, created_at)
-//   species  = 품종 키 (monstera, alocasia, maple, pine, tomato, strawberry)
+//   species  = 품종 키 (monstera, alocasia, plum, pine, lemon, strawberry)
 //   category = 카테고리 키 (tropical, bonsai, fruit)
 //   avg_temp = 키우는 동안 평균 실제 온도(°C), avg_hum = 평균 실제 습도(%)
 //   score    = 키우는 동안 평균 점수(0~1). 클수록 크고 진하게 보여요

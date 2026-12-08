@@ -53,12 +53,12 @@ grant usage, select on all sequences in schema public to anon;
 | --- | --- |
 | 화면 온도 | 27 + (실제 온도 - 24) × 5/6, 27~32°C로 자름 |
 | 습도 지수 | 실제 30~70%를 0~100으로 |
-| 데모 속도 | 점수 1일 때 열대 150초, 열매 210초, 분재 270초 |
+| 데모 속도 | 점수 1일 때 열대 180초, 열매 230초, 분재 280초 (레몬은 약 265초) |
 | 데모 속도 끔 | 20배 느리게 |
 | 게이지 | 점수 0.35 이상이면 참, 0.15~0.35 멈춤, 0.15 미만 조금 줄어듦 |
 | 시듦 | 점수 0.35 미만 |
 
-품종은 3단계로 넘어갈 때 1~2단계 기록으로 정합니다.
+품종은 새싹에서 자람으로 넘어갈 때 새싹 단계 동안의 기록으로 정합니다.
 
 | 카테고리 | 좋아하는 환경 | 품종 |
 | --- | --- | --- |
@@ -66,7 +66,9 @@ grant usage, select on all sequences in schema public to anon;
 | 분재 | 화면 27~29°C, 습도 지수 40~60 | 평균 화면 온도 28°C 이하면 매화, 아니면 소나무 |
 | 열매 | 화면 29~31°C를 오래 유지 | 범위에 연속으로 머문 가장 긴 시간이 60초 이상이면 레몬, 아니면 딸기 |
 
-단계는 새싹, 어린 식물, 자람, 완성 4단계예요. 레몬만 품종이 갈린 뒤 성장, 꽃, 열매, 완성으로 6단계이고, 그래서 3단계부터는 한 단계를 45초로 조금 짧게 둡니다 (열매 카테고리 기본은 70초).
+단계는 새싹, 자람, 완성 3단계예요. 한 단계는 데모 속도의 절반이에요.
+
+레몬만 새싹, 성장, 꽃, 열매, 완성 5단계예요. 단계가 많아서 성장부터는 한 단계를 50초로 짧게 둡니다 (열매 카테고리 기본은 115초).
 
 ## 그림
 
@@ -75,9 +77,8 @@ grant usage, select on all sequences in schema public to anon;
 | 단계 | 열대 | 분재 | 열매 |
 | --- | --- | --- | --- |
 | 1 새싹 | `sprout_3.png` | `sprout_1.png` | `sprout_2.png` |
-| 2 어린 식물 | `tropical_young.png` | `bonsai_young.png` | `fruit_young.png` |
-| 품종 | `monstera_grow.png`, `monstera_done.png` | `plum_grow.png`, `plum_done.png` | 레몬: 아래 표 |
-| 품종 | `alocasia_grow.png`, `alocasia_done.png` | `pine_grow.png`, `pine_done.png` | `strawberry_grow.png`, `strawberry_done.png` |
+| 2 자람, 3 완성 | `monstera_grow.png`, `monstera_done.png` | `plum_grow.png`, `plum_done.png` | 레몬: 아래 표 |
+| 2 자람, 3 완성 | `alocasia_grow.png`, `alocasia_done.png` | `pine_grow.png`, `pine_done.png` | `strawberry_grow.png`, `strawberry_done.png` |
 
 새싹 번호와 카테고리 짝은 `garden.js`의 `CONFIG.images.sprout` 에서 바꿔요.
 
@@ -85,10 +86,10 @@ grant usage, select on all sequences in schema public to anon;
 
 | 단계 | 파일 | 지금 그리는 방법 |
 | --- | --- | --- |
-| 3 성장 | `lemon_grow.png` | 그대로 |
-| 4 꽃 | `lemon_flower.png` (128px 조각) | `lemon_grow` 위에 꽃 6송이 |
-| 5 열매 | `lemon_fruit.png` (128px 조각) | `lemon_done` 위에 레몬 3개 |
-| 6 완성 | `lemon_done.png` + `lemon_fruit.png` | `lemon_done` 위에 레몬 5개 |
+| 2 성장 | `lemon_grow.png` | 그대로 |
+| 3 꽃 | `lemon_flower.png` (128px 조각) | `lemon_grow` 위에 꽃 6송이 |
+| 4 열매 | `lemon_fruit.png` (128px 조각) | `lemon_done` 위에 레몬 3개 |
+| 5 완성 | `lemon_done.png` + `lemon_fruit.png` | `lemon_done` 위에 레몬 5개 |
 
 - 단계 그림이 400px보다 작으면 조각 그림으로 보고 나무 그림 위에 얹어요. 자리와 크기는 `CONFIG.varieties.lemon.stages` 의 `slots`, `size` 에서 바꿔요.
 - `lemon_flower.png`, `lemon_fruit.png` 를 800 × 800 단계 그림으로 다시 그려 넣으면 그 그림이 그대로 나와요. 그때 `lemon_done.png` 에 레몬을 그려 넣으면 완성 단계에도 조각을 얹지 않아요 (`lemon_fruit.png` 가 800px이면 얹지 않음).
@@ -114,7 +115,7 @@ grant usage, select on all sequences in schema public to anon;
 
 ### 아직 없는 그림
 
-`tropical_young.png`, `bonsai_young.png`, `fruit_young.png`, `strawberry_grow.png`, `strawberry_done.png`
+`strawberry_grow.png`, `strawberry_done.png`
 
 ## 컬렉션 저장
 

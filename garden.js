@@ -51,12 +51,12 @@
       fruit: [1, 6], // 열매 개수 범위
     },
 
-    // 카테고리. demoSeconds = 점수 1로 새싹부터 완성까지 걸리는 시간(초, 데모 속도). 4단계 기준이라 한 단계는 demoSeconds의 1/3입니다
+    // 카테고리. demoSeconds = 점수 1로 새싹부터 완성까지 걸리는 시간(초, 데모 속도). 새싹, 자람, 완성 3단계라 한 단계는 demoSeconds의 1/2입니다
     categories: {
       tropical: {
         name: "열대",
         speedName: "빠르게 자람",
-        demoSeconds: 150,
+        demoSeconds: 180,
         temp: [30, 32],
         tempFalloff: 2, // 범위에서 이만큼 벗어나면 온도 점수 0
         humFloor: 0.4, // 습도 지수 0일 때 남는 비율. 지수가 높을수록 1에 가까워집니다
@@ -66,7 +66,7 @@
       bonsai: {
         name: "분재",
         speedName: "천천히 자람",
-        demoSeconds: 270,
+        demoSeconds: 280,
         temp: [27, 29],
         tempFalloff: 2,
         hum: [40, 60],
@@ -77,7 +77,7 @@
       fruit: {
         name: "열매",
         speedName: "보통으로 자람",
-        demoSeconds: 210,
+        demoSeconds: 230,
         temp: [29, 31],
         tempFalloff: 2,
         streakFullSeconds: 40, // 범위에 이만큼 머물면 보너스가 다 찹니다
@@ -87,7 +87,7 @@
       },
     },
 
-    // 품종. 3단계부터는 품종 단계를 따릅니다. stages가 없으면 자람({키}_grow), 완성({키}_done) 두 단계예요.
+    // 품종. 2단계부터는 품종 단계를 따릅니다. stages가 없으면 자람({키}_grow), 완성({키}_done) 두 단계예요.
     // fruit: true 이면 점수에 따라 열매 개수가 달라집니다 (fruitSlots 자리에 얹음).
     varieties: {
       monstera: { name: "몬스테라", category: "tropical" },
@@ -97,7 +97,7 @@
       lemon: {
         name: "레몬",
         category: "fruit",
-        stageSeconds: 45, // 단계가 많아서 3단계부터는 한 단계를 조금 짧게 (열매 카테고리 기본은 70초)
+        stageSeconds: 50, // 단계가 많아서 2단계부터는 한 단계를 짧게 (열매 카테고리 기본은 115초)
         // image가 작은 조각 그림(fullMinWidth 미만)이면 base 그림 위에 slots 자리마다 얹습니다.
         // image가 800px 그림이면 그 그림만 씁니다. piece는 큰 그림 위에 덧얹을 조각 그림입니다.
         // slots: [가로 %, 세로 %], size: 그림 칸 너비 대비 조각 크기
@@ -145,7 +145,7 @@
     // 화면 아래 QR이 가리키는 주소
     qrUrl: "https://seoy57626-ux.github.io/onsil-design-system/garden.html",
 
-    stages: ["새싹", "어린 식물"], // 1~2단계. 3단계부터는 품종 단계
+    stages: ["새싹"], // 카테고리 공통 단계. 그다음부터는 품종 단계
     screenStages: ["sprout", "leaf", "bud", "bloom"], // style.css의 화면 배경 단계
 
     // 그림 파일. 없으면 임시 그림이 나옵니다.
@@ -234,13 +234,13 @@
   const stageNames = (pot) => [...CONFIG.stages, ...(pot.variety ? varietyStages(pot.variety) : varietyStages("")).map((x) => x.name)];
   const lastStage = (pot) => stageNames(pot).length;
   const isDone = (pot) => pot.stage >= lastStage(pot);
+  const FIRST_VARIETY_STAGE = CONFIG.stages.length + 1; // 품종이 갈린 뒤 첫 단계 번호
 
   // 단계마다 보여 줄 그림
   function stageSpec(cat, stage, variety) {
-    if (stage <= 1) return { image: CONFIG.images.sprout[cat] || "sprout" };
-    if (stage === 2) return { image: `${cat}_young` };
+    if (stage < FIRST_VARIETY_STAGE) return { image: CONFIG.images.sprout[cat] || "sprout" };
     const list = varietyStages(variety);
-    return list[Math.min(stage - 3, list.length - 1)];
+    return list[Math.min(stage - FIRST_VARIETY_STAGE, list.length - 1)];
   }
 
   /* =========================================================
@@ -339,7 +339,7 @@
     pot.sum.h += e.h;
     pot.sum.hIdx += e.hIdx;
     pot.sum.score += score;
-    if (pot.stage < 3) {
+    if (pot.stage < FIRST_VARIETY_STAGE) {
       pot.early.ticks += 1;
       pot.early.screenT += e.screenT;
       pot.early.hIdx += e.hIdx;
@@ -347,7 +347,9 @@
     }
 
     const v = pot.variety && CONFIG.varieties[pot.variety];
-    const stageSeconds = pot.stage >= 3 && v && v.stageSeconds ? v.stageSeconds : c.demoSeconds / 3;
+    // 기본 단계 수에서 한 단계 시간을 나눕니다 (새싹, 자람, 완성이면 넘어가는 횟수 2)
+    const defaultSteps = CONFIG.stages.length + 1;
+    const stageSeconds = pot.stage >= FIRST_VARIETY_STAGE && v && v.stageSeconds ? v.stageSeconds : c.demoSeconds / defaultSteps;
     const perStage = stageSeconds * slowFactor();
     let delta = 0;
     if (score >= g.growFrom) delta = (sec / perStage) * score;
@@ -357,7 +359,7 @@
     pot.falling = delta < 0;
 
     if (pot.gauge >= 1) {
-      if (pot.stage === 2) pot.variety = pickVariety(pot);
+      if (pot.stage === FIRST_VARIETY_STAGE - 1) pot.variety = pickVariety(pot);
       pot.stage += 1;
       pot.gauge = 0;
       if (isDone(pot)) pot.wilting = false;
@@ -417,12 +419,6 @@
 
   const DRAW = {
     sprout: () => ph.stem("M100 150 Q99 138 100 128") + ph.leaf(90, 126, 11, 5, -25) + ph.leaf(110, 126, 11, 5, 25),
-    tropical_young: () =>
-      fan([[84, 120], [117, 112], [100, 100]]) + ph.leaf(80, 118, 17, 10, -30) + ph.leaf(120, 110, 17, 10, 30) + ph.leaf(100, 96, 10, 15),
-    bonsai_young: () => ph.trunk("M100 150 Q88 138 98 126 Q106 118 100 110") + ph.leaf(86, 126, 9, 7) + ph.leaf(100, 104, 15, 10),
-    fruit_young: () =>
-      ph.stem("M118 152 V86") + ph.stem("M100 150 Q96 120 102 92") +
-      ph.leaf(88, 136, 9, 4, -20) + ph.leaf(112, 124, 9, 4, 20) + ph.leaf(90, 110, 9, 4, -20) + ph.leaf(112, 98, 8, 4, 20),
     monstera_grow: () =>
       fan([[72, 110], [128, 104], [100, 86]]) + ph.monstera(70, 106, 24, 16, -25) + ph.monstera(130, 100, 24, 16, 25) + ph.monstera(100, 80, 18, 22, 90),
     monstera_done: () =>
@@ -735,10 +731,9 @@
     if (isDone(pot)) return "다 자랐어요.";
     if (pot.waiting) return state.remote.t == null ? "노트북이 보내는 값을 기다리고 있어요." : "새 값이 안 들어와서 잠깐 멈췄어요.";
     if (!pot.ticks) return "환경을 읽는 중이에요.";
-    if (pot.stage === 3 && pot.gauge < 0.1) return `${withRo(CONFIG.varieties[pot.variety].name)} 자라기 시작했어요.`;
+    if (pot.stage === FIRST_VARIETY_STAGE && pot.gauge < 0.1) return `${withRo(CONFIG.varieties[pot.variety].name)} 자라기 시작했어요.`;
     const spec = stageSpec(pot.cat, pot.stage, pot.variety);
-    if (pot.stage > 3 && pot.gauge < 0.1 && spec.note) return spec.note;
-    if (pot.stage === 2 && pot.gauge < 0.1) return "어린 식물이 됐어요.";
+    if (pot.stage > FIRST_VARIETY_STAGE && pot.gauge < 0.1 && spec.note) return spec.note;
     const hint = hintFor(pot.cat, e);
     const s = pot.score;
     const g = CONFIG.growth;
@@ -814,7 +809,7 @@
 
     plantView.setImage(stageSpec(pot.cat, pot.stage, pot.variety), pot.ticks > 0);
     plantView.setLook(quality(pot), pot.wilting);
-    plantView.setFruits(v && v.fruit && pot.stage >= 3 ? pot.variety : null, v && v.fruit ? fruitCount(pot) : 0);
+    plantView.setFruits(v && v.fruit && pot.stage >= FIRST_VARIETY_STAGE ? pot.variety : null, v && v.fruit ? fruitCount(pot) : 0);
 
     els.done.hidden = !done;
     if (done) {
