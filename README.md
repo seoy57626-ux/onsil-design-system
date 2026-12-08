@@ -44,6 +44,7 @@ Supabase anon 역할에는 두 테이블의 select, insert 권한이 있어야 �
 ```sql
 grant select, insert on public.readings   to anon;
 grant select, insert on public.collection to anon;
+grant update (pos_x, pos_y, pos_scale) on public.collection to anon; -- 온실 보기 배치
 grant usage, select on all sequences in schema public to anon;
 ```
 
@@ -131,3 +132,15 @@ grant usage, select on all sequences in schema public to anon;
 | avg_temp, avg_hum | 평균 실제 온도(°C), 평균 실제 습도(%) |
 | score | 평균 점수 0~1. 컬렉션에서 크기와 진하기로 보여요 |
 | fruit_count | 열매 개수 |
+| pos_x, pos_y, pos_scale | 온실 보기의 자리와 크기 |
+
+컬렉션은 위의 [ 카드 ] [ 온실 ] 로 보기를 바꿔요.
+
+- **온실 보기:** 하얀 공간에 모은 화분(완성 그림)을 직접 놓아요. 처음 보는 화분은 빈자리에 흩어 놓아요.
+  - 끌면 옮겨지고, 길게 누른 채 움직이면 크기가 바뀌어요 (오른쪽 위로 키우고, 왼쪽 아래로 줄여요). 짧게 누르면 도감이 열려요.
+  - 아래쪽에 있는 화분이 앞에 보여요. 그림의 투명한 곳은 누를 수 없어서 뒤에 있는 화분도 잡을 수 있어요.
+  - 키보드: 방향키로 옮기고 (Shift는 5배), `+` `-` 로 크기를 바꿔요.
+  - 배치는 `collection` 의 `pos_x`, `pos_y` (화분 바닥 가운데, 공간 너비와 높이에 대한 0~1 비율), `pos_scale` 에 저장해요. 공간은 8:5 비율이라 화면이 달라도 같은 배치가 나와요. 좁은 화면에서는 옆으로 스크롤해요.
+  - 저장이 안 되면 이 기기에 두었다가 다음에 컬렉션을 열 때 다시 올려요.
+
+카드나 화분을 누르면 식물도감 패널이 열려요. 도감 글은 `garden.js`의 `GUIDE`에서 고쳐요. 섹션 순서는 `GUIDE_SECTIONS`예요.

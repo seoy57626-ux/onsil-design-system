@@ -12,7 +12,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css?v=onsil4" />
-    <link rel="stylesheet" href="garden.css?v=garden10" />
+    <link rel="stylesheet" href="garden.css?v=garden15" />
   </head>
   <body>
     <header class="nav">
@@ -237,11 +237,46 @@
             <p class="section__lead t-body-kr" data-out="collection-lead">아직 모은 식물이 없어요.</p>
           </div>
         </div>
+        <div class="garden__view-toggle" role="group" aria-label="보기">
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-collection-view="cards">[ 카드 ]</button>
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="greenhouse">[ 온실 ]</button>
+        </div>
         <ul class="shelf garden__shelf" aria-label="모은 식물" data-collection></ul>
+        <div class="greenhouse" data-greenhouse hidden>
+          <div class="greenhouse__bar">
+            <p class="t-body-s muted">끌어서 옮겨요. 길게 누른 채 움직이면 크기가 바뀌어요. 짧게 누르면 도감이 열려요.</p>
+            <p class="greenhouse__status t-mono-s muted" data-out="greenhouse-status" aria-live="polite"></p>
+            <button class="btn btn--utility btn--s" type="button" data-greenhouse-scatter>[ 다시 흩어 놓기 ]</button>
+          </div>
+          <div class="greenhouse__scroll">
+            <div class="greenhouse__space" data-greenhouse-space role="group" aria-label="온실. 방향키로 옮기고 +, - 로 크기를 바꿔요"></div>
+          </div>
+        </div>
         <div class="presets garden__actions">
           <button class="btn btn--secondary" type="button" data-go="garden">온실로 돌아가기</button>
         </div>
       </section>
+
+      <!-- 3-1 · 컬렉션 상세 (식물도감) -->
+      <dialog class="specimen" data-specimen aria-labelledby="specimen-title">
+        <div class="specimen__bar t-mono-s">
+          <span data-specimen-out="index"></span>
+          <button class="btn btn--utility btn--s specimen__close" type="button" data-specimen-close>[ 닫기 ]</button>
+        </div>
+        <div class="specimen__scroll">
+          <div class="specimen__media">
+            <div class="plant-box" data-specimen-plant></div>
+          </div>
+          <article class="specimen__info">
+            <header class="specimen__head">
+              <p class="t-mono-s muted" data-specimen-out="label"></p>
+              <h2 id="specimen-title" class="t-h1" data-specimen-out="name"></h2>
+              <p class="specimen__latin t-body-kr" data-specimen-out="latin"></p>
+            </header>
+            <div data-specimen-sections></div>
+          </article>
+        </div>
+      </dialog>
 
       <!-- 4 · 휴대폰으로 보기 -->
       <section class="section garden__qr" aria-labelledby="qr-title">
@@ -283,8 +318,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" defer></script>
-    <script src="garden-supabase.js?v=garden10" defer></script>
-    <script src="garden-store.js?v=garden10" defer></script>
-    <script src="garden.js?v=garden10" defer></script>
+    <script src="garden-supabase.js?v=garden15" defer></script>
+    <script src="garden-store.js?v=garden15" defer></script>
+    <script src="garden.js?v=garden15" defer></script>
   </body>
 </html>

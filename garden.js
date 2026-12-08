@@ -171,6 +171,92 @@
     },
   };
 
+  // 컬렉션 상세의 식물도감 글. 섹션 순서는 GUIDE_SECTIONS를 따릅니다.
+  const GUIDE_SECTIONS = [
+    ["kind", "분류"],
+    ["origin", "원산지"],
+    ["habitat", "자생 환경"],
+    ["look", "생김새"],
+    ["growth", "자라는 방식"],
+    ["care", "키우는 법"],
+    ["story", "이야기"],
+    ["note", "알아 두기"],
+  ];
+  const GUIDE = {
+    monstera: {
+      en: "MONSTERA",
+      latin: "Monstera deliciosa",
+      kind: "천남성과 몬스테라속",
+      origin: "멕시코 남부에서 파나마까지 중앙아메리카",
+      habitat: "덥고 습한 열대우림. 큰 나무에 기대어 위로 타고 오른다",
+      look: "어린잎은 갈라지지 않은 하트 모양이다. 자랄수록 잎이 깃처럼 갈라지고 구멍이 생긴다. 줄기 마디에서 공중뿌리가 내려온다",
+      growth: "빠르게 자란다. 공중뿌리로 나무를 붙잡고 빛이 있는 쪽으로 뻗는다",
+      care: "밝은 간접광. 겉흙이 마르면 물을 준다. 18~30°C. 습도가 높을수록 잎이 크게 펼쳐진다",
+      story: "학명 deliciosa는 '맛있는'이라는 뜻이다. 다 익은 열매는 먹을 수 있다",
+      note: "잎의 구멍은 거센 바람을 흘려보내고, 아래 잎까지 빛이 닿게 돕는다고 여겨진다",
+    },
+    alocasia: {
+      en: "ALOCASIA",
+      latin: "Alocasia macrorrhizos",
+      kind: "천남성과 알로카시아속",
+      origin: "동남아시아에서 오스트레일리아 북동부까지",
+      habitat: "따뜻하고 그늘진 숲 가장자리와 물가",
+      look: "하트 모양의 아주 큰 잎. 자생지에서는 잎 하나가 1m를 넘기도 한다. 굵은 땅속줄기에 양분을 저장한다",
+      growth: "빠르게 자란다. 새 잎이 나면 오래된 잎이 하나씩 진다",
+      care: "밝은 간접광. 흙을 촉촉하게 유지한다. 18~30°C. 15°C 아래로 내려가면 잎을 떨군다",
+      story: "잎이 코끼리 귀를 닮아 '코끼리귀'라고도 부른다",
+      note: "습한 날 잎 끝에 물방울이 맺힌다. 줄기와 잎의 즙은 피부를 자극할 수 있다",
+    },
+    plum: {
+      en: "PLUM BLOSSOM",
+      latin: "Prunus mume",
+      kind: "장미과 벚나무속",
+      origin: "중국. 한국과 일본에서 오래 길러 왔다",
+      habitat: "겨울이 뚜렷한 온대 지방",
+      look: "잎보다 꽃이 먼저 핀다. 다섯 장의 흰색 또는 분홍색 꽃잎에 향이 짙다. 열매는 매실이다",
+      growth: "천천히 자란다. 겨울 추위를 겪어야 봄에 꽃눈이 열린다",
+      care: "햇빛이 잘 드는 곳. 물 빠짐이 좋은 흙. 겨울에는 바깥의 찬 공기를 쐬어 준다",
+      story: "매란국죽 사군자 가운데 하나. 추위 속에 가장 먼저 피어 지조와 기다림을 상징한다",
+      note: "2~4월에 피고, 매실은 6월쯤 여문다",
+    },
+    pine: {
+      en: "PINE",
+      latin: "Pinus densiflora",
+      kind: "소나무과 소나무속",
+      origin: "한국, 일본, 중국 동북부",
+      habitat: "햇빛이 잘 드는 산비탈과 메마른 땅",
+      look: "바늘잎이 두 개씩 묶여 난다. 줄기 위쪽 껍질이 붉은 갈색이다. 솔방울이 달린다",
+      growth: "천천히 자란다. 사계절 내내 푸른 잎을 유지한다",
+      care: "햇빛을 충분히. 건조에 강해서 물은 흙이 마른 뒤에 준다",
+      story: "십장생 가운데 하나. 오래 사는 나무로 변치 않는 마음을 상징한다",
+      note: "분재에서는 가지를 다듬어 긴 세월을 작은 화분 안에 표현한다",
+    },
+    lemon: {
+      en: "LEMON",
+      latin: "Citrus limon",
+      kind: "운향과 귤속",
+      origin: "인도 북동부와 미얀마, 중국 남부 일대로 여겨진다",
+      habitat: "따뜻하고 햇빛이 많은 아열대",
+      look: "늘 푸른 윤기 나는 잎. 향기로운 흰 꽃. 가지에 가시가 있다. 초록 열매가 익으면 노랗게 변한다",
+      growth: "보통 속도로 자란다. 꽃이 지고 열매가 익기까지 몇 달이 걸린다",
+      care: "하루 대부분 햇빛. 겉흙이 마르면 물을 준다. 10°C 아래의 추위에 약하다",
+      story: "잎을 비비면 열매처럼 상큼한 향이 난다",
+      note: "따뜻하면 한 해에도 여러 번 꽃을 피운다",
+    },
+    strawberry: {
+      en: "STRAWBERRY",
+      latin: "Fragaria × ananassa",
+      kind: "장미과 딸기속",
+      origin: "18세기 유럽에서 북아메리카와 남아메리카의 야생 딸기가 만나 생긴 재배종",
+      habitat: "선선한 들판과 숲 가장자리를 좋아하는 야생 딸기에서 왔다",
+      look: "세 장씩 모인 잎. 다섯 장의 흰 꽃. 빨간 열매 겉에 작은 점이 박혀 있다",
+      growth: "보통 속도로 자란다. 땅 위로 기는줄기를 뻗어 새 포기를 만든다",
+      care: "햇빛이 잘 드는 곳. 흙을 촉촉하게. 선선한 온도에서 열매가 달다",
+      story: "우리가 먹는 빨간 부분은 꽃받침이 부푼 것이다",
+      note: "겉의 작은 점 하나하나가 씨앗을 품은 진짜 열매다",
+    },
+  };
+
   // 확인용: 주소 뒤에 ?fast=20 을 붙이면 2초 한 번을 0.1초마다 돌립니다.
   const PARAMS = new URLSearchParams(location.search);
   const TIME_SCALE = Math.max(1, Number(PARAMS.get("fast")) || 1);
@@ -954,14 +1040,16 @@
         </div>
         <div class="card-project__content">
           <div class="card-project__meta t-mono-s"><span></span><span></span></div>
-          <h3 class="card-project__title t-h3"></h3>
+          <h3 class="card-project__title t-h3"><button class="garden__card-link" type="button"></button></h3>
           <p class="card-project__desc t-body-s"></p>
           <div class="tags t-mono-s"></div>
         </div>`;
       const [meta1, meta2] = li.querySelectorAll(".card-project__meta span");
       meta1.textContent = c ? c.name : item.category || "";
       meta2.textContent = item.savedAt ? new Date(item.savedAt).toLocaleDateString("ko-KR") : "";
-      li.querySelector("h3").textContent = v ? v.name : CONFIG.retired[item.variety] || item.variety || "이름 없음";
+      const link = li.querySelector(".garden__card-link");
+      link.textContent = speciesName(item);
+      link.addEventListener("click", () => openSpecimen(item, items.length - i));
       li.querySelector(".card-project__desc").textContent = `${duration(item.grownSeconds || 0)} 동안 키웠어요.`;
       const t = Number(item.avgRealTemp);
       const tags = [
@@ -979,15 +1067,388 @@
       });
       ul.append(li);
 
-      const view = createPlantView(li.querySelector(".plant-box"));
-      const finalSpec = v ? varietyStages(item.variety).slice(-1)[0] : { image: `${item.variety}_done` };
-      view.setImage(finalSpec, false);
-      // 점수와 열매 개수가 없는 옛 기록은 가장 건강한 모습으로 보여 줍니다
-      const q = Number.isFinite(Number(item.quality)) && item.quality !== null ? Number(item.quality) : 1;
-      view.setLook(clamp(q, 0, 1), false);
-      if (v && v.fruit) view.setFruits(item.variety, item.fruitCount ?? CONFIG.look.fruit[1]);
+      showFinalPlant(li.querySelector(".plant-box"), item);
+    });
+    renderGreenhouse(items);
+  }
+
+  /* ---------- 컬렉션 보기 전환 (카드, 온실) ---------- */
+  const VIEW_KEY = "onsil.collectionView";
+  const greenhouse = document.querySelector("[data-greenhouse]");
+  const space = document.querySelector("[data-greenhouse-space]");
+  const viewButtons = document.querySelectorAll("[data-collection-view]");
+
+  function setCollectionView(name) {
+    const isGreenhouse = name === "greenhouse";
+    els.collection.hidden = isGreenhouse;
+    greenhouse.hidden = !isGreenhouse;
+    viewButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.collectionView === name)));
+    try {
+      localStorage.setItem(VIEW_KEY, name);
+    } catch {}
+  }
+  viewButtons.forEach((b) => b.addEventListener("click", () => setCollectionView(b.dataset.collectionView)));
+
+  /* ---------- 온실 보기: 하얀 공간에 화분을 직접 놓기 ----------
+     자리(x, y)는 화분 바닥 가운데를 공간 너비, 높이에 대한 비율로 둡니다. 그래서 화면 크기가 달라도 배치가 같아요. */
+  const GH = {
+    potWidth: 0.13, // 크기 배율 1일 때 화분 너비 (공간 너비 대비)
+    scaleRange: [0.5, 2.2],
+    foot: 0.95, // 그림 속 화분 바닥 (세로 95%)
+    longPressMs: 450, // 이만큼 누르고 있으면 크기 조절
+    moveTolerance: 6, // px. 이보다 덜 움직이면 짧게 누른 것으로 봅니다
+    keyStep: 0.01,
+  };
+  let pots = [];
+
+  const spaceRatio = () => {
+    const r = space.getBoundingClientRect();
+    return r.height ? r.width / r.height : 1.6;
+  };
+  const potWidth = (p) => GH.potWidth * p.place.scale;
+
+  function clampPlace(p) {
+    const w = potWidth(p);
+    p.place.scale = clamp(p.place.scale, ...GH.scaleRange);
+    p.place.x = clamp(p.place.x, w / 2, 1 - w / 2);
+    p.place.y = clamp(p.place.y, Math.min(1, GH.foot * w * spaceRatio()), 1);
+  }
+
+  // 아래쪽(y가 큰) 화분일수록 앞에 보입니다
+  function applyPlace(p) {
+    const { x, y } = p.place;
+    p.el.style.left = `${(x * 100).toFixed(3)}%`;
+    p.el.style.top = `${(y * 100).toFixed(3)}%`;
+    p.el.style.width = `${(potWidth(p) * 100).toFixed(3)}%`;
+    p.el.style.zIndex = String(1 + Math.round(y * 1000));
+  }
+
+  // 다른 화분과 겹치지 않는 자리를 찾아 흩어 놓습니다. 끝까지 못 찾으면 가장 덜 겹치는 자리에 둡니다.
+  function scatter(targets) {
+    const R = spaceRatio();
+    const boxOf = (p) => {
+      const w = potWidth(p);
+      return { l: p.place.x - w * 0.42, r: p.place.x + w * 0.42, t: p.place.y - w * R * 0.92, b: p.place.y };
+    };
+    const placed = pots.filter((p) => !targets.includes(p));
+    const order = [...targets].sort(() => Math.random() - 0.5);
+    for (const p of order) {
+      let best = null;
+      let bestGap = -Infinity;
+      for (let k = 0; k < 300; k++) {
+        const w = potWidth(p);
+        const top = Math.min(0.99, GH.foot * w * R);
+        p.place.x = w / 2 + Math.random() * (1 - w);
+        p.place.y = top + Math.random() * (1 - top);
+        const b = boxOf(p);
+        let gap = 1;
+        for (const q of placed) {
+          const c = boxOf(q);
+          gap = Math.min(gap, Math.max(c.l - b.r, b.l - c.r, c.t - b.b, b.t - c.b));
+        }
+        if (gap > bestGap) {
+          bestGap = gap;
+          best = { ...p.place };
+        }
+        if (gap > 0.03) break;
+      }
+      p.place = best;
+      clampPlace(p);
+      applyPlace(p);
+      placed.push(p);
+    }
+  }
+
+  function greenhouseStatus(text) {
+    out("greenhouse-status", text);
+  }
+
+  async function persist(list) {
+    greenhouseStatus("저장하는 중이에요.");
+    const results = await Promise.all(list.map((p) => window.OnsilStore.savePlacement(p.item, { ...p.place })));
+    list.forEach((p) => (p.item.placement = { ...p.place }));
+    greenhouseStatus(results.every(Boolean) ? "배치를 저장했어요." : "연결이 안 돼서 이 기기에 두었어요. 다음에 다시 올려요.");
+  }
+
+  function makePot(item, index) {
+    const el = document.createElement("div");
+    el.className = "greenhouse__pot";
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    el.setAttribute("aria-label", `[ ${pad2(index)} ] ${speciesName(item)}`);
+    el.innerHTML = '<div class="plant-box"></div><span class="greenhouse__handle" aria-hidden="true"></span>';
+    const p = { item, index, el, place: item.placement ? { ...item.placement } : { x: 0.5, y: 1, scale: 1 } };
+    showFinalPlant(el.querySelector(".plant-box"), item);
+    bindPot(p);
+    return p;
+  }
+
+  // 그림의 투명한 곳은 누를 수 없게, 칠해진 곳을 누른 화분만 잡습니다 (앞에 있는 화분부터 봅니다)
+  const alphaCache = new Map();
+  function alphaMap(img) {
+    if (!img.complete || !img.naturalWidth) return null;
+    let m = alphaCache.get(img.src);
+    if (!m) {
+      const n = 96;
+      const c = document.createElement("canvas");
+      c.width = c.height = n;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, n, n);
+      m = { n, data: ctx.getImageData(0, 0, n, n).data };
+      alphaCache.set(img.src, m);
+    }
+    return m;
+  }
+  function paintedAt(p, x, y) {
+    const imgs = p.el.querySelectorAll(".plant-box img");
+    if (!imgs.length) {
+      // 임시 그림: 가운데 부분을 누를 수 있게 합니다
+      const r = p.el.getBoundingClientRect();
+      const u = (x - r.left) / r.width;
+      const v = (y - r.top) / r.height;
+      return u > 0.25 && u < 0.75 && v > 0.3 && v < 0.97;
+    }
+    for (const img of imgs) {
+      const r = img.getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const m = alphaMap(img);
+      if (!m) return true;
+      const cx = Math.floor(((x - r.left) / r.width) * m.n);
+      const cy = Math.floor(((y - r.top) / r.height) * m.n);
+      // 가는 줄기도 잡히게 둘레 한 칸까지 봅니다
+      for (let j = -1; j <= 1; j++)
+        for (let i = -1; i <= 1; i++) {
+          const px = clamp(cx + i, 0, m.n - 1);
+          const py = clamp(cy + j, 0, m.n - 1);
+          if (m.data[(py * m.n + px) * 4 + 3] > 40) return true;
+        }
+    }
+    return false;
+  }
+  const potAt = (x, y) =>
+    [...pots].sort((a, b) => b.place.y - a.place.y).find((p) => paintedAt(p, x, y)) || null;
+
+  let gesture = null; // { p, x, y, place, W, H, mode, timer, id }
+  space.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || gesture) return;
+    const p = potAt(e.clientX, e.clientY);
+    if (!p) return;
+    e.preventDefault();
+    space.setPointerCapture(e.pointerId);
+    const r = space.getBoundingClientRect();
+    gesture = { p, id: e.pointerId, x: e.clientX, y: e.clientY, place: { ...p.place }, W: r.width, H: r.height, mode: null };
+    gesture.timer = setTimeout(() => {
+      if (!gesture || gesture.mode) return;
+      gesture.mode = "resize";
+      p.el.classList.add("is-resizing");
+    }, GH.longPressMs);
+  });
+  space.addEventListener("pointermove", (e) => {
+    if (!gesture) {
+      if (e.pointerType === "mouse") space.style.cursor = potAt(e.clientX, e.clientY) ? "grab" : "";
+      return;
+    }
+    if (e.pointerId !== gesture.id) return;
+    const g = gesture;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (!g.mode) {
+      if (Math.hypot(dx, dy) < GH.moveTolerance) return;
+      clearTimeout(g.timer);
+      g.mode = "drag";
+      g.p.el.classList.add("is-dragging");
+      space.style.cursor = "grabbing";
+    }
+    g.p.place = { ...g.place };
+    if (g.mode === "drag") {
+      g.p.place.x += dx / g.W;
+      g.p.place.y += dy / g.H;
+    } else {
+      // 손잡이는 오른쪽 위 모서리. 오른쪽 위로 끌면 커지고 왼쪽 아래로 끌면 작아집니다. 바닥 자리는 그대로예요.
+      const w0 = GH.potWidth * g.place.scale * g.W;
+      g.p.place.scale = (g.place.scale * (w0 + (dx - dy) / 2)) / w0;
+    }
+    clampPlace(g.p);
+    applyPlace(g.p);
+  });
+  function endGesture(e, cancelled) {
+    if (!gesture || (e && e.pointerId !== gesture.id)) return;
+    const g = gesture;
+    gesture = null;
+    clearTimeout(g.timer);
+    g.p.el.classList.remove("is-dragging", "is-resizing");
+    space.style.cursor = "";
+    const changed = JSON.stringify(g.place) !== JSON.stringify(g.p.place);
+    if (changed) persist([g.p]);
+    // 옮기지도, 길게 누르지도 않았으면 도감을 엽니다
+    else if (!g.mode && !cancelled) openSpecimen(g.p.item, g.p.index);
+  }
+  space.addEventListener("pointerup", (e) => endGesture(e, false));
+  space.addEventListener("pointercancel", (e) => endGesture(e, true));
+  space.addEventListener("contextmenu", (e) => e.preventDefault());
+  // 손가락으로 화분을 잡으면 화면이 스크롤되지 않게 합니다. 빈 곳을 밀면 그대로 스크롤돼요.
+  space.addEventListener(
+    "touchstart",
+    (e) => {
+      const t = e.touches[0];
+      if (t && potAt(t.clientX, t.clientY)) e.preventDefault();
+    },
+    { passive: false }
+  );
+
+  function bindPot(p) {
+    const el = p.el;
+    // 키보드: 방향키로 옮기고 +, - 로 크기를 바꿉니다
+    let saveTimer = 0;
+    el.addEventListener("keydown", (e) => {
+      const step = GH.keyStep * (e.shiftKey ? 5 : 1);
+      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openSpecimen(p.item, p.index);
+        return;
+      }
+      if (moves[e.key]) {
+        p.place.x += moves[e.key][0];
+        p.place.y += moves[e.key][1];
+      } else if (e.key === "+" || e.key === "=") p.place.scale *= 1.08;
+      else if (e.key === "-") p.place.scale /= 1.08;
+      else return;
+      e.preventDefault();
+      clampPlace(p);
+      applyPlace(p);
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => persist([p]), 500);
     });
   }
+
+  function renderGreenhouse(items) {
+    space.replaceChildren();
+    pots = items.map((item, i) => makePot(item, items.length - i));
+    pots.forEach((p) => space.append(p.el));
+    pots.forEach((p) => {
+      clampPlace(p);
+      applyPlace(p);
+    });
+    greenhouseStatus("");
+    // 처음 보는 화분은 빈자리에 흩어 놓고 그 자리를 저장합니다
+    const fresh = pots.filter((p) => !p.item.placement);
+    if (fresh.length && !greenhouse.hidden) {
+      scatter(fresh);
+      persist(fresh);
+    } else if (fresh.length) {
+      pendingScatter = fresh;
+    }
+  }
+  // 온실 보기가 숨겨진 동안에는 공간 크기를 몰라서, 처음 열 때 흩어 놓습니다
+  let pendingScatter = null;
+  viewButtons.forEach((b) =>
+    b.addEventListener("click", () => {
+      if (!greenhouse.hidden && pendingScatter) {
+        const list = pendingScatter.filter((p) => pots.includes(p));
+        pendingScatter = null;
+        scatter(list);
+        persist(list);
+      }
+    })
+  );
+
+  document.querySelector("[data-greenhouse-scatter]").addEventListener("click", () => {
+    scatter(pots);
+    persist(pots);
+  });
+
+  try {
+    if (localStorage.getItem(VIEW_KEY) === "greenhouse") setCollectionView("greenhouse");
+  } catch {}
+
+  const speciesName = (item) => {
+    const v = CONFIG.varieties[item.variety];
+    return v ? v.name : CONFIG.retired[item.variety] || item.variety || "이름 없음";
+  };
+  // 점수와 열매 개수가 없는 옛 기록은 가장 건강한 모습으로 보여 줍니다
+  const itemQuality = (item) => (item.quality !== null && Number.isFinite(Number(item.quality)) ? clamp(Number(item.quality), 0, 1) : null);
+
+  function showFinalPlant(box, item) {
+    const v = CONFIG.varieties[item.variety];
+    const view = createPlantView(box);
+    const finalSpec = v ? varietyStages(item.variety).slice(-1)[0] : { image: `${item.variety}_done` };
+    view.setImage(finalSpec, false);
+    view.setLook(itemQuality(item) ?? 1, false);
+    if (v && v.fruit) view.setFruits(item.variety, item.fruitCount ?? CONFIG.look.fruit[1]);
+  }
+
+  /* ---------- 컬렉션 상세 (식물도감) ---------- */
+  const specimen = document.querySelector("[data-specimen]");
+  const specimenOut = (key, text) => (specimen.querySelector(`[data-specimen-out="${key}"]`).textContent = text);
+
+  function specimenSection(label, rows) {
+    const sec = document.createElement("section");
+    sec.className = "specimen__section";
+    const h = document.createElement("h3");
+    h.className = "specimen__label t-mono-s";
+    h.textContent = `[ ${label} ]`;
+    sec.append(h);
+    if (typeof rows === "string") {
+      const p = document.createElement("p");
+      p.className = "t-body-kr";
+      p.textContent = rows;
+      sec.append(p);
+    } else {
+      const dl = document.createElement("dl");
+      dl.className = "specimen__rows t-body-s";
+      rows.forEach(([k, val]) => {
+        const dt = document.createElement("dt");
+        dt.className = "muted";
+        dt.textContent = k;
+        const dd = document.createElement("dd");
+        dd.textContent = val;
+        dl.append(dt, dd);
+      });
+      sec.append(dl);
+    }
+    return sec;
+  }
+
+  function openSpecimen(item, index) {
+    const guide = GUIDE[item.variety];
+    specimenOut("index", `Specimen · ${pad2(index)}`);
+    specimenOut("label", guide ? guide.en : (item.variety || "").toUpperCase());
+    specimenOut("name", speciesName(item));
+    specimenOut("latin", guide ? guide.latin : "");
+
+    const box = specimen.querySelector("[data-specimen-sections]");
+    box.innerHTML = "";
+    if (guide) GUIDE_SECTIONS.forEach(([key, label]) => box.append(specimenSection(label, guide[key])));
+
+    const t = Number(item.avgRealTemp);
+    const hum = item.avgHumidity != null ? Number(item.avgHumidity) : NaN;
+    const q = itemQuality(item);
+    // 딸기는 점수로 정한 개수, 레몬은 완성 단계에 얹는 개수(점수와 상관없음)입니다
+    const v = CONFIG.varieties[item.variety];
+    const last = v && v.stages ? v.stages[v.stages.length - 1] : null;
+    const fruits = v && v.fruit ? item.fruitCount ?? CONFIG.look.fruit[1] : last && last.piece ? last.slots.length : item.fruitCount || 0;
+    const record = [
+      ["날짜", item.savedAt ? new Date(item.savedAt).toLocaleDateString("ko-KR") : "기록 없음"],
+      ["키운 시간", duration(item.grownSeconds || 0)],
+      ["평균 온도", Number.isFinite(t) ? `${t.toFixed(1)}°C (화면 ${toScreenTemp(t).toFixed(1)}°C)` : "기록 없음"],
+      ["평균 습도", Number.isFinite(hum) ? `${Math.round(hum)}%` : "기록 없음"],
+      ["점수", q != null ? `${q.toFixed(2)} / 1.00` : "기록 없음"],
+      ["열매 개수", fruits ? `${fruits}개` : "없음"],
+    ];
+    if (item.pending) record.push(["저장", "이 기기에 임시 저장"]);
+    box.append(specimenSection("키운 기록", record));
+
+    showFinalPlant(specimen.querySelector("[data-specimen-plant]"), item);
+    specimen.querySelector(".specimen__scroll").scrollTop = 0;
+    if (!specimen.open) specimen.showModal();
+  }
+
+  specimen.querySelector("[data-specimen-close]").addEventListener("click", () => specimen.close());
+  // 패널 바깥(어두운 배경)을 누르면 닫습니다
+  specimen.addEventListener("click", (ev) => {
+    if (ev.target === specimen) specimen.close();
+  });
 
   /* =========================================================
      8 · 실시간 (Supabase)
