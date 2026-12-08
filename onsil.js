@@ -30,7 +30,7 @@
     const changed = s !== current;
     const apply = () => {
       pots.forEach((pot) => {
-        pot.querySelector("[data-title]").textContent = `${pot.dataset.pot} · ${s.name} · ${label}`;
+        pot.querySelector("[data-title]").textContent = `${pot.dataset.pot} ${s.name} ${label}`;
         if (changed) {
           pot.querySelector("[data-desc]").textContent = s.next;
           pot.querySelector("[data-tag-stage]").textContent = s.name;

@@ -807,7 +807,7 @@
     modeLink: $("[data-mode-link]"),
   };
   const plantView = createPlantView($("[data-plant-box]"));
-  let lampNote = "9600bps · 크롬에서 연결해요";
+  let lampNote = "9600bps, 크롬에서 연결해요";
   const setLampNote = (text) => {
     lampNote = text;
     out("lamp-note", text);
@@ -861,13 +861,13 @@
     out("temp-field", `${e.realT.toFixed(1)}°C`);
     out("hum-field", `${Math.round(e.h)}%`);
     if (state.mode === "receive") {
-      out("bar-source", `받기 · ${sourceName}`);
+      out("bar-source", `받기 ${sourceName}`);
       out("lamp-title", "받은 값");
       out("lamp-state", sourceName);
       els.hud.dataset.lamp = e.waiting ? "off" : "on";
     } else {
       out("bar-source", sourceName);
-      out("lamp-title", "램프 · DHT22");
+      out("lamp-title", "램프 DHT22");
       out("lamp-state", state.sensor.connected ? "연결됨" : "끊김");
       els.hud.dataset.lamp = state.sensor.connected ? "on" : "off";
     }
@@ -894,13 +894,13 @@
 
     out("score-short", pot.ticks ? pot.score.toFixed(2) : "0.00");
     out("heading", `${c.name} 화분`);
-    out("bar-title", `온실 화면 · ${c.name}`);
+    out("bar-title", `온실 화면 ${c.name}`);
     out("stage-num", pad2(pot.stage));
-    out("plant-index", `[ ${pad2(pot.stage)} · ${stageName} ]`);
-    out("plant-meta", `${c.name} · ${v ? v.name : "품종 미정"}`);
+    out("plant-index", `[ ${pad2(pot.stage)} ${stageName} ]`);
+    out("plant-meta", `${c.name} ${v ? v.name : "품종 미정"}`);
     renderLikes(pot.cat, pot.variety);
     out("plant-time", clock(pot.seconds));
-    out("plant-title", v ? `${v.name} · ${stageName}` : stageName);
+    out("plant-title", v ? `${v.name} ${stageName}` : stageName);
     out("plant-note", noteFor(pot, e));
 
     const pct = Math.floor(pot.gauge * 100);
@@ -1412,7 +1412,7 @@
 
   function openSpecimen(item, index) {
     const guide = GUIDE[item.variety];
-    specimenOut("index", `Specimen · ${pad2(index)}`);
+    specimenOut("index", `Specimen ${pad2(index)}`);
     specimenOut("label", guide ? guide.en : (item.variety || "").toUpperCase());
     specimenOut("name", speciesName(item));
     specimenOut("latin", guide ? guide.latin : "");
@@ -1468,10 +1468,10 @@
       const r = state.remote;
       const live = r.status === "live";
       els.syncCard.dataset.sync = live ? "on" : "off";
-      out("sync-title", "실시간 · 받기");
+      out("sync-title", "실시간 받기");
       out("sync-state", r.error ? "읽기 실패" : live ? "실시간 연결됨" : r.status === "connecting" ? "연결 중" : "끊김");
       out("sync-label-1", "마지막 받음");
-      out("sync-value-1", r.t == null ? "없음" : `${timeOf(r.at)} · ${ago(r.at)}`);
+      out("sync-value-1", r.t == null ? "없음" : `${timeOf(r.at)} ${ago(r.at)}`);
       out("sync-label-2", "보낸 곳");
       out("sync-value-2", r.source ? SOURCE_NAME[r.source] || r.source : "없음");
       out(
@@ -1481,12 +1481,12 @@
     } else {
       const s = state.send;
       els.syncCard.dataset.sync = s.on && !s.failed ? "on" : "off";
-      out("sync-title", "실시간 · 보내기");
+      out("sync-title", "실시간 보내기");
       out("sync-state", s.on ? (s.failed ? "보내기 실패" : "보내는 중") : "꺼짐");
       out("sync-label-1", "보내는 값");
-      out("sync-value-1", `${SOURCE_NAME[e.source]} · ${e.realT.toFixed(1)}°C`);
+      out("sync-value-1", `${SOURCE_NAME[e.source]} ${e.realT.toFixed(1)}°C`);
       out("sync-label-2", "마지막 보냄");
-      out("sync-value-2", s.lastAt ? `${timeOf(s.lastAt)} · ${ago(s.lastAt)}` : "없음");
+      out("sync-value-2", s.lastAt ? `${timeOf(s.lastAt)} ${ago(s.lastAt)}` : "없음");
       out(
         "sync-note",
         s.failed ? "보내지 못했어요. 인터넷과 테이블 권한을 확인해 주세요." : s.on ? "2초마다 Supabase로 보내요." : "켜면 2초마다 Supabase로 보내요."
