@@ -78,16 +78,17 @@
         name: "열매",
         speedName: "보통으로 자람",
         demoSeconds: 230,
-        temp: [29, 31],
+        temp: [27, 31], // 새싹 단계. 품종이 갈린 뒤에는 품종의 temp를 따릅니다
         tempFalloff: 2,
         streakFullSeconds: 40, // 범위에 이만큼 머물면 보너스가 다 찹니다
         streakFloor: 0.6, // 막 범위에 들어왔을 때의 비율
-        likes: ["화면 29~31°C", "오래 유지할수록 좋음"],
-        pick: { by: "longestStreak", atLeastSeconds: 60, yes: "lemon", no: "strawberry" },
+        likes: ["화면 27~31°C", "오래 유지할수록 좋음"],
+        pick: { by: "avgScreenTemp", atLeast: 29.5, yes: "lemon", no: "strawberry" },
       },
     },
 
-    // 품종. 2단계부터는 품종 단계를 따릅니다. stages가 없으면 자람({키}_grow), 완성({키}_done) 두 단계예요.
+    // 품종. 2단계부터는 품종 단계를 따릅니다. temp가 있으면 갈린 뒤에는 그 범위를 좋아합니다 (likes는 화면 글자).
+    // stages가 없으면 자람({키}_grow), 완성({키}_done) 두 단계예요.
     // fruit: true 이면 점수에 따라 열매 개수가 달라집니다 (fruitSlots 자리에 얹음).
     varieties: {
       monstera: { name: "몬스테라", category: "tropical" },
@@ -97,6 +98,8 @@
       lemon: {
         name: "레몬",
         category: "fruit",
+        temp: [29.5, 32],
+        likes: ["화면 29.5~32°C", "오래 유지할수록 좋음"],
         stageSeconds: 50, // 단계가 많아서 2단계부터는 한 단계를 짧게 (열매 카테고리 기본은 115초)
         // image가 작은 조각 그림(fullMinWidth 미만)이면 base 그림 위에 slots 자리마다 얹습니다.
         // image가 800px 그림이면 그 그림만 씁니다. piece는 큰 그림 위에 덧얹을 조각 그림입니다.
@@ -128,7 +131,13 @@
           },
         ],
       },
-      strawberry: { name: "딸기", category: "fruit", fruit: true },
+      strawberry: {
+        name: "딸기",
+        category: "fruit",
+        fruit: true,
+        temp: [27, 29.5],
+        likes: ["화면 27~29.5°C", "오래 유지할수록 좋음"],
+      },
     },
 
     // 예전 품종 (컬렉션에 남은 기록의 이름만 보여 줍니다)
@@ -187,6 +196,12 @@
     return clamp(((real - c.realMin) / (c.realMax - c.realMin)) * 100, 0, 100);
   }
 
+  // 지금 좋아하는 온도 범위. 품종이 갈린 뒤 품종에 temp가 있으면 그 범위입니다
+  const tempRange = (pot) => {
+    const v = pot.variety && CONFIG.varieties[pot.variety];
+    return (v && v.temp) || CONFIG.categories[pot.cat].temp;
+  };
+
   const slowFactor = () => (state.demo ? 1 : CONFIG.speed.normalSlowdown);
 
   // 지금 환경이 카테고리가 좋아하는 환경에 얼마나 맞는지 (0~1)
@@ -199,14 +214,16 @@
     },
     fruit(e, c, pot) {
       const kept = Math.min(1, pot.streak / (c.streakFullSeconds * slowFactor()));
-      return fit(e.screenT, c.temp, c.tempFalloff) * (c.streakFloor + (1 - c.streakFloor) * kept);
+      return fit(e.screenT, tempRange(pot), c.tempFalloff) * (c.streakFloor + (1 - c.streakFloor) * kept);
     },
   };
 
-  function hintFor(cat, e) {
+  function hintFor(pot, e) {
+    const cat = pot.cat;
     const c = CONFIG.categories[cat];
-    if (e.screenT < c.temp[0]) return "조금 추워요.";
-    if (e.screenT > c.temp[1]) return "조금 더워요.";
+    const t = tempRange(pot);
+    if (e.screenT < t[0]) return "조금 추워요.";
+    if (e.screenT > t[1]) return "조금 더워요.";
     if (cat === "tropical" && e.hIdx < 60) return "더 습하면 좋아요.";
     if (cat === "bonsai" && e.hIdx < c.hum[0]) return "조금 건조해요.";
     if (cat === "bonsai" && e.hIdx > c.hum[1]) return "조금 습해요.";
@@ -218,7 +235,10 @@
     const p = c.pick;
     const early = pot.early;
     if (p.by === "avgHumIndex") return early.hIdx / early.ticks >= p.atLeast ? p.yes : p.no;
-    if (p.by === "avgScreenTemp") return early.screenT / early.ticks <= p.atMost ? p.yes : p.no;
+    if (p.by === "avgScreenTemp") {
+      const avg = early.screenT / early.ticks;
+      return (p.atLeast != null ? avg >= p.atLeast : avg <= p.atMost) ? p.yes : p.no;
+    }
     if (p.by === "longestStreak") return early.longest >= p.atLeastSeconds * slowFactor() ? p.yes : p.no;
     return p.no;
   }
@@ -328,7 +348,7 @@
     const g = CONFIG.growth;
     const sec = CONFIG.tickMs / 1000;
 
-    pot.streak = inRange(e.screenT, c.temp) ? pot.streak + sec : 0;
+    pot.streak = inRange(e.screenT, tempRange(pot)) ? pot.streak + sec : 0;
     const score = SCORE[pot.cat](e, c, pot);
 
     pot.ticks += 1;
@@ -734,7 +754,7 @@
     if (pot.stage === FIRST_VARIETY_STAGE && pot.gauge < 0.1) return `${withRo(CONFIG.varieties[pot.variety].name)} 자라기 시작했어요.`;
     const spec = stageSpec(pot.cat, pot.stage, pot.variety);
     if (pot.stage > FIRST_VARIETY_STAGE && pot.gauge < 0.1 && spec.note) return spec.note;
-    const hint = hintFor(pot.cat, e);
+    const hint = hintFor(pot, e);
     const s = pot.score;
     const g = CONFIG.growth;
     const base =
@@ -792,6 +812,7 @@
     out("stage-num", pad2(pot.stage));
     out("plant-index", `[ ${pad2(pot.stage)} · ${stageName} ]`);
     out("plant-meta", `${c.name} · ${v ? v.name : "품종 미정"}`);
+    renderLikes(pot.cat, pot.variety);
     out("plant-time", clock(pot.seconds));
     out("plant-title", v ? `${v.name} · ${stageName}` : stageName);
     out("plant-note", noteFor(pot, e));
@@ -839,11 +860,16 @@
     [...ol.children].forEach((li, i) => li.setAttribute("aria-current", String(i + 1 === current)));
   }
 
-  function renderLikes(cat) {
+  // 품종이 갈려서 좋아하는 범위가 바뀌면 다시 그립니다
+  function renderLikes(cat, variety) {
     const box = $('[data-out="likes"]');
+    const key = `${cat}/${variety || ""}`;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
     box.innerHTML = "";
     const c = CONFIG.categories[cat];
-    [...c.likes, c.speedName].forEach((text) => {
+    const v = variety && CONFIG.varieties[variety];
+    [...((v && v.likes) || c.likes), c.speedName].forEach((text) => {
       const tag = document.createElement("span");
       tag.className = "tag";
       tag.textContent = text;
