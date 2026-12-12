@@ -111,7 +111,7 @@
             image: "lemon_flower",
             base: "lemon_grow",
             size: 9,
-            note: "꽃이 피었어요.",
+            note: "꽃이 핌",
             slots: [[33, 44], [47, 36], [62, 41], [70, 53], [38, 58], [56, 55]],
           },
           {
@@ -119,7 +119,7 @@
             image: "lemon_fruit",
             base: "lemon_done",
             size: 11,
-            note: "열매가 맺혔어요.",
+            note: "열매가 맺힘",
             slots: [[34, 45], [58, 38], [47, 55]],
           },
           {
@@ -191,7 +191,7 @@
       habitat: "덥고 습한 열대우림. 큰 나무에 기대어 위로 타고 오른다",
       look: "어린잎은 갈라지지 않은 하트 모양이다. 자랄수록 잎이 깃처럼 갈라지고 구멍이 생긴다. 줄기 마디에서 공중뿌리가 내려온다",
       growth: "빠르게 자란다. 공중뿌리로 나무를 붙잡고 빛이 있는 쪽으로 뻗는다",
-      care: "밝은 간접광. 겉흙이 마르면 물을 준다. 18~30°C. 습도가 높을수록 잎이 크게 펼쳐진다",
+      care: "밝은 간접광이 좋다. 겉흙이 마르면 물을 준다. 18~30°C에서 잘 자라고, 습도가 높을수록 잎이 크게 펼쳐진다",
       story: "학명 deliciosa는 '맛있는'이라는 뜻이다. 다 익은 열매는 먹을 수 있다",
       note: "잎의 구멍은 거센 바람을 흘려보내고, 아래 잎까지 빛이 닿게 돕는다고 여겨진다",
     },
@@ -201,9 +201,9 @@
       kind: "천남성과 알로카시아속",
       origin: "동남아시아에서 오스트레일리아 북동부까지",
       habitat: "따뜻하고 그늘진 숲 가장자리와 물가",
-      look: "하트 모양의 아주 큰 잎. 자생지에서는 잎 하나가 1m를 넘기도 한다. 굵은 땅속줄기에 양분을 저장한다",
+      look: "잎은 하트 모양이고 아주 크다. 자생지에서는 잎 하나가 1m를 넘기도 한다. 굵은 땅속줄기에 양분을 저장한다",
       growth: "빠르게 자란다. 새 잎이 나면 오래된 잎이 하나씩 진다",
-      care: "밝은 간접광. 흙을 촉촉하게 유지한다. 18~30°C. 15°C 아래로 내려가면 잎을 떨군다",
+      care: "밝은 간접광이 좋다. 흙을 촉촉하게 유지한다. 18~30°C에서 잘 자라고, 15°C 아래로 내려가면 잎을 떨군다",
       story: "잎이 코끼리 귀를 닮아 '코끼리귀'라고도 부른다",
       note: "습한 날 잎 끝에 물방울이 맺힌다. 줄기와 잎의 즙은 피부를 자극할 수 있다",
     },
@@ -211,12 +211,12 @@
       en: "PLUM BLOSSOM",
       latin: "Prunus mume",
       kind: "장미과 벚나무속",
-      origin: "중국. 한국과 일본에서 오래 길러 왔다",
+      origin: "중국에서 왔고, 한국과 일본에서 오래 길러 왔다",
       habitat: "겨울이 뚜렷한 온대 지방",
       look: "잎보다 꽃이 먼저 핀다. 다섯 장의 흰색 또는 분홍색 꽃잎에 향이 짙다. 열매는 매실이다",
       growth: "천천히 자란다. 겨울 추위를 겪어야 봄에 꽃눈이 열린다",
-      care: "햇빛이 잘 드는 곳. 물 빠짐이 좋은 흙. 겨울에는 바깥의 찬 공기를 쐬어 준다",
-      story: "매란국죽 사군자 가운데 하나. 추위 속에 가장 먼저 피어 지조와 기다림을 상징한다",
+      care: "햇빛이 잘 드는 곳과 물 빠짐이 좋은 흙이 좋다. 겨울에는 바깥의 찬 공기를 쐬어 준다",
+      story: "매란국죽 사군자 가운데 하나다. 추위 속에 가장 먼저 피어 지조와 기다림을 상징한다",
       note: "2~4월에 피고, 매실은 6월쯤 여문다",
     },
     pine: {
@@ -227,8 +227,8 @@
       habitat: "햇빛이 잘 드는 산비탈과 메마른 땅",
       look: "바늘잎이 두 개씩 묶여 난다. 줄기 위쪽 껍질이 붉은 갈색이다. 솔방울이 달린다",
       growth: "천천히 자란다. 사계절 내내 푸른 잎을 유지한다",
-      care: "햇빛을 충분히. 건조에 강해서 물은 흙이 마른 뒤에 준다",
-      story: "십장생 가운데 하나. 오래 사는 나무로 변치 않는 마음을 상징한다",
+      care: "햇빛을 충분히 받아야 한다. 건조에 강해서 물은 흙이 마른 뒤에 준다",
+      story: "십장생 가운데 하나다. 오래 사는 나무로 변치 않는 마음을 상징한다",
       note: "분재에서는 가지를 다듬어 긴 세월을 작은 화분 안에 표현한다",
     },
     lemon: {
@@ -237,9 +237,9 @@
       kind: "운향과 귤속",
       origin: "인도 북동부와 미얀마, 중국 남부 일대로 여겨진다",
       habitat: "따뜻하고 햇빛이 많은 아열대",
-      look: "늘 푸른 윤기 나는 잎. 향기로운 흰 꽃. 가지에 가시가 있다. 초록 열매가 익으면 노랗게 변한다",
+      look: "잎은 늘 푸르고 윤기가 난다. 흰 꽃은 향기롭다. 가지에 가시가 있다. 초록 열매가 익으면 노랗게 변한다",
       growth: "보통 속도로 자란다. 꽃이 지고 열매가 익기까지 몇 달이 걸린다",
-      care: "하루 대부분 햇빛. 겉흙이 마르면 물을 준다. 10°C 아래의 추위에 약하다",
+      care: "하루 대부분 햇빛을 받아야 한다. 겉흙이 마르면 물을 준다. 10°C 아래의 추위에 약하다",
       story: "잎을 비비면 열매처럼 상큼한 향이 난다",
       note: "따뜻하면 한 해에도 여러 번 꽃을 피운다",
     },
@@ -249,11 +249,11 @@
       kind: "장미과 딸기속",
       origin: "18세기 유럽에서 북아메리카와 남아메리카의 야생 딸기가 만나 생긴 재배종",
       habitat: "선선한 들판과 숲 가장자리를 좋아하는 야생 딸기에서 왔다",
-      look: "세 장씩 모인 잎. 다섯 장의 흰 꽃. 빨간 열매 겉에 작은 점이 박혀 있다",
+      look: "잎은 세 장씩 모여 난다. 꽃은 흰색이고 꽃잎이 다섯 장이다. 빨간 열매 겉에 작은 점이 박혀 있다",
       growth: "보통 속도로 자란다. 땅 위로 기는줄기를 뻗어 새 포기를 만든다",
-      care: "햇빛이 잘 드는 곳. 흙을 촉촉하게. 선선한 온도에서 열매가 달다",
+      care: "햇빛이 잘 드는 곳에서 흙을 촉촉하게 유지한다. 선선한 온도에서 열매가 달다",
       story: "우리가 먹는 빨간 부분은 꽃받침이 부푼 것이다",
-      note: "겉의 작은 점 하나하나가 씨앗을 품은 진짜 열매다",
+      note: "겉의 작은 점 하나하나가 씨앗을 품은 실제 열매다",
     },
   };
 
@@ -308,11 +308,11 @@
     const cat = pot.cat;
     const c = CONFIG.categories[cat];
     const t = tempRange(pot);
-    if (e.screenT < t[0]) return "조금 추워요.";
-    if (e.screenT > t[1]) return "조금 더워요.";
-    if (cat === "tropical" && e.hIdx < 60) return "더 습하면 좋아요.";
-    if (cat === "bonsai" && e.hIdx < c.hum[0]) return "조금 건조해요.";
-    if (cat === "bonsai" && e.hIdx > c.hum[1]) return "조금 습해요.";
+    if (e.screenT < t[0]) return "온도가 낮음";
+    if (e.screenT > t[1]) return "온도가 높음";
+    if (cat === "tropical" && e.hIdx < 60) return "습도가 낮음";
+    if (cat === "bonsai" && e.hIdx < c.hum[0]) return "습도가 낮음";
+    if (cat === "bonsai" && e.hIdx > c.hum[1]) return "습도가 높음";
     return "";
   }
 
@@ -566,7 +566,6 @@
     const draw = DRAW[name] || DRAW.sprout; // sprout_1 같은 새싹과 모르는 이름은 새싹 임시 그림
     return (
       `<svg viewBox="0 0 200 200" aria-hidden="true">` +
-      `<text class="ph-label" x="100" y="14" font-size="6">${name}.${CONFIG.images.ext}</text>` +
       draw() +
       ph.pot() +
       `</svg>`
@@ -691,7 +690,7 @@
 
   async function connectLamp() {
     if (!("serial" in navigator)) {
-      setLampNote("이 브라우저는 연결을 지원하지 않아요. 크롬에서 열어 주세요.");
+      setLampNote("이 브라우저는 연결 불가, 크롬 필요");
       return;
     }
     try {
@@ -699,11 +698,11 @@
       await serial.port.open({ baudRate: CONFIG.serial.baudRate });
     } catch (err) {
       serial.port = null;
-      setLampNote(err && err.name === "NotFoundError" ? "포트를 고르지 않았어요." : "연결하지 못했어요. 다시 해 주세요.");
+      setLampNote(err && err.name === "NotFoundError" ? "포트 선택 안 됨" : "연결 실패, 다시 시도");
       return;
     }
     state.sensor = { connected: true, t: null, h: null, at: 0 };
-    setLampNote("연결됐어요. 값을 기다리는 중이에요.");
+    setLampNote("연결됨, 값 대기 중");
     render(env());
     readLoop(serial.port);
   }
@@ -744,7 +743,7 @@
     state.sensor.t = t;
     state.sensor.h = Number.isFinite(h) ? h : state.sensor.h;
     state.sensor.at = Date.now();
-    setLampNote("2초마다 값을 받고 있어요.");
+    setLampNote("2초마다 값 받는 중");
     render(env());
   }
 
@@ -761,7 +760,7 @@
     Object.assign(serial, { port: null, reader: null, piped: null, closing: false });
     const was = state.sensor.connected;
     state.sensor = { connected: false, t: null, h: null, at: 0 };
-    if (was) setLampNote("연결이 끊겼어요. 슬라이더 값을 써요.");
+    if (was) setLampNote("연결 끊김, 슬라이더 값 사용");
     render(env());
   }
 
@@ -794,7 +793,7 @@
     screen: $("[data-screen]"),
     gauge: $("[data-gauge]"),
     gaugeBar: $("[data-gauge-bar]"),
-    hud: $(".card-hud"),
+    hud: $("[data-lamp-card]"),
     connect: $("[data-connect]"),
     demo: $("[data-demo]"),
     done: $("[data-done]"),
@@ -807,7 +806,7 @@
     modeLink: $("[data-mode-link]"),
   };
   const plantView = createPlantView($("[data-plant-box]"));
-  let lampNote = "9600bps, 크롬에서 연결해요";
+  let lampNote = "9600bps, 크롬에서 연결";
   const setLampNote = (text) => {
     lampNote = text;
     out("lamp-note", text);
@@ -834,18 +833,18 @@
   }
 
   function noteFor(pot, e) {
-    if (isDone(pot)) return "다 자랐어요.";
-    if (pot.waiting) return state.remote.t == null ? "노트북이 보내는 값을 기다리고 있어요." : "새 값이 안 들어와서 잠깐 멈췄어요.";
-    if (!pot.ticks) return "환경을 읽는 중이에요.";
-    if (pot.stage === FIRST_VARIETY_STAGE && pot.gauge < 0.1) return `${withRo(CONFIG.varieties[pot.variety].name)} 자라기 시작했어요.`;
+    if (isDone(pot)) return "다 자람";
+    if (pot.waiting) return state.remote.t == null ? "노트북 값 대기 중" : "새 값이 없어 멈춤";
+    if (!pot.ticks) return "환경 읽는 중";
+    if (pot.stage === FIRST_VARIETY_STAGE && pot.gauge < 0.1) return `${withRo(CONFIG.varieties[pot.variety].name)} 자라기 시작`;
     const spec = stageSpec(pot.cat, pot.stage, pot.variety);
     if (pot.stage > FIRST_VARIETY_STAGE && pot.gauge < 0.1 && spec.note) return spec.note;
     const hint = hintFor(pot, e);
     const s = pot.score;
     const g = CONFIG.growth;
     const base =
-      s >= 0.75 ? "잘 자라고 있어요." : s >= g.growFrom ? "천천히 자라고 있어요." : s >= g.shrinkBelow ? "자라지 않고 있어요." : "시들고 있어요.";
-    return hint ? `${base} ${hint}` : base;
+      s >= 0.75 ? "잘 자라는 중" : s >= g.growFrom ? "천천히 자라는 중" : s >= g.shrinkBelow ? "자라지 않음" : "시드는 중";
+    return hint ? `${base}, ${hint}` : base;
   }
 
   function render(e) {
@@ -861,12 +860,10 @@
     out("temp-field", `${e.realT.toFixed(1)}°C`);
     out("hum-field", `${Math.round(e.h)}%`);
     if (state.mode === "receive") {
-      out("bar-source", `받기 ${sourceName}`);
       out("lamp-title", "받은 값");
       out("lamp-state", sourceName);
       els.hud.dataset.lamp = e.waiting ? "off" : "on";
     } else {
-      out("bar-source", sourceName);
       out("lamp-title", "램프 DHT22");
       out("lamp-state", state.sensor.connected ? "연결됨" : "끊김");
       els.hud.dataset.lamp = state.sensor.connected ? "on" : "off";
@@ -876,9 +873,8 @@
     els.hum.disabled = Boolean(e.fromSensor);
     if (e.fromSensor || e.auto) els.temp.value = clamp(e.realT, CONFIG.sliders.temp.min, CONFIG.sliders.temp.max);
     if (e.fromSensor) els.hum.value = clamp(e.h, CONFIG.sliders.hum.min, CONFIG.sliders.hum.max);
-    const help = e.fromSensor ? "램프 센서 값을 쓰는 중이에요." : "램프가 없을 때 쓰는 값이에요.";
-    out("temp-help", e.auto ? "자동 테스트가 온도를 움직이는 중이에요." : help);
-    out("hum-help", help);
+    const help = e.fromSensor ? "램프 센서 값 사용 중" : "램프가 없을 때 쓰는 값";
+    out("temp-help", e.auto ? "자동 테스트로 온도 움직이는 중" : help);
     renderSync(e);
     els.temp.setAttribute("aria-valuetext", `실제 ${e.realT.toFixed(1)}°C, 화면 ${e.screenT.toFixed(1)}°C`);
     els.hum.setAttribute("aria-valuetext", `${Math.round(e.h)}%, 습도 지수 ${Math.round(e.hIdx)}`);
@@ -894,9 +890,6 @@
 
     out("score-short", pot.ticks ? pot.score.toFixed(2) : "0.00");
     out("heading", `${c.name} 화분`);
-    out("bar-title", `온실 화면 ${c.name}`);
-    out("stage-num", pad2(pot.stage));
-    out("plant-index", `[ ${pad2(pot.stage)} ${stageName} ]`);
     out("plant-meta", `${c.name} ${v ? v.name : "품종 미정"}`);
     renderLikes(pot.cat, pot.variety);
     out("plant-time", clock(pot.seconds));
@@ -921,10 +914,10 @@
     els.done.hidden = !done;
     if (done) {
       out("done-title", v.name);
-      out("done-note", `${duration(pot.seconds)} 동안 키웠어요. 평균 화면 ${(pot.sum.screenT / pot.ticks).toFixed(1)}°C, 습도 ${Math.round(pot.sum.h / pot.ticks)}%.`);
-      if (pot.savedLocal) out("done-note", "연결이 안 돼서 이 기기에 임시 저장했어요. 연결되면 자동으로 올라가요.");
+      out("done-note", `${duration(pot.seconds)} 키움. 평균 화면 ${(pot.sum.screenT / pot.ticks).toFixed(1)}°C, 습도 ${Math.round(pot.sum.h / pot.ticks)}%`);
+      if (pot.savedLocal) out("done-note", "연결 안 됨, 이 기기에 임시 저장. 연결되면 자동 업로드");
       els.save.disabled = pot.saved;
-      els.save.textContent = pot.saved ? (pot.savedLocal ? "임시 저장했어요" : "담았어요") : "컬렉션에 담기";
+      els.save.textContent = pot.saved ? (pot.savedLocal ? "임시 저장됨" : "담음") : "컬렉션에 담기";
       document.querySelectorAll("[data-after-save]").forEach((b) => (b.hidden = !pot.saved));
     }
   }
@@ -952,15 +945,9 @@
     const key = `${cat}/${variety || ""}`;
     if (box.dataset.key === key) return;
     box.dataset.key = key;
-    box.innerHTML = "";
     const c = CONFIG.categories[cat];
     const v = variety && CONFIG.varieties[variety];
-    [...((v && v.likes) || c.likes), c.speedName].forEach((text) => {
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = text;
-      box.append(tag);
-    });
+    box.textContent = [...((v && v.likes) || c.likes), c.speedName].join(", ");
   }
 
   /* ---------- 화면 전환 ---------- */
@@ -1013,7 +1000,7 @@
       pot.saved = true;
       pot.savedLocal = Boolean(saved.pending);
     } catch {
-      out("done-note", "저장하지 못했어요. 다시 눌러 주세요.");
+      out("done-note", "저장 실패, 다시 시도");
     }
     render(env());
   }
@@ -1021,13 +1008,16 @@
   let collectionToken = 0;
   async function renderCollection() {
     const my = ++collectionToken;
-    out("collection-lead", "불러오는 중이에요.");
-    const { items, online } = await window.OnsilStore.loadCollection();
+    out("collection-lead", "불러오는 중");
+    const loaded = await window.OnsilStore.loadCollection();
+    const online = loaded.online;
+    // 지금 없는 옛 품종(토마토 등) 기록은 지우지 않고 화면에서만 뺍니다
+    const items = loaded.items.filter((item) => CONFIG.varieties[item.variety]);
     if (my !== collectionToken) return; // 더 나중에 연 화면이 있으면 그쪽을 씁니다
     const ul = els.collection;
     ul.innerHTML = "";
-    const offline = online ? "" : " 지금은 연결이 안 돼서 이 기기에 임시 저장된 것만 보여요.";
-    out("collection-lead", (items.length ? `${items.length}개를 모았어요.` : "아직 모은 식물이 없어요. 화분을 끝까지 키우면 여기에 담을 수 있어요.") + offline);
+    const offline = online ? "" : " (연결 안 됨, 이 기기에 임시 저장된 것만 표시)";
+    out("collection-lead", (items.length ? `${items.length}개 모음` : "아직 모은 식물 없음. 화분을 끝까지 키우면 여기에 담긴다.") + offline);
     items.forEach((item, i) => {
       const v = CONFIG.varieties[item.variety];
       const c = CONFIG.categories[item.category];
@@ -1036,35 +1026,29 @@
       li.innerHTML = `
         <div class="card-project__media">
           <div class="plant-box"></div>
-          <span class="card-project__index t-mono-s">[ ${pad2(items.length - i)} ]</span>
         </div>
         <div class="card-project__content">
-          <div class="card-project__meta t-mono-s"><span></span><span></span></div>
           <h3 class="card-project__title t-h3"><button class="garden__card-link" type="button"></button></h3>
-          <p class="card-project__desc t-body-s"></p>
-          <div class="tags t-mono-s"></div>
+          <p class="t-body-s" data-line="grown"></p>
+          <p class="t-body-s muted" data-line="env"></p>
         </div>`;
-      const [meta1, meta2] = li.querySelectorAll(".card-project__meta span");
-      meta1.textContent = c ? c.name : item.category || "";
-      meta2.textContent = item.savedAt ? new Date(item.savedAt).toLocaleDateString("ko-KR") : "";
       const link = li.querySelector(".garden__card-link");
       link.textContent = speciesName(item);
       link.addEventListener("click", () => openSpecimen(item, items.length - i));
-      li.querySelector(".card-project__desc").textContent = `${duration(item.grownSeconds || 0)} 동안 키웠어요.`;
       const t = Number(item.avgRealTemp);
-      const tags = [
-        Number.isFinite(t) ? `평균 ${t.toFixed(1)}°C` : null,
-        Number.isFinite(t) ? `화면 ${toScreenTemp(t).toFixed(1)}°C` : null,
-        item.avgHumidity != null ? `습도 ${Math.round(item.avgHumidity)}%` : null,
+      li.querySelector('[data-line="grown"]').textContent = [
+        c ? `${c.name} 화분` : null,
+        `${duration(item.grownSeconds || 0)} 키움`,
         item.pending ? "임시 저장" : null,
-      ];
-      const tagBox = li.querySelector(".tags");
-      tags.filter(Boolean).forEach((text) => {
-        const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = text;
-        tagBox.append(tag);
-      });
+      ]
+        .filter(Boolean)
+        .join(", ");
+      li.querySelector('[data-line="env"]').textContent = [
+        Number.isFinite(t) ? `평균 ${t.toFixed(1)}°C (화면 ${toScreenTemp(t).toFixed(1)}°C)` : null,
+        item.avgHumidity != null ? `습도 ${Math.round(item.avgHumidity)}%` : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
       ul.append(li);
 
       showFinalPlant(li.querySelector(".plant-box"), item);
@@ -1164,10 +1148,10 @@
   }
 
   async function persist(list) {
-    greenhouseStatus("저장하는 중이에요.");
+    greenhouseStatus("저장 중");
     const results = await Promise.all(list.map((p) => window.OnsilStore.savePlacement(p.item, { ...p.place })));
     list.forEach((p) => (p.item.placement = { ...p.place }));
-    greenhouseStatus(results.every(Boolean) ? "배치를 저장했어요." : "연결이 안 돼서 이 기기에 두었어요. 다음에 다시 올려요.");
+    greenhouseStatus(results.every(Boolean) ? "배치 저장됨" : "연결 안 됨, 이 기기에 보관. 다음에 다시 업로드");
   }
 
   function makePot(item, index) {
@@ -1175,7 +1159,7 @@
     el.className = "greenhouse__pot";
     el.setAttribute("role", "button");
     el.tabIndex = 0;
-    el.setAttribute("aria-label", `[ ${pad2(index)} ] ${speciesName(item)}`);
+    el.setAttribute("aria-label", speciesName(item));
     el.innerHTML = '<div class="plant-box"></div><span class="greenhouse__handle" aria-hidden="true"></span>';
     const p = { item, index, el, place: item.placement ? { ...item.placement } : { x: 0.5, y: 1, scale: 1 } };
     showFinalPlant(el.querySelector(".plant-box"), item);
@@ -1386,8 +1370,8 @@
     const sec = document.createElement("section");
     sec.className = "specimen__section";
     const h = document.createElement("h3");
-    h.className = "specimen__label t-mono-s";
-    h.textContent = `[ ${label} ]`;
+    h.className = "specimen__label t-caption";
+    h.textContent = label;
     sec.append(h);
     if (typeof rows === "string") {
       const p = document.createElement("p");
@@ -1412,8 +1396,6 @@
 
   function openSpecimen(item, index) {
     const guide = GUIDE[item.variety];
-    specimenOut("index", `Specimen ${pad2(index)}`);
-    specimenOut("label", guide ? guide.en : (item.variety || "").toUpperCase());
     specimenOut("name", speciesName(item));
     specimenOut("latin", guide ? guide.latin : "");
 
@@ -1476,7 +1458,7 @@
       out("sync-value-2", r.source ? SOURCE_NAME[r.source] || r.source : "없음");
       out(
         "sync-note",
-        r.error ? "Supabase에서 값을 읽지 못했어요." : !live ? "다시 연결하는 중이에요." : e.waiting ? "노트북이 보내는 값을 기다리고 있어요." : "노트북이 보내는 값으로 자라요."
+        r.error ? "Supabase 읽기 실패" : !live ? "다시 연결 중" : e.waiting ? "노트북 값 대기 중" : "노트북 값으로 자라는 중"
       );
     } else {
       const s = state.send;
@@ -1489,7 +1471,7 @@
       out("sync-value-2", s.lastAt ? `${timeOf(s.lastAt)} ${ago(s.lastAt)}` : "없음");
       out(
         "sync-note",
-        s.failed ? "보내지 못했어요. 인터넷과 테이블 권한을 확인해 주세요." : s.on ? "2초마다 Supabase로 보내요." : "켜면 2초마다 Supabase로 보내요."
+        s.failed ? "보내기 실패, 인터넷과 테이블 권한 확인 필요" : s.on ? "2초마다 Supabase로 보내는 중" : "켜면 2초마다 Supabase로 보냄"
       );
       els.send.setAttribute("aria-pressed", String(s.on));
       els.autotest.setAttribute("aria-pressed", String(s.autoTest));
@@ -1564,8 +1546,16 @@
   function renderQr() {
     const box = $("[data-qr]");
     const link = $("[data-qr-link]");
+    if (!box || !link) return;
     link.href = CONFIG.qrUrl;
-    link.textContent = CONFIG.qrUrl.replace(/^https:\/\//, "");
+    link.textContent = "";
+    CONFIG.qrUrl
+      .replace(/^https:\/\//, "")
+      .split("/")
+      .forEach((part, i) => {
+        if (i) link.append("/", document.createElement("wbr"));
+        link.append(part);
+      });
     if (typeof window.qrcode !== "function") {
       box.hidden = true; // 라이브러리가 안 열리면 주소만 보여 줍니다
       return;
@@ -1600,7 +1590,7 @@
     state.demo = !state.demo;
     render(env());
   });
-  setLampNote(HAS_SERIAL ? lampNote : "이 브라우저는 연결을 지원하지 않아요. 크롬에서 열어 주세요.");
+  setLampNote(HAS_SERIAL ? lampNote : "이 브라우저는 연결 불가, 크롬 필요");
 
   // 보내기 / 받기
   $(".garden").dataset.mode = state.mode;
