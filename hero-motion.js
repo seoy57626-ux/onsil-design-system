@@ -6,7 +6,8 @@
       후반에 이름은 원을 따라 화면 밖으로 나가고 상판은 작아지며 누워 램프 위 제자리에 얹힌다
    4) 마우스: 램프가 0.6초 늦게 따라 기운다 (quickTo, power3)
    5) 화분 목록: 마우스를 올리면 오른쪽 아래 상자가 아래에서 차오르고, 누르면 화면 전체로 커진 뒤 온실로 간다
-   휴대폰(600px 이하)과 모션 줄이기에서는 2~4를 하지 않는다. 모션 줄이기에서는 1도 하지 않는다. */
+   휴대폰도 데스크톱과 같은 순서로 하고, 원판 크기와 고정 길이만 세로 화면에 맞춘다. 4는 마우스가 있을 때만.
+   모션 줄이기에서는 1~4를 하지 않는다. */
 (function () {
   "use strict";
   const root = document.documentElement;
@@ -19,6 +20,9 @@
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
+  // 휴대폰 사파리에서 스크롤할 때 주소창이 줄었다 늘었다 하며 화면 높이만 바뀌면 다시 계산하지 않는다
+  // (첫 화면 높이는 100svh라 주소창과 상관없이 같다)
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   const hero = document.querySelector("[data-hero]");
   const wheel = document.querySelector("[data-hero-wheel]");
@@ -63,10 +67,11 @@
 
   /* ---------- 2~4. 램프와 카드 원 ---------- */
   const mm = gsap.matchMedia();
-  mm.add("(min-width: 601px) and (prefers-reduced-motion: no-preference)", () => {
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
     if (!hero || !wheel) return;
     hero.classList.add("is-wheel");
-    const dist = () => 3 * innerWidth; // 고정 길이 = 화면 폭 3배
+    // 고정 길이 = 화면 폭 3배. 세로로 긴 휴대폰은 첫 화면 높이 3배 (주소창과 상관없는 높이)
+    const dist = () => Math.max(3 * innerWidth, 3 * hero.clientHeight);
     const trigger = {
       trigger: hero,
       start: () => `top ${navHeight()}px`,
@@ -75,12 +80,13 @@
       invalidateOnRefresh: true,
     };
     // 큰 상판 원: 반지름은 화면 높이의 0.6배(넓이가 좁으면 폭의 0.42배), 중심은 화면 아래 가운데.
+    // 세로로 긴 화면(휴대폰)은 폭의 0.62배(높이의 0.45배를 넘지 않게)라 원이 화면 양옆에 조금 걸친다.
     // 같은 값을 3D 원판(rig.plate)과 이름 원(--plate-r)에 같이 준다
     const P = rig ? rig.plate : { m: 1, angle: 0 };
     const layout = () => {
       const W = hero.clientWidth,
         H = hero.clientHeight;
-      const r = Math.round(Math.min(H * 0.6, W * 0.42));
+      const r = Math.round(H > W ? Math.min(H * 0.45, W * 0.62) : Math.min(H * 0.6, W * 0.42));
       hero.style.setProperty("--plate-r", r + "px");
       Object.assign(P, { cx: W / 2, cy: H, r });
     };
