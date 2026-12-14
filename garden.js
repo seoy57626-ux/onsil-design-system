@@ -861,7 +861,6 @@
     done: $("[data-done]"),
     save: $("[data-save]"),
     steps: $("[data-stage-scale]"),
-    collection: $("[data-collection]"),
     syncCard: $("[data-sync-card]"),
     send: $("[data-send]"),
     autotest: $("[data-autotest]"),
@@ -1080,51 +1079,14 @@
     // 지금 없는 옛 품종(토마토 등) 기록은 지우지 않고 화면에서만 뺍니다
     const items = loaded.items.filter((item) => CONFIG.varieties[item.variety] && !CONFIG.hiddenIds.includes(item.id));
     if (my !== collectionToken) return null; // 더 나중에 연 화면이 있으면 그쪽을 씁니다
-    const ul = els.collection;
-    ul.innerHTML = "";
     const offline = online ? "" : " (연결 안 됨, 이 기기에 임시 저장된 것만 표시)";
     out("collection-lead", (items.length ? `${items.length}개 모음` : "아직 모은 식물 없음. 화분을 끝까지 키우면 여기에 담긴다.") + offline);
-    items.forEach((item, i) => {
-      const v = CONFIG.varieties[item.variety];
-      const c = CONFIG.categories[item.category];
-      const li = document.createElement("li");
-      li.className = "card-project";
-      li.innerHTML = `
-        <div class="card-project__media">
-          <div class="plant-box"></div>
-        </div>
-        <div class="card-project__content">
-          <h3 class="card-project__title t-h3"><button class="garden__card-link" type="button"></button></h3>
-          <p class="t-body-s" data-line="grown"></p>
-          <p class="t-body-s muted" data-line="env"></p>
-        </div>`;
-      const link = li.querySelector(".garden__card-link");
-      link.textContent = speciesName(item);
-      link.addEventListener("click", () => openSpecimen(item, items.length - i));
-      const t = Number(item.avgRealTemp);
-      li.querySelector('[data-line="grown"]').textContent = [
-        c ? `${c.name} 화분` : null,
-        `${duration(item.grownSeconds || 0)} 키움`,
-        item.pending ? "임시 저장" : null,
-      ]
-        .filter(Boolean)
-        .join(", ");
-      li.querySelector('[data-line="env"]').textContent = [
-        Number.isFinite(t) ? `평균 ${t.toFixed(1)}°C (화면 ${toScreenTemp(t).toFixed(1)}°C)` : null,
-        item.avgHumidity != null ? `습도 ${Math.round(item.avgHumidity)}%` : null,
-      ]
-        .filter(Boolean)
-        .join(", ");
-      ul.append(li);
-
-      showFinalPlant(li.querySelector(".plant-box"), item, true);
-    });
     renderGreenhouse(items);
     renderRing(items);
     return items;
   }
 
-  /* ---------- 컬렉션 보기 전환 (카드, 온실) ---------- */
+  /* ---------- 컬렉션 보기 전환 (배치, 원형). 처음엔 원형 ---------- */
   const VIEW_KEY = "onsil.collectionView";
   const greenhouse = document.querySelector("[data-greenhouse]");
   const space = document.querySelector("[data-greenhouse-space]");
@@ -1132,8 +1094,7 @@
 
   const ringBox = document.querySelector("[data-ring]");
   function setCollectionView(name) {
-    if (!["cards", "greenhouse", "ring"].includes(name) || (name === "ring" && !ringBox)) name = "cards";
-    els.collection.hidden = name !== "cards";
+    if (!["greenhouse", "ring"].includes(name) || (name === "ring" && !ringBox)) name = ringBox ? "ring" : "greenhouse";
     greenhouse.hidden = name !== "greenhouse";
     if (ringBox) ringBox.hidden = name !== "ring";
     viewButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.collectionView === name)));
@@ -1423,6 +1384,7 @@
     fling: 220, // 놓을 때 속도(px/ms)에 곱해 더 도는 시간(ms)
     maxSpeed: 1.5, // px/ms. 놓을 때 속도 상한 (한 번에 너무 많이 돌지 않게)
     moveTolerance: 6, // px. 이보다 덜 움직이면 누른 것으로 봅니다
+    focus: 1.6, // 정면 화분 배율. 무대 높이, 너비에 안 들어가면 들어가는 만큼만 키웁니다
   };
   const ringReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ringStage = document.querySelector("[data-ring-stage]");
@@ -1435,6 +1397,7 @@
   let ringFrame = 0;
   let ringLast = 0;
   let ringFront = -1;
+  let ringFocus = 1; // 이번 크기에서 실제로 쓰는 정면 배율
 
   const wrapDeg = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
   const frontIndex = (angle) => {
@@ -1482,13 +1445,53 @@
     const w = ringPots[0].li.offsetWidth;
     ringStep = 360 / n;
     ringRadius = n < 3 ? w * 0.6 * (n - 1) : (w * RING.gapRatio) / 2 / Math.tan(Math.PI / n);
+    // 커진 화분이 무대 위, 옆으로 잘리지 않을 만큼만 키웁니다 (화분은 바닥 가운데를 기준으로 커짐)
+    const margin = parseFloat(getComputedStyle(ringStage).getPropertyValue("--space-lg")) || 16;
+    const roomH = ringStage.clientHeight - (parseFloat(getComputedStyle(ringDrum).bottom) || 0) - margin;
+    const roomW = ringStage.clientWidth - 2 * margin;
+    ringFocus = clamp(Math.min(RING.focus, roomH / w, roomW / w), 1, RING.focus);
+    // 돌리는 동안 어느 순간에도 커진 화분이 옆 화분과 겹치지 않게, 모자라면 원을 넓힙니다
+    if (ringFocus > 1 && n > 2) {
+      let lo = ringRadius,
+        hi = ringRadius * 4;
+      if (!ringClear(ringRadius, w)) {
+        for (let i = 0; i < 20; i++) {
+          const mid = (lo + hi) / 2;
+          if (ringClear(mid, w)) hi = mid;
+          else lo = mid;
+        }
+        ringRadius = hi;
+      }
+    }
     const floor = ringDrum.querySelector(".ring__floor");
     floor.style.width = floor.style.height = `${(ringRadius * 2).toFixed(1)}px`;
     drawRing();
   }
 
+  // 정면에서 한 칸(ringStep) 안쪽일 때만 커지고, 멀어질수록 부드럽게 원래 크기로 (코사인 곡선)
+  function ringScaleAt(rel) {
+    const a = Math.abs(wrapDeg(rel)) / ringStep;
+    return a >= 1 ? 1 : 1 + (ringFocus - 1) * (0.5 + 0.5 * Math.cos(Math.PI * a));
+  }
+  // 반지름 r에서, 한 칸 사이 어느 각도로 돌아 있어도 보이는 이웃끼리 화면 가로로 겹치지 않는지
+  function ringClear(r, w) {
+    for (let t = 0; t <= 1.0001; t += 0.05) {
+      let prev = null;
+      for (let k = -3; k <= 3; k++) {
+        const rel = (k - t) * ringStep;
+        if (Math.cos((rel * Math.PI) / 180) < 0.05) continue;
+        const cur = { x: r * Math.sin((rel * Math.PI) / 180), hw: (w / 2) * ringScaleAt(rel) };
+        if (prev && cur.x - prev.x < cur.hw + prev.hw) return false;
+        prev = cur;
+      }
+    }
+    return true;
+  }
+
   function drawRing() {
-    ringDrum.style.transform = `translateZ(${(-ringRadius).toFixed(1)}px) rotateX(${RING.tilt}deg) rotateY(${(-ringCur).toFixed(3)}deg)`;
+    // 기울이면 정면 화분이 반지름 * sin(기울기)만큼 내려가니, 그만큼 올려 정면 화분 바닥을 무대 바닥선에 둡니다
+    const lift = ringRadius * Math.sin((RING.tilt * Math.PI) / 180);
+    ringDrum.style.transform = `translateY(${lift.toFixed(1)}px) translateZ(${(-ringRadius).toFixed(1)}px) rotateX(${RING.tilt}deg) rotateY(${(-ringCur).toFixed(3)}deg)`;
     // 화분은 원 위 자기 자리에 서서 늘 정면(보는 사람)을 봅니다.
     // 정면에서 멀어질수록 흐리게, 뒤쪽 절반은 누를 수 없게
     ringPots.forEach((p, i) => {
@@ -1501,6 +1504,11 @@
       p.li.inert = back;
     });
     const k = frontIndex(ringCur);
+    // 정면 화분 키우기. 모션 줄이기면 크기가 이어지며 변하지 않고 정면 하나만 큰 상태
+    ringPots.forEach((p, i) => {
+      const s = ringReduce.matches ? (i === k ? ringFocus : 1) : ringScaleAt(i * ringStep - ringCur);
+      p.li.style.setProperty("--ring-s", s.toFixed(4));
+    });
     if (k !== ringFront) {
       ringFront = k;
       out("ring-name", k < 0 ? "" : speciesName(ringPots[k].item));
@@ -1629,7 +1637,7 @@
   if (ringStage && window.ResizeObserver) new ResizeObserver(() => layoutRing()).observe(ringStage);
 
   try {
-    setCollectionView(localStorage.getItem(VIEW_KEY) || "cards");
+    setCollectionView(localStorage.getItem(VIEW_KEY) || "ring");
   } catch {}
 
   const speciesName = (item) => {
@@ -2020,10 +2028,10 @@
     if (state.mode === "send") {
       els.modeLink.href = "garden.html?mode=receive";
       els.modeLink.target = "_blank";
-      els.modeLink.textContent = "[ 받기 모드로 열기 ]";
+      els.modeLink.textContent = "받기 모드로 열기";
     } else {
       els.modeLink.href = "garden.html";
-      els.modeLink.textContent = "[ 보내기 모드로 열기 ]";
+      els.modeLink.textContent = "보내기 모드로 열기";
     }
   }
   els.send.addEventListener("click", () => {

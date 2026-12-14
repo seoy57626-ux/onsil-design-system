@@ -11,17 +11,17 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=ship1" />
-    <link rel="stylesheet" href="garden.css?v=lp3d2" />
+    <link rel="stylesheet" href="style.css?v=nobr1" />
+    <link rel="stylesheet" href="garden.css?v=nobr1" />
   </head>
   <body>
     <header class="nav">
       <div class="container nav__inner">
         <a class="nav__logo t-tech-label" href="index.html">Onsil</a>
         <nav class="nav__links garden__nav" aria-label="온실 화면">
-          <a class="btn btn--utility btn--s" href="index.html">[ 컨셉 ]</a>
-          <button class="btn btn--utility btn--s" type="button" data-go="garden">[ 온실 ]</button>
-          <button class="btn btn--utility btn--s" type="button" data-go="collection">[ 컬렉션 ]</button>
+          <a class="btn btn--utility btn--s" href="index.html">컨셉</a>
+          <button class="btn btn--utility btn--s" type="button" data-go="garden">온실</button>
+          <button class="btn btn--utility btn--s" type="button" data-go="collection">컬렉션</button>
         </nav>
       </div>
     </header>
@@ -121,7 +121,7 @@
                   <p class="t-body-s muted" data-out="likes"></p>
 
                   <div class="sun" data-sun-card>
-                    <button class="btn btn--utility btn--s" type="button" data-sun>[ 햇빛 주기 ]</button>
+                    <button class="btn btn--utility btn--s" type="button" data-sun>햇빛 주기</button>
                     <p class="t-caption muted" aria-live="polite" data-out="sun-note">램프가 3초 동안 가장 밝게 켜진다</p>
                   </div>
                 </div>
@@ -166,11 +166,11 @@
                     <div><dt class="muted" data-out="sync-label-2">마지막 보냄</dt><dd data-out="sync-value-2">없음</dd></div>
                   </dl>
                   <div class="presets" data-send-only>
-                    <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-send>[ 온도 보내기 ]</button>
-                    <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-autotest>[ 자동 테스트 ]</button>
+                    <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-send>온도 보내기</button>
+                    <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-autotest>자동 테스트</button>
                   </div>
                   <p class="t-caption muted" aria-live="polite" data-out="sync-note">켜면 2초마다 Supabase로 보냄</p>
-                  <a class="btn btn--utility btn--s garden__mode-link" href="garden.html?mode=receive" data-mode-link hidden>[ 받기 모드로 열기 ]</a>
+                  <a class="btn btn--utility btn--s garden__mode-link" href="garden.html?mode=receive" data-mode-link hidden>받기 모드로 열기</a>
                 </div>
 
                 <div class="garden__group" data-send-only>
@@ -192,8 +192,8 @@
                 </div>
 
                 <div class="presets">
-                  <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-demo>[ 데모 속도 ]</button>
-                  <button class="btn btn--utility btn--s" type="button" data-restart>[ 화분 다시 고르기 ]</button>
+                  <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-demo>데모 속도</button>
+                  <button class="btn btn--utility btn--s" type="button" data-restart>화분 다시 고르기</button>
                 </div>
 
                 <div class="garden__group garden__done" data-done hidden>
@@ -201,8 +201,8 @@
                   <p class="t-body-s" data-out="done-note">다 자람</p>
                   <div class="presets">
                     <button class="btn btn--primary" type="button" data-save>컬렉션에 담기</button>
-                    <button class="btn btn--utility btn--s" type="button" data-go="collection" hidden data-after-save>[ 컬렉션 보기 ]</button>
-                    <button class="btn btn--utility btn--s" type="button" data-new hidden data-after-save>[ 새 화분 ]</button>
+                    <button class="btn btn--utility btn--s" type="button" data-go="collection" hidden data-after-save>컬렉션 보기</button>
+                    <button class="btn btn--utility btn--s" type="button" data-new hidden data-after-save>새 화분</button>
                   </div>
                 </div>
               </div>
@@ -222,30 +222,28 @@
           </div>
         </div>
         <div class="garden__view-toggle" role="group" aria-label="보기">
-          <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-collection-view="cards">[ 카드 ]</button>
-          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="greenhouse">[ 배치 ]</button>
-          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="ring">[ 원형 ]</button>
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="greenhouse">배치</button>
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-collection-view="ring">원형</button>
         </div>
-        <ul class="shelf garden__shelf" aria-label="모은 식물" data-collection></ul>
         <div class="greenhouse" data-greenhouse hidden>
           <div class="greenhouse__bar">
             <p class="t-body-s muted">끌어서 옮긴다. 길게 누른 채 움직이면 크기가 바뀐다. 짧게 누르면 도감이 열린다.</p>
             <p class="greenhouse__status t-body-s muted" data-out="greenhouse-status" aria-live="polite"></p>
-            <button class="btn btn--utility btn--s" type="button" data-greenhouse-scatter>[ 다시 흩어 놓기 ]</button>
+            <button class="btn btn--utility btn--s" type="button" data-greenhouse-scatter>다시 흩어 놓기</button>
           </div>
           <div class="greenhouse__scroll">
             <div class="greenhouse__space" data-greenhouse-space role="group" aria-label="배치 공간. 방향키로 옮기고 +, - 로 크기 조절"></div>
           </div>
         </div>
-        <div class="ring" data-ring hidden>
+        <div class="ring" data-ring>
           <p class="t-body-s muted">옆으로 끌거나 방향키로 돌린다. 화분을 누르면 도감이 열린다.</p>
           <div class="ring__stage" data-ring-stage>
             <ul class="ring__drum" data-ring-drum aria-label="둥글게 놓인 식물"></ul>
           </div>
           <div class="ring__nav">
-            <button class="btn btn--utility btn--s" type="button" data-ring-step="-1">[ 이전 ]</button>
+            <button class="btn btn--utility btn--s" type="button" data-ring-step="-1">이전</button>
             <p class="ring__name t-body-kr" data-out="ring-name" aria-live="polite"></p>
-            <button class="btn btn--utility btn--s" type="button" data-ring-step="1">[ 다음 ]</button>
+            <button class="btn btn--utility btn--s" type="button" data-ring-step="1">다음</button>
           </div>
         </div>
       </section>
@@ -253,7 +251,7 @@
       <!-- 3-1. 컬렉션 상세 (식물도감) -->
       <dialog class="specimen" data-specimen aria-labelledby="specimen-title">
         <div class="specimen__bar">
-          <button class="btn btn--utility btn--s specimen__close" type="button" data-specimen-close>[ 닫기 ]</button>
+          <button class="btn btn--utility btn--s specimen__close" type="button" data-specimen-close>닫기</button>
         </div>
         <div class="specimen__scroll">
           <div class="specimen__media">
@@ -292,8 +290,8 @@
       <div class="container footer__inner">
         <p class="footer__logo t-tech-label">Onsil</p>
         <nav class="footer__links" aria-label="푸터">
-          <a class="btn btn--utility btn--s" href="index.html">[ 컨셉 ]</a>
-          <button class="btn btn--utility btn--s" type="button" data-go="collection">[ 컬렉션 ]</button>
+          <a class="btn btn--utility btn--s" href="index.html">컨셉</a>
+          <button class="btn btn--utility btn--s" type="button" data-go="collection">컬렉션</button>
         </nav>
       </div>
     </footer>
@@ -302,7 +300,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" defer></script>
     <script src="garden-supabase.js?v=garden17" defer></script>
     <script src="garden-store.js?v=garden17" defer></script>
-    <script src="garden.js?v=lp3d2" defer></script>
+    <script src="garden.js?v=nobr1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
     <script src="lowpoly3d.js?v=lp3d2" defer></script>
   </body>

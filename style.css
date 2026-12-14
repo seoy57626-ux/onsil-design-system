@@ -567,14 +567,19 @@ button {
   color: var(--button-secondary-text);
 }
 
+/* 대괄호 없이 밑줄로 누르는 곳임을 보인다. 올리면 밑줄이 굵어진다 */
 .btn--utility {
   border-radius: var(--button-radius-utility);
   color: var(--button-utility-text);
   font: var(--text-label-mono-m);
   letter-spacing: var(--tracking-none);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width-hairline);
+  text-underline-offset: var(--space-xs);
 }
 .btn--utility:hover {
   background: var(--button-utility-bg-hover);
+  text-decoration-thickness: var(--border-width-focus);
 }
 .btn--utility:active,
 .btn--utility[aria-pressed="true"] {
@@ -969,9 +974,12 @@ html.intro-on body {
 .hero.is-wheel .hero__text {
   pointer-events: auto;
 }
+/* 로고(.nav__logo)와 같은 Michroma. 크기만 큰 제목 크기 */
 .hero.is-wheel .hero__name {
   font: var(--text-display-l);
-  letter-spacing: var(--tracking-display-l);
+  font-family: var(--font-tech);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-tech-display);
 }
 
 /* ---------- C · 화분 키우기 (품종 목록과 미리보기) ----------
@@ -1274,27 +1282,16 @@ html.intro-on body {
 .stage-scale li[aria-current="true"] {
   box-shadow: inset 0 var(--border-width-focus) 0 var(--color-border-strong);
 }
-.shelf {
-  display: grid;
-  grid-template-columns: minmax(var(--space-0), 1fr);
-  gap: var(--grid-gutter);
-}
 
 @media (min-width: 768px) {
   .screen__body {
     padding: var(--space-xl);
-  }
-  .shelf {
-    grid-template-columns: repeat(2, minmax(var(--space-0), 1fr));
   }
 }
 @media (min-width: 1280px) {
   .screen__body {
     padding: var(--space-2xl);
     gap: var(--space-2xl);
-  }
-  .shelf {
-    grid-template-columns: repeat(4, minmax(var(--space-0), 1fr));
   }
 }
 

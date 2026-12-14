@@ -336,41 +336,10 @@
 }
 
 /* ---------- 3 · Collection ---------- */
-.garden__shelf .card-project__media {
-  aspect-ratio: 1 / 1;
-  background: var(--plant-bg);
-}
 .garden__empty {
   color: var(--color-text-secondary);
 }
-/* 카드 제목이 버튼이고, 누르는 자리는 카드 전체로 넓힙니다 */
-.garden__shelf .card-project {
-  position: relative;
-}
-.garden__card-link {
-  padding: var(--space-0);
-  border: var(--space-0);
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.garden__card-link::after {
-  content: "";
-  position: absolute;
-  inset: var(--space-0);
-}
-.garden__card-link:focus-visible {
-  outline: none;
-}
-.garden__shelf .card-project:has(.garden__card-link:focus-visible) {
-  outline: var(--border-width-focus) solid var(--color-border-focus);
-  outline-offset: var(--border-width-focus);
-}
-
-/* 보기 전환: [ 카드 ] [ 배치 ] [ 원형 ] */
+/* 보기 전환: 배치, 원형 */
 .garden__view-toggle {
   display: flex;
   gap: var(--space-xs);
@@ -378,18 +347,18 @@
 }
 
 /* ---------- 3 · Collection · 원형 보기 (원통에 둘러 놓기) ----------
-   원통은 CSS 3D. 자리(회전, 반지름)와 앞뒤 흐림은 garden.js가 인라인으로 넣는다. */
+   원통은 CSS 3D. 자리(회전, 반지름)와 앞뒤 흐림, 정면 배율(--ring-s)은 garden.js가 인라인으로 넣는다. */
 :root,
 [data-theme] {
-  --ring-pot-width: calc(var(--space-6xl) + var(--space-3xl));
-  --ring-stage-height: calc(var(--space-6xl) * 2 + var(--space-4xl));
+  --ring-pot-width: var(--space-6xl); /* 휴대폰: 정면이 커져도 양옆 화분이 무대 가장자리에 보이는 크기 */
+  --ring-stage-height: calc(var(--space-6xl) * 2 + var(--space-4xl)); /* 정면 화분이 1.6배로 커져도 위가 잘리지 않는 높이 */
   --ring-perspective: calc(var(--space-6xl) * 8);
 }
 @media (min-width: 768px) {
   :root,
   [data-theme] {
     --ring-pot-width: calc(var(--space-6xl) * 2);
-    --ring-stage-height: calc(var(--space-6xl) * 3 + var(--space-4xl));
+    --ring-stage-height: calc(var(--space-6xl) * 3 + var(--space-5xl));
     --ring-perspective: calc(var(--space-6xl) * 12);
   }
 }
@@ -455,6 +424,9 @@
   border: none;
   background: none;
   cursor: inherit;
+  transform: scale(var(--ring-s, 1));
+  transform-origin: 50% 100%; /* 바닥에 선 채로 커진다 */
+  transition-property: none; /* 크기는 garden.js가 매 프레임 정한다. 모션 줄이기의 전역 전환도 받지 않게 */
 }
 .ring__btn:focus-visible {
   outline: var(--border-width-focus) solid var(--color-border-focus);

@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=about1" />
+    <link rel="stylesheet" href="style.css?v=nobr1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -24,12 +24,12 @@
       <div class="container nav__inner">
         <a class="nav__logo t-tech-label" href="#top">Onsil</a>
         <nav class="nav__links" aria-label="섹션">
-          <a class="btn btn--utility btn--s" href="#about">[ 컨셉 ]</a>
-          <a class="btn btn--utility btn--s" href="#link">[ 연결 ]</a>
-          <a class="btn btn--utility btn--s" href="#how">[ 작동 방식 ]</a>
-          <a class="btn btn--utility btn--s" href="#progress">[ 과정 ]</a>
-          <a class="btn btn--utility btn--s" href="#tools">[ 툴 ]</a>
-          <a class="btn btn--utility btn--s" href="garden.html">[ 온실 ]</a>
+          <a class="btn btn--utility btn--s" href="#about">컨셉</a>
+          <a class="btn btn--utility btn--s" href="#link">연결</a>
+          <a class="btn btn--utility btn--s" href="#how">작동 방식</a>
+          <a class="btn btn--utility btn--s" href="#progress">과정</a>
+          <a class="btn btn--utility btn--s" href="#tools">툴</a>
+          <a class="btn btn--utility btn--s" href="garden.html">온실</a>
         </nav>
       </div>
     </header>
@@ -44,7 +44,7 @@
         <div class="container hero__wheel" data-hero-wheel>
           <div class="hero__slot">
             <div class="hero__text">
-              <h1 id="hero-title" class="hero__name t-heading-kr">온실 (溫室)</h1>
+              <h1 id="hero-title" class="hero__name t-tech-display">Onsil</h1>
               <p class="hero__intro t-body-kr">공간의 온도와 습도에 따라 화면 속 식물이 자라는 조명</p>
             </div>
           </div>
@@ -80,7 +80,7 @@
               <li class="keys__item">
                 <p class="keys__word">수집</p>
                 <p class="keys__desc t-body-kr">
-                  다 자란 식물을 컬렉션에 모은다. 카드, 배치, 원형으로 보고 도감에서 자세히 본다.
+                  다 자란 식물을 컬렉션에 모은다. 원형, 배치로 보고 도감에서 자세히 본다.
                 </p>
                 <p class="keys__feature t-mono-m">기능 3. 컬렉션</p>
               </li>
@@ -178,19 +178,19 @@
           </div>
           <ul class="pots__list" aria-label="품종. 누르면 온실에서 도감이 열린다.">
             <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=monstera" data-pot="monstera">[ 몬스테라 ]<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=monstera" data-pot="monstera">몬스테라<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
             </li>
             <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=alocasia" data-pot="alocasia">[ 알로카시아 ]<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=alocasia" data-pot="alocasia">알로카시아<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
             </li>
             <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=plum" data-pot="plum">[ 매화 ]<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=plum" data-pot="plum">매화<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
             </li>
             <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=pine" data-pot="pine">[ 소나무 ]<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=pine" data-pot="pine">소나무<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
             </li>
             <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=lemon" data-pot="lemon">[ 레몬 ]<span class="sr-only">, 열매 화분. 같은 온도가 오래 이어질 때 자란다.</span></a>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=lemon" data-pot="lemon">레몬<span class="sr-only">, 열매 화분. 같은 온도가 오래 이어질 때 자란다.</span></a>
             </li>
             <!-- 딸기: 완성 그림(strawberry_done.png)이 생기면 다른 품종처럼 목록과 아래 미리보기에 다시 넣는다 -->
           </ul>
@@ -393,8 +393,8 @@
       <div class="container footer__inner">
         <p class="footer__logo t-tech-label">Onsil</p>
         <nav class="footer__links" aria-label="푸터">
-          <a class="btn btn--utility btn--s" href="#top">[ 처음으로 ]</a>
-          <a class="btn btn--utility btn--s" href="garden.html">[ 온실 ]</a>
+          <a class="btn btn--utility btn--s" href="#top">처음으로</a>
+          <a class="btn btn--utility btn--s" href="garden.html">온실</a>
         </nav>
       </div>
     </footer>
