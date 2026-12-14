@@ -86,7 +86,8 @@
         streakFullSeconds: 40, // 범위에 이만큼 머물면 보너스가 다 찹니다
         streakFloor: 0.6, // 막 범위에 들어왔을 때의 비율
         likes: ["화면 27~31°C", "오래 유지할수록 좋음"],
-        pick: { by: "avgScreenTemp", atLeast: 29.5, yes: "lemon", no: "strawberry" },
+        // fixed가 있으면 온도와 상관없이 그 품종으로 갑니다. 딸기 그림이 생기면 fixed 줄만 지우면 예전처럼 온도로 갈립니다
+        pick: { by: "avgScreenTemp", atLeast: 29.5, yes: "lemon", no: "strawberry", fixed: "lemon" },
       },
     },
 
@@ -144,8 +145,8 @@
 
     // 예전 품종 (컬렉션에 남은 기록의 이름만 보여 줍니다)
     retired: { maple: "단풍", tomato: "토마토" },
-    // 컬렉션에서 화면에만 숨길 기록 id (데이터는 지우지 않음). 11: 화면 확인 중 저장한 테스트용 몬스테라
-    hiddenIds: [11],
+    // 컬렉션에서 화면에만 숨길 기록 id (데이터는 지우지 않음). 1: 옛 테스트 딸기, 10: 딸기(그림이 없어 숨김), 11: 화면 확인 중 저장한 테스트용 몬스테라
+    hiddenIds: [1, 10, 11],
 
     // 실시간 (Supabase readings 테이블)
     sync: {
@@ -174,11 +175,18 @@
     screenStages: ["sprout", "leaf", "bud", "bloom"], // style.css의 화면 배경 단계
 
     // 그림 파일. 없으면 임시 그림이 나옵니다.
+    // plants-lowpoly: images/plants의 내 그림을 garden-lowpoly-extract.py로 바꾼 로우폴리 그림 (같은 크기, 같은 이름)
+    // 원래 그림으로 돌리려면 "images/plants"
     images: {
-      dir: "images/plants",
+      dir: "images/plants-lowpoly",
       ext: "png",
       fullMinWidth: 400, // 이보다 좁은 그림은 단계 그림이 아니라 얹는 조각 그림으로 봅니다
       sprout: { tropical: "sprout_3", bonsai: "sprout_1", fruit: "sprout_2" }, // 카테고리별 새싹
+      // 파일이 없는 그림. 요청하지 않고 바로 임시 그림을 씁니다 (그림이 생기면 여기서 빼기)
+      missing: ["strawberry_grow", "strawberry_done", "strawberry_fruit"],
+      // 입체 로우폴리를 한 각도로 미리 그려 둔 그림 (컬렉션, 화분 고르기). 꽃과 열매 조각까지 한 장에 들어 있습니다.
+      // 키우기 화면과 도감 패널은 dir의 그림을 쓰고, lowpoly3d.js가 그 위에 입체로 돌려 그립니다.
+      still: "images/plants-3d",
     },
 
     // 점수에 따라 개수가 달라지는 열매 자리 (그림 안에서 가로 %, 세로 %)
@@ -336,6 +344,7 @@
     const c = CONFIG.categories[pot.cat];
     const p = c.pick;
     const early = pot.early;
+    if (p.fixed) return p.fixed;
     if (p.by === "avgHumIndex") return early.hIdx / early.ticks >= p.atLeast ? p.yes : p.no;
     if (p.by === "avgScreenTemp") {
       const avg = early.screenT / early.ticks;
@@ -500,20 +509,21 @@
      ========================================================= */
   const imageCache = new Map();
   // 그림이 있으면 { src, width }, 없으면 null
-  function findImage(name) {
-    if (!name) return Promise.resolve(null);
-    if (!imageCache.has(name)) {
+  function findImage(name, dir = CONFIG.images.dir) {
+    if (!name || CONFIG.images.missing.includes(name)) return Promise.resolve(null);
+    const key = `${dir}/${name}`;
+    if (!imageCache.has(key)) {
       imageCache.set(
-        name,
+        key,
         new Promise((resolve) => {
           const img = new Image();
           img.onload = () => resolve({ src: img.src, width: img.naturalWidth });
           img.onerror = () => resolve(null);
-          img.src = `${CONFIG.images.dir}/${name}.${CONFIG.images.ext}`;
+          img.src = `${dir}/${name}.${CONFIG.images.ext}`;
         })
       );
     }
-    return imageCache.get(name);
+    return imageCache.get(key);
   }
 
   // 임시 그림 조각 (200 × 200 칸 안에 그립니다)
@@ -597,10 +607,21 @@
   const isPiece = (found) => Boolean(found) && found.width < CONFIG.images.fullMinWidth;
 
   // 단계 그림 한 장. 작은 조각 그림이면 바탕 그림 위에 정해진 자리마다 얹습니다.
-  async function makeLayer(spec) {
+  // still이면 미리 그린 입체 그림 한 장(조각까지 들어 있음)만 씁니다.
+  async function makeLayer(spec, still) {
     const layer = document.createElement("div");
     layer.className = "plant__layer";
     layer.dataset.name = spec.image;
+    if (still) {
+      const found = await findImage(spec.image, CONFIG.images.still);
+      if (found) {
+        const img = document.createElement("img");
+        img.src = found.src;
+        img.alt = "";
+        layer.append(img);
+        return layer;
+      }
+    }
     const main = await findImage(spec.image);
     const mainIsPiece = isPiece(main);
     const fullName = mainIsPiece ? spec.base : spec.image;
@@ -630,7 +651,8 @@
   }
 
   // 화분 그림 한 칸. 단계가 바뀌면 새 그림이 천천히 자라 나옵니다.
-  function createPlantView(box) {
+  // still: 미리 그린 입체 그림을 씁니다 (컬렉션, 화분 고르기). 아니면 평면 그림이고, 입체는 lowpoly3d.js가 따라 그립니다.
+  function createPlantView(box, still = false) {
     box.innerHTML = '<div class="plant"><div class="plant__body"><div class="plant__fruits"></div></div></div>';
     const plant = box.querySelector(".plant");
     const body = box.querySelector(".plant__body");
@@ -643,7 +665,7 @@
       if (shown === spec.image) return;
       shown = spec.image;
       const my = ++token;
-      const layer = await makeLayer(spec);
+      const layer = await makeLayer(spec, still);
       if (my !== token) return;
       const olds = [...body.querySelectorAll(".plant__layer")];
       body.insertBefore(layer, fruits);
@@ -1095,7 +1117,7 @@
         .join(", ");
       ul.append(li);
 
-      showFinalPlant(li.querySelector(".plant-box"), item);
+      showFinalPlant(li.querySelector(".plant-box"), item, true);
     });
     renderGreenhouse(items);
     renderRing(items);
@@ -1211,7 +1233,7 @@
     el.setAttribute("aria-label", speciesName(item));
     el.innerHTML = '<div class="plant-box"></div><span class="greenhouse__handle" aria-hidden="true"></span>';
     const p = { item, index, el, place: item.placement ? { ...item.placement } : { x: 0.5, y: 1, scale: 1 } };
-    showFinalPlant(el.querySelector(".plant-box"), item);
+    showFinalPlant(el.querySelector(".plant-box"), item, true);
     bindPot(p);
     return p;
   }
@@ -1438,7 +1460,7 @@
       btn.innerHTML = '<div class="plant-box"></div>';
       li.append(btn);
       ringDrum.append(li);
-      showFinalPlant(btn.querySelector(".plant-box"), item);
+      showFinalPlant(btn.querySelector(".plant-box"), item, true);
       const pot = { item, index: items.length - i, li, btn };
       btn.addEventListener("click", () => {
         if (ringDragged) return;
@@ -1617,9 +1639,9 @@
   // 점수와 열매 개수가 없는 옛 기록은 가장 건강한 모습으로 보여 줍니다
   const itemQuality = (item) => (item.quality !== null && Number.isFinite(Number(item.quality)) ? clamp(Number(item.quality), 0, 1) : null);
 
-  function showFinalPlant(box, item) {
+  function showFinalPlant(box, item, still = false) {
     const v = CONFIG.varieties[item.variety];
-    const view = createPlantView(box);
+    const view = createPlantView(box, still);
     const finalSpec = v ? varietyStages(item.variety).slice(-1)[0] : { image: `${item.variety}_done` };
     view.setImage(finalSpec, false);
     view.setLook(itemQuality(item) ?? 1, false);
@@ -1972,7 +1994,7 @@
   /* ---------- 시작 ---------- */
   function previews() {
     document.querySelectorAll("[data-preview]").forEach((box) => {
-      const view = createPlantView(box);
+      const view = createPlantView(box, true);
       view.setImage(stageSpec(box.dataset.preview, 1), false);
     });
   }
@@ -2055,5 +2077,5 @@
   }
 
   // 확인용
-  window.onsilGarden = { CONFIG, state, env, toScreenTemp, toHumIndex, autoTestTemp, sunActive };
+  window.onsilGarden = { CONFIG, state, env, toScreenTemp, toHumIndex, autoTestTemp, sunActive, createPlantView, varietyStages };
 })();

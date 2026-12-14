@@ -11,10 +11,15 @@
 !/garden.js
 !/garden-store.js
 !/garden-supabase.js
+!/lowpoly3d.js
 !/README.md
 !/images/
 /images/*
 !/images/plants/
+!/images/plants-lowpoly/
+!/images/plants-3d/
+# 로우폴리 그림과 입체 면 데이터를 만드는 Python 스크립트 (시험판 garden-lowpoly.html, .js, .css, -data.js, garden-lowpoly3d.html은 올리지 않음)
+!/garden-lowpoly-extract.py
 
 # macOS
 .DS_Store

@@ -15,6 +15,7 @@
   --plant-cut: var(--plant-bg);
   --plant-grow-duration: calc(var(--motion-duration-cinematic) * 3);
   --plant-fruit-size: 7%; /* 그림 칸 너비 기준 */
+  --lowpoly-shadow: var(--color-bg-inverse); /* 입체 화분 아래 그림자 (lowpoly3d.js) */
 
   /* 임시 그림(그림 파일이 없을 때)의 선 두께. SVG 200칸 기준 */
   --plant-ph-line: 2.5;
@@ -283,6 +284,27 @@
 .plant__fruit.is-hidden {
   scale: 0;
   opacity: 0;
+}
+
+/* 입체 로우폴리 (lowpoly3d.js). 캔버스 하나가 키우기 화면과 도감 패널 중 보이는 칸으로 옮겨 다닙니다.
+   3D가 그려지면 같은 자리의 평면 그림은 숨기고(자리와 움직임은 그대로 둬서 3D가 따라 함), 3D가 안 되면 평면 그림이 보입니다. */
+.lowpoly3d {
+  position: absolute;
+  inset: var(--space-0);
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y; /* 세로로는 페이지가 그대로 스크롤됩니다 */
+}
+.lowpoly3d.is-dragging {
+  cursor: grabbing;
+}
+.has-lowpoly3d:not(.is-lowpoly3d) > .lowpoly3d {
+  visibility: hidden;
+}
+.is-lowpoly3d > .plant-box .plant {
+  visibility: hidden;
 }
 
 /* Placeholder drawing (그림 파일이 없을 때) */
