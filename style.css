@@ -423,6 +423,10 @@ button {
 .muted {
   color: var(--color-text-secondary);
 }
+/* 이름이나 괄호 묶음이 줄 끝에서 갈라지지 않게 */
+.nowrap {
+  white-space: nowrap;
+}
 
 /* Display/XXL: hero only, once per page. Mobile uses Display/L. */
 @media (min-width: 768px) {
@@ -824,8 +828,21 @@ button {
   gap: var(--space-xs);
 }
 @media (max-width: 767px) {
+  /* 메뉴가 화면 폭보다 길면 옆으로 밀어서 본다 */
   .nav__links {
     gap: var(--space-0);
+    min-width: var(--space-0);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* 오른쪽 끝을 흐리게 해 옆으로 더 있다는 걸 보인다 (마스크는 불투명도만 쓴다) */
+    mask-image: linear-gradient(to right, var(--color-bg-inverse) calc(100% - var(--space-2xl)), transparent);
+    padding-inline-end: var(--space-2xl); /* 끝까지 밀면 마지막 메뉴가 흐린 곳 밖으로 나온다 */
+  }
+  .nav__links::-webkit-scrollbar {
+    display: none;
+  }
+  .nav__logo {
+    flex: none;
   }
   .nav__links .btn--s {
     padding-inline: var(--space-sm);
@@ -1086,6 +1103,85 @@ html.intro-on body {
     top: calc(100% * 2 / 3 + var(--space-xl));
     left: calc(100% * 7 / 12);
   }
+}
+
+/* ---------- A2 · 메인 컨셉과 키워드 ----------
+   컨셉 문장이 가장 크고, 키워드는 그다음, 설명과 기능 이름은 본문 크기로 내려간다.
+   키워드는 온기 → 자람 → 수집 순서로 한 줄씩, 칸 나눔 없이 가는 선으로만 나눈다. */
+.about__statement {
+  font: var(--text-heading-h1);
+  letter-spacing: var(--tracking-h1);
+  text-wrap: balance;
+}
+.keys {
+  grid-column: 1 / -1;
+  display: grid;
+}
+.keys__item {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-xl);
+  border-top: var(--border-width-hairline) solid var(--color-border-strong);
+}
+.keys__word {
+  font: var(--text-heading-h2);
+  letter-spacing: var(--tracking-h2);
+}
+.keys__desc {
+  max-width: var(--text-max-width);
+  color: var(--color-text-secondary);
+}
+.keys__feature {
+  color: var(--color-text-primary);
+}
+@media (min-width: 768px) {
+  .about__statement {
+    font: var(--text-display-l);
+    letter-spacing: var(--tracking-display-l);
+  }
+  .keys__item {
+    grid-template-columns: minmax(var(--space-0), 1fr) minmax(var(--space-0), 2fr);
+    column-gap: var(--grid-gutter);
+    padding-block: var(--space-2xl);
+  }
+  .keys__word {
+    grid-row: span 2;
+    font: var(--text-heading-h1);
+    letter-spacing: var(--tracking-h1);
+  }
+}
+@media (min-width: 1280px) {
+  .keys {
+    grid-column: 4 / -1;
+  }
+}
+
+/* ---------- B2 · 하드웨어와 화면 연결, E · 개선점, F · 변경점: 번호 붙은 문장 목록 ---------- */
+.link__lead {
+  max-width: var(--text-max-width);
+  margin-top: var(--space-lg);
+  font: var(--text-heading-kr);
+}
+.rows {
+  border-top: var(--border-width-hairline) solid var(--color-border-strong);
+}
+.rows__item {
+  display: grid;
+  grid-template-columns: var(--space-4xl) minmax(var(--space-0), 1fr);
+  align-items: baseline;
+  padding-block: var(--space-lg);
+  border-bottom: var(--border-width-hairline) solid var(--color-border-hairline);
+}
+.rows__num {
+  color: var(--color-text-secondary);
+}
+
+/* ---------- G · 사용한 툴 ---------- */
+.tools td:first-child {
+  font-weight: var(--fw-semibold);
+}
+.tools td:last-child {
+  color: var(--color-text-secondary);
 }
 
 /* ---------- B · Concept ---------- */

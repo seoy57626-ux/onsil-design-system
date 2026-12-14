@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=ship1" />
+    <link rel="stylesheet" href="style.css?v=about1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -24,8 +24,11 @@
       <div class="container nav__inner">
         <a class="nav__logo t-tech-label" href="#top">Onsil</a>
         <nav class="nav__links" aria-label="섹션">
-          <a class="btn btn--utility btn--s" href="#concept">[ 컨셉 ]</a>
+          <a class="btn btn--utility btn--s" href="#about">[ 컨셉 ]</a>
+          <a class="btn btn--utility btn--s" href="#link">[ 연결 ]</a>
           <a class="btn btn--utility btn--s" href="#how">[ 작동 방식 ]</a>
+          <a class="btn btn--utility btn--s" href="#progress">[ 과정 ]</a>
+          <a class="btn btn--utility btn--s" href="#tools">[ 툴 ]</a>
           <a class="btn btn--utility btn--s" href="garden.html">[ 온실 ]</a>
         </nav>
       </div>
@@ -44,6 +47,44 @@
               <h1 id="hero-title" class="hero__name t-heading-kr">온실 (溫室)</h1>
               <p class="hero__intro t-body-kr">공간의 온도와 습도에 따라 화면 속 식물이 자라는 조명</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- A2. 메인 컨셉과 키워드 3개: 온기 → 자람 → 수집 순서로 이어지고, 키워드마다 해당 기능을 붙인다 -->
+      <section class="section about" id="about" aria-labelledby="about-title">
+        <div class="container">
+          <div class="grid section__head">
+            <div class="section__titles">
+              <h2 id="about-title" class="about__statement">램프 안의 온기로 식물을 키워 모으는 작은 온실</h2>
+            </div>
+          </div>
+
+          <div class="grid">
+            <ol class="keys">
+              <li class="keys__item">
+                <p class="keys__word">온기</p>
+                <p class="keys__desc t-body-kr">
+                  온도에 따라 램프 밝기가 4단계로 바뀐다. 실제 24~30°C를 화면 속 온실 27~32°C로 바꿔 보여준다.
+                </p>
+                <p class="keys__feature t-mono-m">기능 1. 온습도 반영</p>
+              </li>
+              <li class="keys__item">
+                <p class="keys__word">자람</p>
+                <p class="keys__desc t-body-kr">
+                  새싹에서 성장, 완성까지 자라고 온습도에 따라 품종이 갈린다. 햇빛 주기를 누르면 램프가 3초 동안 가장
+                  밝게 켜지고 식물이 더 빨리 자란다.
+                </p>
+                <p class="keys__feature t-mono-m">기능 2. 성장과 햇빛 주기</p>
+              </li>
+              <li class="keys__item">
+                <p class="keys__word">수집</p>
+                <p class="keys__desc t-body-kr">
+                  다 자란 식물을 컬렉션에 모은다. 카드, 배치, 원형으로 보고 도감에서 자세히 본다.
+                </p>
+                <p class="keys__feature t-mono-m">기능 3. 컬렉션</p>
+              </li>
+            </ol>
           </div>
         </div>
       </section>
@@ -101,6 +142,26 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- B2. 하드웨어와 화면을 이은 방법: 첫 문장이 중심 생각이고, 나머지는 그걸 보여 주는 장치 -->
+      <section class="section" id="link" aria-labelledby="link-title">
+        <div class="container">
+          <div class="grid section__head">
+            <div class="section__titles">
+              <h2 id="link-title" class="t-h1">하드웨어와 화면을 이은 방법</h2>
+              <p class="link__lead">램프 자체가 온실이고, 화면 속 식물은 램프 안의 실제 온습도로 자란다.</p>
+            </div>
+          </div>
+
+          <div class="flow-wrap">
+            <ol class="rows t-body-kr">
+              <li class="rows__item"><span class="rows__num t-mono-m">01</span><span>별 상판 모양이 첫 화면에 그대로 나온다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">02</span><span>햇빛 주기를 누르면 램프와 화면이 같이 밝아진다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">03</span><span>램프와 화면에 같은 <span class="nowrap">이름(ONSIL, 온실)을</span> 쓴다.</span></li>
+            </ol>
           </div>
         </div>
       </section>
@@ -226,6 +287,99 @@
                   <td class="t-mono-m">05</td>
                   <td>Supabase</td>
                   <td>노트북이 보낸 값을 휴대폰에 전한다. 휴대폰은 QR로 접속한다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. 중간고사 대비 개선점 -->
+      <section class="section" id="progress" aria-labelledby="progress-title">
+        <div class="container">
+          <div class="grid section__head">
+            <div class="section__titles">
+              <h2 id="progress-title" class="t-h1">중간고사 대비 개선점</h2>
+            </div>
+          </div>
+
+          <div class="flow-wrap">
+            <ol class="rows t-body-kr">
+              <li class="rows__item"><span class="rows__num t-mono-m">01</span><span>지름 250mm 상판에 별 무늬를 뚫었다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">02</span><span>광확산 패널로 4면을 막았다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">03</span><span>밝기를 4단계로 나눴다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">04</span><span>습도 센서 값도 보낸다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">05</span><span>폰에서 램프를 제어한다.</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- F. 계획 대비 변경점 -->
+      <section class="section" id="changes" aria-labelledby="changes-title">
+        <div class="container">
+          <div class="grid section__head">
+            <div class="section__titles">
+              <h2 id="changes-title" class="t-h1">계획 대비 변경점</h2>
+            </div>
+          </div>
+
+          <div class="flow-wrap">
+            <ol class="rows t-body-kr">
+              <li class="rows__item"><span class="rows__num t-mono-m">01</span><span><span class="nowrap">제품(Track A)에서</span> <span class="nowrap">서비스(Track B)로</span> 바꿨다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">02</span><span>사막 화분은 뺐다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">03</span><span>토마토 대신 레몬을 넣었다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">04</span><span>성장 단계를 줄였다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">05</span><span>바람개비 모양 패널 대신 4면을 막은 패널로 바꿨다.</span></li>
+              <li class="rows__item"><span class="rows__num t-mono-m">06</span><span>딸기는 그림을 다 못 그려서 이번에는 뺐다.</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. 사용한 툴 -->
+      <section class="section" id="tools" aria-labelledby="tools-title">
+        <div class="container">
+          <div class="grid section__head">
+            <div class="section__titles">
+              <h2 id="tools-title" class="t-h1">사용한 툴</h2>
+              <p class="section__lead t-body-kr">
+                코드와 그림 파일은
+                <a href="https://github.com/seoy57626-ux/onsil-design-system" target="_blank" rel="noopener">GitHub 저장소</a>에
+                있다.
+              </p>
+            </div>
+          </div>
+
+          <div class="flow-wrap">
+            <table class="table tools">
+              <caption class="sr-only">사용한 툴과 쓴 곳</caption>
+              <thead>
+                <tr>
+                  <th class="t-caption" scope="col">툴</th>
+                  <th class="t-caption" scope="col">쓴 곳</th>
+                </tr>
+              </thead>
+              <tbody class="t-body-kr">
+                <tr>
+                  <td class="nowrap">GitHub Pages</td>
+                  <td>사이트를 배포한다.</td>
+                </tr>
+                <tr>
+                  <td>Supabase</td>
+                  <td>노트북과 폰을 잇고 컬렉션을 저장한다.</td>
+                </tr>
+                <tr>
+                  <td>Python</td>
+                  <td>식물 그림을 로우폴리 입체로 바꾼다.</td>
+                </tr>
+                <tr>
+                  <td>Arduino</td>
+                  <td>온습도 센서를 읽고 조명을 켠다.</td>
+                </tr>
+                <tr>
+                  <td><span class="nowrap">Figma MCP,</span> <span class="nowrap">Claude Code</span></td>
+                  <td>디자인과 코드 작업에 썼다.</td>
                 </tr>
               </tbody>
             </table>
