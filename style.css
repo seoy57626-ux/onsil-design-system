@@ -818,96 +818,273 @@ button {
   color: var(--color-text-primary);
   text-decoration: none;
 }
+/* 휴대폰에서도 소개와 온실을 위에서 한 번에 오간다 */
 .nav__links {
-  display: none;
+  display: flex;
   gap: var(--space-xs);
 }
-@media (min-width: 768px) {
+@media (max-width: 767px) {
   .nav__links {
-    display: flex;
+    gap: var(--space-0);
+  }
+  .nav__links .btn--s {
+    padding-inline: var(--space-sm);
   }
 }
 
+/* ---------- 첫 화면 인트로 (hero-motion.js) ----------
+   페이지 전체가 가운데 세로 기둥(화면 폭 1/3, 높이 77.83vh, 둥근 모서리) 안에서 시작해
+   전체 화면으로 열린다. 기둥 바깥은 흰 바탕. 모션 줄이기면 .intro-on이 붙지 않는다. */
+html.intro-on {
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  --intro-w: calc(100vw / 3);
+  --intro-h: 77.83vh;
+  --intro-top: calc((100vh - var(--intro-h)) / 2);
+}
+@media (min-width: 967px) {
+  html.intro-on {
+    --intro-w: calc(100vw / 3 - var(--space-xl) * 2);
+    --intro-top: 11.03vh;
+  }
+}
+html.intro-on body {
+  clip-path: inset(
+    var(--intro-top) calc((100vw - var(--intro-w)) / 2) calc(100vh - var(--intro-top) - var(--intro-h))
+      calc((100vw - var(--intro-w)) / 2) round var(--radius-lg)
+  );
+}
+
 /* ---------- A · Hero ---------- */
+/* 기본(휴대폰 600px 이하, 모션 줄이기, JS 없음): 불 켜진 램프 전체 한 장면, 그 아래 이름과 소개 문장.
+   .is-wheel(hero-motion.js가 붙임): 한 화면에 고정. 처음엔 램프 상판이 아주 크게 정면으로 화면 아래에 걸쳐
+   위쪽 반원만 보이고(반지름 --plate-r, 중심은 화면 아래 가운데), 이름과 소개 문장이 그 원 위에 놓인다.
+   스크롤하면 원판과 이름이 원 중심을 기준으로 함께 돈다. 후반에는 이름이 원을 따라 화면 밖으로 나가고,
+   원판은 작아지며 누워 올라오는 램프의 상판 자리에 얹힌다.
+   램프는 한 바퀴 돌며 화면 아래(--lamp-shift/zoom)에서 가운데(전체가 위아래 --lamp-margin만 남기고 꽉 참)로 올라온다. */
 .hero {
   position: relative;
-  padding-block: var(--space-2xl) var(--section-padding-y);
 }
-.hero__stack {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(var(--space-0), 1fr);
-}
-.hero__photo {
+.hero__lamp {
   position: relative;
   z-index: var(--layer-subject);
+  margin: var(--space-0);
   aspect-ratio: 4 / 3;
   background: var(--card-media-bg);
-  display: grid;
-  place-items: center;
-  color: var(--color-text-secondary);
+  --lamp-shift: 0;
+  --lamp-zoom: fit;
+  --lamp-margin: var(--space-lg);
+  --lamp-angle: 28; /* 카메라 고도(도). 위에서 내려다봐 상판 별 무늬가 보임 */
 }
-.hero__photo .lamp3d__canvas {
+.hero__lamp .lamp3d__canvas {
   position: absolute;
   inset: var(--space-0);
   width: 100%;
   height: 100%;
   display: none;
-  cursor: grab;
 }
-.hero__photo.is-3d .lamp3d__canvas { display: block; }
-.hero__photo.is-drag .lamp3d__canvas { cursor: grabbing; }
-.hero__text {
+.hero__lamp.is-3d .lamp3d__canvas {
+  display: block;
+}
+.hero__wheel {
   position: relative;
   z-index: var(--layer-ui);
+  padding-block: var(--space-xl) var(--section-padding-y);
+}
+.hero__text {
   display: grid;
-  gap: var(--space-md);
-  margin-top: var(--space-xl);
+  justify-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+.hero__name,
+.hero__intro {
+  margin: var(--space-0);
 }
 .hero__intro {
   max-width: var(--text-max-width);
 }
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-
 @media (min-width: 768px) {
-  .hero__photo {
+  .hero__lamp {
     aspect-ratio: 16 / 9;
   }
 }
 
+.hero.is-wheel {
+  --plate-r: 30vw; /* hero-motion.js가 화면에 맞춰 다시 정함 */
+  height: calc(100svh - var(--nav-height));
+  overflow: clip;
+  background: var(--card-media-bg);
+}
+.hero.is-wheel .hero__lamp {
+  position: absolute;
+  inset: var(--space-0);
+  aspect-ratio: auto;
+  --lamp-shift: 0.44;
+  --lamp-zoom: 0.95;
+  --lamp-shift-end: 0;
+  --lamp-zoom-end: fit;
+  --lamp-angle: 8; /* 정면에서 시작해 */
+  --lamp-angle-end: 28; /* 끝에는 위에서 내려다봄 */
+}
+/* 원판과 같은 원: 중심이 화면 아래 가운데 */
+.hero.is-wheel .hero__wheel {
+  position: absolute;
+  top: calc(100% - var(--plate-r));
+  left: calc(50% - var(--plate-r));
+  width: calc(var(--plate-r) * 2);
+  height: calc(var(--plate-r) * 2);
+  max-width: none;
+  margin: var(--space-0);
+  padding: var(--space-0);
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* 이름과 문장은 원 꼭대기 바로 바깥 */
+.hero.is-wheel .hero__slot {
+  position: absolute;
+  bottom: calc(100% + var(--space-xl));
+  left: calc(50% - 50vw);
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+}
+.hero.is-wheel .hero__text {
+  pointer-events: auto;
+}
+.hero.is-wheel .hero__name {
+  font: var(--text-display-l);
+  letter-spacing: var(--tracking-display-l);
+}
+
+/* ---------- C · 화분 키우기 (품종 목록과 미리보기) ----------
+   품종에 마우스를 올리면 오른쪽 아래 상자(360×495)에 완성 그림이 아래 변에서 위로 차오르고
+   (모서리 0→8px), 이름은 오른쪽 40px, 설명은 왼쪽 40px, 종류는 위 40px에서 들어온다.
+   누르면 상자가 화면 전체로 커진 뒤 온실 페이지 도감으로 간다. */
+.pots {
+  position: relative;
+  min-height: calc(100svh - var(--nav-height));
+  padding-block: var(--section-padding-y);
+  overflow: clip;
+  --box-inset: var(--space-xl);
+  --box-w: calc(100vw * 0.4);
+  --box-h: calc(var(--box-w) * 1.375);
+}
+.pots__inner {
+  position: relative;
+  z-index: var(--layer-ui);
+  display: grid;
+  gap: var(--space-2xl);
+  align-content: start;
+}
+.pots__head {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: var(--text-max-width);
+}
+.pots__list {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+.pots__link {
+  border: var(--border-width-hairline) solid var(--color-border-hairline);
+}
+.pots__link.is-active {
+  border-color: var(--color-border-strong);
+}
+.pots__previews {
+  position: absolute;
+  inset: var(--space-0);
+  z-index: var(--layer-subject);
+  pointer-events: none;
+}
+.pots__preview {
+  position: absolute;
+  inset: var(--space-0);
+}
+.pots__previews:has(.is-expanding) {
+  z-index: var(--layer-nav);
+}
+.pots__preview.is-expanding {
+  position: fixed;
+}
+.pots__preview > p {
+  position: absolute;
+  z-index: var(--layer-type);
+  margin: var(--space-0);
+  opacity: 0;
+  visibility: hidden;
+}
+.pots__title {
+  top: calc(50% + var(--space-xl));
+  left: var(--grid-margin);
+  font: var(--text-heading-h1);
+  letter-spacing: var(--tracking-h1);
+}
+.pots__desc,
+.pots__type {
+  display: none;
+}
+.pots__media {
+  position: absolute;
+  inset: var(--space-0);
+  background: var(--color-bg-surface);
+  clip-path: inset(100% 0 0 0);
+}
+.pots__frame {
+  position: absolute;
+  top: var(--space-0);
+  left: var(--space-0);
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+}
+.pots__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (min-width: 768px) {
+  .pots {
+    --box-w: calc(100vw / 4);
+  }
+}
 @media (min-width: 1280px) {
-  /* Hero = one screen under the nav (§09 A · 100vh 이하) */
-  .hero {
+  .pots {
     height: calc(100svh - var(--nav-height));
     min-height: calc(var(--space-6xl) * 5);
-    padding-block: var(--space-xl);
+    padding-block: var(--space-2xl);
+    --box-w: 360px;
+    --box-h: 495px;
   }
-  .hero > .container {
-    height: 100%;
+  .pots__inner {
+    max-width: none;
   }
-  .hero__stack {
-    height: 100%;
-    grid-template-columns: repeat(var(--grid-columns), minmax(var(--space-0), 1fr));
-    grid-template-rows: auto minmax(var(--space-0), 1fr) auto;
-    column-gap: var(--grid-gutter);
+  .pots__head {
+    max-width: calc(100vw / 3);
   }
-  /* L1: the photo fills the hero; L2 type and L3 UI sit on top of it */
-  .hero__photo {
-    grid-column: 1 / -1;
-    grid-row: 1 / -1;
-    aspect-ratio: auto;
+  .pots__title {
+    left: calc(100% * 3 / 12 - var(--space-xl) * 2);
+    font: var(--text-display-l);
+    letter-spacing: var(--tracking-display-l);
   }
-  .hero__text {
-    margin-left: var(--space-2xl);
-    grid-column: 1 / 6;
-    grid-row: 3;
-    margin-top: var(--space-xl);
-    margin-bottom: var(--space-2xl);
+  .pots__desc,
+  .pots__type {
+    display: block;
+    max-width: calc(100vw / 6);
+  }
+  .pots__desc {
+    top: calc(100% / 6 + var(--space-xl));
+    left: calc(100% * 5 / 12);
+  }
+  .pots__type {
+    top: calc(100% * 2 / 3 + var(--space-xl));
+    left: calc(100% * 7 / 12);
   }
 }
 

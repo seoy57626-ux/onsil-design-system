@@ -24,7 +24,8 @@ python3 -m http.server 8000
 
 ## 램프 연결
 
-- 아두이노는 9600bps로 2초마다 한 줄씩 보냅니다: `{"t":27.4,"h":48.0}`
+- 아두이노는 9600bps로 2초마다 한 줄씩 보냅니다: `{"t":27.4,"h":48.0,"sun":0}`. `sun`은 햇빛 중이면 1이에요.
+- 노트북에서 `S` 한 글자를 보내면 램프가 3초 동안 가장 밝게 켜졌다가 돌아가요.
 - "램프 연결"을 누르고 포트를 고르면 센서값이 슬라이더보다 우선합니다.
 - 6초 넘게 값이 안 오면 슬라이더 값으로 돌아갑니다.
 
@@ -37,6 +38,11 @@ python3 -m http.server 8000
   - 받은 값이 10초 넘게 안 들어오면 성장을 멈춰요.
   - 화분은 기기마다 따로 골라서 키워요.
 - **컬렉션:** `collection` 테이블에 저장해요. 연결이 안 되면 이 기기에 임시 저장했다가, 다음에 컬렉션을 열 때 자동으로 올려요.
+- **햇빛 주기:** 온실 화면의 [ 햇빛 주기 ] 버튼. 누르면 5초 동안 쉬어요.
+  - 노트북(보내기)에서 누르면 램프에 바로 `S`를 보내요.
+  - 휴대폰(받기)에서 누르면 `commands`에 `cmd='sun'`을 넣어요. 램프가 연결된 노트북이 Realtime으로 받아 `done_at`을 채우고 `S`를 보내요. 5초 안에 `done_at`이 안 채워지면 "램프 연결 안 됨"이 떠요.
+  - 햇빛을 받는 동안(아두이노 `sun=1`, 또는 보낸 뒤 3초) 화면 위쪽에 빛이 비치고 게이지가 1.5배 빨리 차요 (`CONFIG.sun.growBoost`).
+  - **가상 램프 (테스트용):** 주소 뒤에 `?test=1`을 붙여 열 때만 보여요 (`garden.html?test=1`). 아두이노가 없을 때 램프 카드 아래 "가상 램프"를 켜면, `S` 대신 옆의 작은 원이 3초 동안 가장 밝아지고 `done_at`도 채워요. 기본은 꺼짐이고, 진짜 램프를 연결하면 저절로 꺼져요.
 - 화면 아래 QR은 배포 주소로 가요. 주소는 `CONFIG.qrUrl` 에서 바꿔요.
 
 Supabase anon 역할에는 두 테이블의 select, insert 권한이 있어야 해요.
@@ -45,6 +51,7 @@ Supabase anon 역할에는 두 테이블의 select, insert 권한이 있어야 �
 grant select, insert on public.readings   to anon;
 grant select, insert on public.collection to anon;
 grant update (pos_x, pos_y, pos_scale) on public.collection to anon; -- 온실 보기 배치
+grant select, insert, update on public.commands to anon; -- 햇빛 주기
 grant usage, select on all sequences in schema public to anon;
 ```
 
@@ -54,10 +61,11 @@ grant usage, select on all sequences in schema public to anon;
 | --- | --- |
 | 화면 온도 | 27 + (실제 온도 - 24) × 5/6, 27~32°C로 자름 |
 | 습도 지수 | 실제 30~70%를 0~100으로 |
-| 데모 속도 | 점수 1일 때 열대 180초, 열매 230초, 분재 280초 (레몬은 약 265초) |
+| 데모 속도 (`speed.fullSeconds`) | 점수 1일 때 열대 38초, 열매 40초(온도 유지 규칙 때문에 실제 약 50초), 분재 54초. 2초 단위로 끊어 재서 실제로는 열대 40초, 분재 56초. 레몬은 갈린 뒤 단계당 8초 (`speed.stageSeconds`) |
 | 데모 속도 끔 | 20배 느리게 |
-| 게이지 | 점수 0.35 이상이면 참, 0.15~0.35 멈춤, 0.15 미만 조금 줄어듦 |
+| 게이지 | 점수 0.35 이상이면 참, 0.15~0.35 멈춤, 0.15 미만이면 2초에 0.005씩 줄어듦 (`speed.shrinkPerTick`) |
 | 시듦 | 점수 0.35 미만 |
+| 햇빛 주기 (`sun`) | 램프 3초, 버튼 쉼 5초, 받기 화면 확인 5초, 햇빛 중 게이지 1.5배 |
 
 품종은 새싹에서 자람으로 넘어갈 때 새싹 단계 동안의 기록으로 정합니다.
 

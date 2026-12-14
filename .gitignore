@@ -5,6 +5,7 @@
 !/.nojekyll
 !/.gitignore
 !/lamp-scene.js
+!/hero-motion.js
 !/garden.html
 !/garden.css
 !/garden.js

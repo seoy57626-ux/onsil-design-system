@@ -28,17 +28,23 @@
       hum: { min: 20, max: 80, step: 1, start: 50 },
     },
 
-    // 성장 속도
+    // 성장 속도 (데모 속도 기준, 초). 속도를 바꿀 때는 이 칸만 고치면 됩니다.
     speed: {
       demoByDefault: true, // 발표용 데모 속도로 시작합니다
       normalSlowdown: 20, // 데모 속도를 끄면 이만큼 느려집니다
+      // 점수 1로 새싹부터 완성까지 걸리는 시간. 새싹, 자람, 완성 3단계라 한 단계는 이 값의 1/2입니다.
+      // 점수가 0.5면 두 배가 걸립니다. 열대가 가장 빠르고 분재가 가장 느립니다.
+      // 열매는 같은 온도가 이어져야 점수가 0.6에서 1로 오르므로 실제로는 이 값보다 약 10초 더 걸립니다.
+      fullSeconds: { tropical: 38, fruit: 40, bonsai: 54 },
+      // 단계가 많은 품종은 품종이 갈린 뒤 한 단계 시간을 따로 정합니다 (레몬: 자람, 꽃, 열매, 완성)
+      stageSeconds: { lemon: 8 },
+      shrinkPerTick: 0.005, // 점수가 아주 낮을 때 한 번(2초)에 줄어드는 게이지 양 (게이지 전체가 1)
     },
 
     // 게이지 규칙 (점수는 0~1)
     growth: {
       growFrom: 0.35, // 이 점수 이상이면 점수만큼 게이지가 찹니다
-      shrinkBelow: 0.15, // 이 점수 미만이면 게이지가 조금 줄어듭니다 (그 사이는 멈춤)
-      shrinkPerTick: 0.01, // 한 번에 줄어드는 양 (게이지 전체가 1)
+      shrinkBelow: 0.15, // 이 점수 미만이면 게이지가 조금 줄어듭니다 (그 사이는 멈춤). 줄어드는 양은 speed.shrinkPerTick
       wiltBelow: 0.35, // 이 점수 미만이면 시든 모습이 됩니다
     },
 
@@ -51,12 +57,11 @@
       fruit: [1, 6], // 열매 개수 범위
     },
 
-    // 카테고리. demoSeconds = 점수 1로 새싹부터 완성까지 걸리는 시간(초, 데모 속도). 새싹, 자람, 완성 3단계라 한 단계는 demoSeconds의 1/2입니다
+    // 카테고리. 자라는 시간은 speed.fullSeconds에 있습니다
     categories: {
       tropical: {
         name: "열대",
         speedName: "빠르게 자람",
-        demoSeconds: 180,
         temp: [30, 32],
         tempFalloff: 2, // 범위에서 이만큼 벗어나면 온도 점수 0
         humFloor: 0.4, // 습도 지수 0일 때 남는 비율. 지수가 높을수록 1에 가까워집니다
@@ -66,7 +71,6 @@
       bonsai: {
         name: "분재",
         speedName: "천천히 자람",
-        demoSeconds: 280,
         temp: [27, 29],
         tempFalloff: 2,
         hum: [40, 60],
@@ -77,7 +81,6 @@
       fruit: {
         name: "열매",
         speedName: "보통으로 자람",
-        demoSeconds: 230,
         temp: [27, 31], // 새싹 단계. 품종이 갈린 뒤에는 품종의 temp를 따릅니다
         tempFalloff: 2,
         streakFullSeconds: 40, // 범위에 이만큼 머물면 보너스가 다 찹니다
@@ -100,7 +103,6 @@
         category: "fruit",
         temp: [29.5, 32],
         likes: ["화면 29.5~32°C", "오래 유지할수록 좋음"],
-        stageSeconds: 50, // 단계가 많아서 2단계부터는 한 단계를 짧게 (열매 카테고리 기본은 115초)
         // image가 작은 조각 그림(fullMinWidth 미만)이면 base 그림 위에 slots 자리마다 얹습니다.
         // image가 800px 그림이면 그 그림만 씁니다. piece는 큰 그림 위에 덧얹을 조각 그림입니다.
         // slots: [가로 %, 세로 %], size: 그림 칸 너비 대비 조각 크기
@@ -142,6 +144,8 @@
 
     // 예전 품종 (컬렉션에 남은 기록의 이름만 보여 줍니다)
     retired: { maple: "단풍", tomato: "토마토" },
+    // 컬렉션에서 화면에만 숨길 기록 id (데이터는 지우지 않음). 11: 화면 확인 중 저장한 테스트용 몬스테라
+    hiddenIds: [11],
 
     // 실시간 (Supabase readings 테이블)
     sync: {
@@ -149,6 +153,18 @@
       freshMs: 10000, // 받기 모드에서 이보다 오래된 값이면 성장을 멈춥니다
       sources: { sensor: "sensor", slider: "slider", test: "test" }, // readings.source에 들어가는 글자
       autoTest: { min: 24, max: 30, halfSeconds: 60 }, // 24°C에서 30°C까지 60초 동안 오르고 60초 동안 내려옵니다
+    },
+
+    // 햇빛 주기 (Supabase commands 테이블, 아두이노에 'S' 한 글자)
+    sun: {
+      cmd: "sun", // commands.cmd
+      serialChar: "S", // 아두이노가 받으면 3초 동안 가장 밝게 켜집니다
+      lampMs: 3000, // 램프가 밝게 켜지는 시간 (아두이노와 같게)
+      cooldownMs: 5000, // 한 번 누르면 이 시간 동안 버튼이 쉽니다
+      ackTimeoutMs: 5000, // 받기 화면: 이 안에 done_at이 안 채워지면 "램프 연결 안 됨"
+      noteMs: 3000, // 결과 문구를 보여 주는 시간
+      growBoost: 1.5, // 햇빛을 받는 동안 게이지가 차는 속도 배율 (자라는 중일 때만)
+      source: "receive", // 받기 화면이 넣는 commands.source
     },
 
     // 화면 아래 QR이 가리키는 주소
@@ -355,12 +371,14 @@
   const state = {
     demo: CONFIG.speed.demoByDefault,
     manual: { t: CONFIG.sliders.temp.start, h: CONFIG.sliders.hum.start },
-    sensor: { connected: false, t: null, h: null, at: 0 },
+    sensor: { connected: false, t: null, h: null, sun: 0, at: 0 },
     pot: null,
     view: "pick",
     mode: MODE,
     send: { on: false, autoTest: false, autoStart: 0, lastAt: 0, failed: false, busy: false },
     remote: { t: null, h: null, source: null, createdAt: 0, at: 0, status: "connecting", error: false },
+    sun: { until: 0, coolUntil: 0, pendingId: null, timer: 0 }, // until: 화면 햇빛이 끝나는 때
+    vlamp: { on: false, sunUntil: 0 }, // 테스트용 가상 램프. 발표 때 실수로 켜지지 않게 기본은 꺼짐
   };
 
   function newPot(cat) {
@@ -383,6 +401,8 @@
 
   const sensorFresh = () =>
     state.sensor.connected && state.sensor.t != null && Date.now() - state.sensor.at < CONFIG.serial.staleMs;
+  // 햇빛을 받는 중: 아두이노가 sun=1을 보내는 동안, 또는 햇빛을 보낸(받은) 뒤 lampMs 동안
+  const sunActive = () => (sensorFresh() && state.sensor.sun === 1) || Date.now() < state.sun.until;
 
   // 자동 테스트: min에서 max까지 천천히 올랐다가 내려오기를 반복합니다
   function autoTestTemp() {
@@ -452,14 +472,16 @@
       pot.early.longest = Math.max(pot.early.longest, pot.streak);
     }
 
-    const v = pot.variety && CONFIG.varieties[pot.variety];
     // 기본 단계 수에서 한 단계 시간을 나눕니다 (새싹, 자람, 완성이면 넘어가는 횟수 2)
     const defaultSteps = CONFIG.stages.length + 1;
-    const stageSeconds = pot.stage >= FIRST_VARIETY_STAGE && v && v.stageSeconds ? v.stageSeconds : c.demoSeconds / defaultSteps;
+    const S = CONFIG.speed;
+    const ownStage = pot.stage >= FIRST_VARIETY_STAGE && S.stageSeconds[pot.variety];
+    const stageSeconds = ownStage || S.fullSeconds[pot.cat] / defaultSteps;
     const perStage = stageSeconds * slowFactor();
     let delta = 0;
     if (score >= g.growFrom) delta = (sec / perStage) * score;
-    else if (score < g.shrinkBelow) delta = -g.shrinkPerTick / slowFactor();
+    else if (score < g.shrinkBelow) delta = -S.shrinkPerTick / slowFactor();
+    if (delta > 0 && sunActive()) delta *= CONFIG.sun.growBoost; // 햇빛을 받아 조금 더 빨리 자랍니다
     pot.gauge = clamp(pot.gauge + delta, 0, 1);
     pot.wilting = score < g.wiltBelow;
     pot.falling = delta < 0;
@@ -701,7 +723,8 @@
       setLampNote(err && err.name === "NotFoundError" ? "포트 선택 안 됨" : "연결 실패, 다시 시도");
       return;
     }
-    state.sensor = { connected: true, t: null, h: null, at: 0 };
+    state.sensor = { connected: true, t: null, h: null, sun: 0, at: 0 };
+    state.vlamp.on = false; // 진짜 램프가 연결되면 가상 램프는 끕니다
     setLampNote("연결됨, 값 대기 중");
     render(env());
     readLoop(serial.port);
@@ -742,6 +765,7 @@
     if (!Number.isFinite(t)) return;
     state.sensor.t = t;
     state.sensor.h = Number.isFinite(h) ? h : state.sensor.h;
+    state.sensor.sun = Number(data.sun) === 1 ? 1 : 0;
     state.sensor.at = Date.now();
     setLampNote("2초마다 값 받는 중");
     render(env());
@@ -759,7 +783,7 @@
     } catch {}
     Object.assign(serial, { port: null, reader: null, piped: null, closing: false });
     const was = state.sensor.connected;
-    state.sensor = { connected: false, t: null, h: null, at: 0 };
+    state.sensor = { connected: false, t: null, h: null, sun: 0, at: 0 };
     if (was) setLampNote("연결 끊김, 슬라이더 값 사용");
     render(env());
   }
@@ -768,6 +792,22 @@
     navigator.serial.addEventListener("disconnect", (e) => {
       if (serial.port && e.target === serial.port) disconnectLamp();
     });
+  }
+
+  // 램프에 한 글자 보내기
+  async function writeLamp(text) {
+    if (!serial.port || !serial.port.writable) return false;
+    let writer;
+    try {
+      writer = serial.port.writable.getWriter();
+      await writer.write(new TextEncoder().encode(text));
+      return true;
+    } catch (err) {
+      console.warn("serial write", err);
+      return false;
+    } finally {
+      writer?.releaseLock();
+    }
   }
 
   /* =========================================================
@@ -804,6 +844,8 @@
     send: $("[data-send]"),
     autotest: $("[data-autotest]"),
     modeLink: $("[data-mode-link]"),
+    sun: $("[data-sun]"),
+    vlamp: $("[data-vlamp]"),
   };
   const plantView = createPlantView($("[data-plant-box]"));
   let lampNote = "9600bps, 크롬에서 연결";
@@ -869,6 +911,8 @@
       els.hud.dataset.lamp = state.sensor.connected ? "on" : "off";
     }
     els.connect.textContent = state.sensor.connected ? "연결 끊기" : "램프 연결";
+    els.screen.dataset.sunlight = sunActive() ? "on" : "off";
+    renderVlamp();
     els.temp.disabled = Boolean(e.fromSensor || e.auto);
     els.hum.disabled = Boolean(e.fromSensor);
     if (e.fromSensor || e.auto) els.temp.value = clamp(e.realT, CONFIG.sliders.temp.min, CONFIG.sliders.temp.max);
@@ -955,8 +999,8 @@
     if (view === "garden" && !state.pot) view = "pick";
     state.view = view;
     document.querySelectorAll("[data-view]").forEach((el) => (el.hidden = el.dataset.view !== view));
-    if (view === "collection") renderCollection();
     window.scrollTo({ top: 0 });
+    if (view === "collection") return renderCollection();
   }
 
   function startPot(cat) {
@@ -969,8 +1013,8 @@
 
   function leavePot() {
     const pot = state.pot;
-    if (pot && !isDone(pot) && pot.ticks > 0 && !confirm("지금 화분을 두고 새로 고를까요?")) return;
-    if (pot && isDone(pot) && !pot.saved && !confirm("아직 컬렉션에 담지 않았어요. 새로 고를까요?")) return;
+    if (pot && !isDone(pot) && pot.ticks > 0 && !confirm("키우던 화분을 두고 새로 고른다.")) return;
+    if (pot && isDone(pot) && !pot.saved && !confirm("아직 컬렉션에 담지 않았다. 두고 새로 고른다.")) return;
     state.pot = null;
     show("pick");
   }
@@ -1012,8 +1056,8 @@
     const loaded = await window.OnsilStore.loadCollection();
     const online = loaded.online;
     // 지금 없는 옛 품종(토마토 등) 기록은 지우지 않고 화면에서만 뺍니다
-    const items = loaded.items.filter((item) => CONFIG.varieties[item.variety]);
-    if (my !== collectionToken) return; // 더 나중에 연 화면이 있으면 그쪽을 씁니다
+    const items = loaded.items.filter((item) => CONFIG.varieties[item.variety] && !CONFIG.hiddenIds.includes(item.id));
+    if (my !== collectionToken) return null; // 더 나중에 연 화면이 있으면 그쪽을 씁니다
     const ul = els.collection;
     ul.innerHTML = "";
     const offline = online ? "" : " (연결 안 됨, 이 기기에 임시 저장된 것만 표시)";
@@ -1054,6 +1098,8 @@
       showFinalPlant(li.querySelector(".plant-box"), item);
     });
     renderGreenhouse(items);
+    renderRing(items);
+    return items;
   }
 
   /* ---------- 컬렉션 보기 전환 (카드, 온실) ---------- */
@@ -1062,11 +1108,14 @@
   const space = document.querySelector("[data-greenhouse-space]");
   const viewButtons = document.querySelectorAll("[data-collection-view]");
 
+  const ringBox = document.querySelector("[data-ring]");
   function setCollectionView(name) {
-    const isGreenhouse = name === "greenhouse";
-    els.collection.hidden = isGreenhouse;
-    greenhouse.hidden = !isGreenhouse;
+    if (!["cards", "greenhouse", "ring"].includes(name) || (name === "ring" && !ringBox)) name = "cards";
+    els.collection.hidden = name !== "cards";
+    greenhouse.hidden = name !== "greenhouse";
+    if (ringBox) ringBox.hidden = name !== "ring";
     viewButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.collectionView === name)));
+    if (name === "ring") layoutRing();
     try {
       localStorage.setItem(VIEW_KEY, name);
     } catch {}
@@ -1342,8 +1391,223 @@
     persist(pots);
   });
 
+  /* ---------- 원형 보기: 원통에 둘러 놓고 돌려 보기 ----------
+     각도는 도(deg). angle이 k * step이면 k번째 화분이 정면에 옵니다.
+     움직임은 목표 각도(target)를 현재 각도(cur)가 따라가는 방식이고, 놓으면 가장 가까운 화분에 맞춥니다. */
+  const RING = {
+    tilt: -6, // 위에서 살짝 내려다보는 각도
+    gapRatio: 1.35, // 화분 사이 여유 (화분 너비 대비)
+    follow: 7, // 따라가는 빠르기 (초당)
+    fling: 220, // 놓을 때 속도(px/ms)에 곱해 더 도는 시간(ms)
+    maxSpeed: 1.5, // px/ms. 놓을 때 속도 상한 (한 번에 너무 많이 돌지 않게)
+    moveTolerance: 6, // px. 이보다 덜 움직이면 누른 것으로 봅니다
+  };
+  const ringReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const ringStage = document.querySelector("[data-ring-stage]");
+  const ringDrum = document.querySelector("[data-ring-drum]");
+  let ringPots = [];
+  let ringStep = 360;
+  let ringRadius = 0;
+  let ringCur = 0;
+  let ringTarget = 0;
+  let ringFrame = 0;
+  let ringLast = 0;
+  let ringFront = -1;
+
+  const wrapDeg = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+  const frontIndex = (angle) => {
+    const n = ringPots.length;
+    return n ? ((Math.round(angle / ringStep) % n) + n) % n : -1;
+  };
+
+  function renderRing(items) {
+    if (!ringDrum) return; // 원형 보기가 없는 화면(로우폴리 시험판 등)
+    ringDrum.replaceChildren();
+    // 화분이 놓인 둥근 바닥 (원통의 아랫면)
+    const floor = document.createElement("li");
+    floor.className = "ring__floor";
+    floor.setAttribute("aria-hidden", "true");
+    ringDrum.append(floor);
+    ringPots = items.map((item, i) => {
+      const li = document.createElement("li");
+      li.className = "ring__pot";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ring__btn";
+      btn.setAttribute("aria-label", speciesName(item));
+      btn.innerHTML = '<div class="plant-box"></div>';
+      li.append(btn);
+      ringDrum.append(li);
+      showFinalPlant(btn.querySelector(".plant-box"), item);
+      const pot = { item, index: items.length - i, li, btn };
+      btn.addEventListener("click", () => {
+        if (ringDragged) return;
+        openSpecimen(item, pot.index);
+      });
+      // 키보드로 옮겨 온 화분은 정면으로 돌립니다
+      btn.addEventListener("focus", () => ringGo(i));
+      return pot;
+    });
+    ringCur = ringTarget = 0;
+    ringFront = -1;
+    layoutRing();
+  }
+
+  // 화분 너비로 반지름을 정합니다. 보기가 숨겨져 있으면 크기를 몰라서 보일 때 다시 부릅니다.
+  function layoutRing() {
+    const n = ringPots.length;
+    if (!n || !ringBox || ringBox.hidden) return;
+    const w = ringPots[0].li.offsetWidth;
+    ringStep = 360 / n;
+    ringRadius = n < 3 ? w * 0.6 * (n - 1) : (w * RING.gapRatio) / 2 / Math.tan(Math.PI / n);
+    const floor = ringDrum.querySelector(".ring__floor");
+    floor.style.width = floor.style.height = `${(ringRadius * 2).toFixed(1)}px`;
+    drawRing();
+  }
+
+  function drawRing() {
+    ringDrum.style.transform = `translateZ(${(-ringRadius).toFixed(1)}px) rotateX(${RING.tilt}deg) rotateY(${(-ringCur).toFixed(3)}deg)`;
+    // 화분은 원 위 자기 자리에 서서 늘 정면(보는 사람)을 봅니다.
+    // 정면에서 멀어질수록 흐리게, 뒤쪽 절반은 누를 수 없게
+    ringPots.forEach((p, i) => {
+      const rel = wrapDeg(i * ringStep - ringCur);
+      p.li.style.transform = `rotateY(${(i * ringStep).toFixed(3)}deg) translateZ(${ringRadius.toFixed(1)}px) rotateY(${(-rel).toFixed(3)}deg) rotateX(${-RING.tilt}deg)`;
+      const c = Math.cos((rel * Math.PI) / 180);
+      const back = c < 0.05;
+      p.li.style.opacity = back ? "0" : Math.min(1, 0.25 + c).toFixed(3);
+      p.li.style.visibility = back ? "hidden" : "";
+      p.li.inert = back;
+    });
+    const k = frontIndex(ringCur);
+    if (k !== ringFront) {
+      ringFront = k;
+      out("ring-name", k < 0 ? "" : speciesName(ringPots[k].item));
+    }
+  }
+
+  function ringTick(now) {
+    const dt = Math.min(0.1, (now - ringLast) / 1000);
+    ringLast = now;
+    ringCur += (ringTarget - ringCur) * Math.min(1, dt * RING.follow);
+    const done = Math.abs(ringTarget - ringCur) < 0.01;
+    if (done) ringCur = ringTarget;
+    drawRing();
+    if (done || ringDragging) {
+      ringFrame = 0;
+      ringDrum.classList.toggle("is-moving", ringDragging);
+      return;
+    }
+    ringFrame = requestAnimationFrame(ringTick);
+  }
+  function ringAnimate() {
+    if (ringReduce.matches) {
+      // 모션 줄이기: 따라가는 움직임 없이 바로 그 자리로
+      ringCur = ringTarget;
+      drawRing();
+      return;
+    }
+    ringDrum.classList.add("is-moving");
+    if (!ringFrame) {
+      ringLast = performance.now();
+      ringFrame = requestAnimationFrame(ringTick);
+    }
+  }
+  // k번째 화분을 정면으로. 지금 각도에서 가장 가까운 쪽으로 돕니다.
+  function ringGo(k) {
+    if (!ringPots.length) return;
+    ringTarget = ringCur + wrapDeg(k * ringStep - ringCur);
+    ringAnimate();
+  }
+  const ringSnap = (deg) => Math.round(deg / ringStep) * ringStep;
+
+  document.querySelectorAll("[data-ring-step]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (!ringPots.length) return;
+      ringTarget = ringSnap(ringTarget) + Number(b.dataset.ringStep) * ringStep;
+      ringAnimate();
+    })
+  );
+
+  // 끌기: 화분 하나 너비만큼 끌면 한 칸 돕니다
+  let ringDragging = false;
+  let ringDragged = false;
+  let ringDrag = null;
+  ringStage?.addEventListener("pointerdown", (e) => {
+    if (!ringPots.length || (e.pointerType === "mouse" && e.button !== 0)) return;
+    ringDrag = { x: e.clientX, start: ringCur, id: e.pointerId, lastX: e.clientX, lastT: e.timeStamp, v: 0 };
+    ringDragged = false;
+  });
+  ringStage?.addEventListener("pointermove", (e) => {
+    if (!ringDrag || e.pointerId !== ringDrag.id) return;
+    const dx = e.clientX - ringDrag.x;
+    if (!ringDragging) {
+      if (Math.abs(dx) < RING.moveTolerance) return;
+      ringDragging = ringDragged = true;
+      ringStage.setPointerCapture(e.pointerId);
+      ringStage.classList.add("is-drag");
+      ringDrum.classList.add("is-moving");
+    }
+    const degPerPx = ringStep / (ringPots[0].li.offsetWidth * RING.gapRatio);
+    // 놓을 때 쓸 속도는 최근 움직임을 부드럽게 섞어 둡니다
+    const dt = Math.max(8, e.timeStamp - ringDrag.lastT);
+    const v = clamp((e.clientX - ringDrag.lastX) / dt, -RING.maxSpeed, RING.maxSpeed);
+    ringDrag.v = ringDrag.v * 0.6 + v * 0.4;
+    ringDrag.lastX = e.clientX;
+    ringDrag.lastT = e.timeStamp;
+    ringCur = ringTarget = ringDrag.start - dx * degPerPx;
+    drawRing();
+  });
+  function ringRelease(e) {
+    if (!ringDrag || e.pointerId !== ringDrag.id) return;
+    if (ringDragging) {
+      const degPerPx = ringStep / (ringPots[0].li.offsetWidth * RING.gapRatio);
+      // 놓을 때의 속도만큼 조금 더 돌고, 가장 가까운 화분에 멈춥니다
+      const fling = ringReduce.matches ? 0 : ringDrag.v * RING.fling * degPerPx;
+      ringTarget = ringSnap(ringCur - fling);
+      ringDragging = false;
+      ringStage.classList.remove("is-drag");
+      ringAnimate();
+      // 끌고 난 직후의 click은 도감을 열지 않습니다
+      setTimeout(() => (ringDragged = false), 0);
+    }
+    ringDrag = null;
+  }
+  ringStage?.addEventListener("pointerup", ringRelease);
+  ringStage?.addEventListener("pointercancel", ringRelease);
+
+  // 가로 휠(트랙패드)로 돌리기. 세로 휠은 페이지 스크롤에 둡니다.
+  let ringWheelTimer = 0;
+  ringStage?.addEventListener(
+    "wheel",
+    (e) => {
+      if (!ringPots.length || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const degPerPx = ringStep / (ringPots[0].li.offsetWidth * RING.gapRatio);
+      ringTarget += e.deltaX * degPerPx;
+      ringAnimate();
+      clearTimeout(ringWheelTimer);
+      ringWheelTimer = setTimeout(() => {
+        ringTarget = ringSnap(ringTarget);
+        ringAnimate();
+      }, 160);
+    },
+    { passive: false }
+  );
+
+  // 방향키: 이웃 화분으로 포커스를 옮기면 focus 처리에서 정면으로 돕니다
+  ringStage?.addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d || !ringPots.length) return;
+    e.preventDefault();
+    const n = ringPots.length;
+    const k = (((frontIndex(ringTarget) + d) % n) + n) % n;
+    ringPots[k].btn.focus({ preventScroll: true });
+  });
+
+  if (ringStage && window.ResizeObserver) new ResizeObserver(() => layoutRing()).observe(ringStage);
+
   try {
-    if (localStorage.getItem(VIEW_KEY) === "greenhouse") setCollectionView("greenhouse");
+    setCollectionView(localStorage.getItem(VIEW_KEY) || "cards");
   } catch {}
 
   const speciesName = (item) => {
@@ -1419,7 +1683,8 @@
       ["열매 개수", fruits ? `${fruits}개` : "없음"],
     ];
     if (item.pending) record.push(["저장", "이 기기에 임시 저장"]);
-    box.append(specimenSection("키운 기록", record));
+    // 첫 화면 목록에서 품종만 골라 연 경우(아직 키운 기록 없음)는 기록 칸을 뺍니다
+    if (!item.unsaved) box.append(specimenSection("키운 기록", record));
 
     showFinalPlant(specimen.querySelector("[data-specimen-plant]"), item);
     specimen.querySelector(".specimen__scroll").scrollTop = 0;
@@ -1542,6 +1807,140 @@
     });
   }
 
+  /* ---------- 햇빛 주기 ----------
+     노트북(보내기): 누르면 램프에 바로 'S'. commands에 새 'sun'이 오면 'S'를 보내고 done_at을 채웁니다.
+     휴대폰(받기): 누르면 commands에 cmd='sun'을 넣고, done_at이 채워지는지 5초 동안 봅니다.
+     진짜 램프가 없고 가상 램프가 켜져 있으면 'S' 대신 화면의 작은 램프가 3초 동안 가장 밝아집니다. */
+  const SUN_IDLE = "램프가 3초 동안 가장 밝게 켜진다";
+  let sunNoteTimer = 0;
+  function setSunNote(text, keep) {
+    out("sun-note", text);
+    clearTimeout(sunNoteTimer);
+    if (!keep) sunNoteTimer = setTimeout(() => out("sun-note", SUN_IDLE), CONFIG.sun.noteMs);
+  }
+
+  // 화면에 햇빛을 lampMs 동안 비춥니다 (게이지도 그동안 조금 더 빨리 참)
+  function shine() {
+    state.sun.until = Date.now() + CONFIG.sun.lampMs;
+    render(env());
+    setTimeout(() => render(env()), CONFIG.sun.lampMs + 50);
+  }
+
+  function renderVlamp() {
+    const box = els.vlamp && els.vlamp.parentElement;
+    if (!box) return;
+    const v = state.vlamp;
+    const lit = v.on && Date.now() < v.sunUntil;
+    box.dataset.state = lit ? "sun" : v.on ? "on" : "off";
+    els.vlamp.setAttribute("aria-pressed", String(v.on));
+    out("vlamp-state", state.sensor.connected ? "진짜 램프 사용 중" : lit ? "가장 밝게" : v.on ? "켜짐" : "꺼짐");
+  }
+
+  const lampReady = () => Boolean(serial.port) || state.vlamp.on;
+
+  // 노트북에 연결된 램프(진짜 또는 가상)에 햇빛. 보냈으면 true
+  async function lampSun() {
+    if (serial.port) {
+      if (!(await writeLamp(CONFIG.sun.serialChar))) return false;
+    } else if (state.vlamp.on) {
+      state.vlamp.sunUntil = Date.now() + CONFIG.sun.lampMs;
+    } else {
+      return false;
+    }
+    shine();
+    return true;
+  }
+
+  function startCooldown() {
+    state.sun.coolUntil = Date.now() + CONFIG.sun.cooldownMs;
+    els.sun.disabled = true;
+    setTimeout(() => {
+      els.sun.disabled = false;
+    }, CONFIG.sun.cooldownMs);
+  }
+
+  async function giveSun() {
+    if (Date.now() < state.sun.coolUntil) return;
+    startCooldown();
+    if (state.mode === "send") {
+      setSunNote((await lampSun()) ? "램프에 햇빛 전달됨" : "램프 연결 안 됨");
+      return;
+    }
+    // 받기: commands에 넣고 노트북이 done_at을 채우기를 기다립니다
+    if (!db()) return setSunNote("보내기 실패");
+    setSunNote("햇빛 보내는 중", true);
+    try {
+      const { data, error } = await db()
+        .from("commands")
+        .insert({ cmd: CONFIG.sun.cmd, source: CONFIG.sun.source })
+        .select("id")
+        .single();
+      if (error) throw error;
+      state.sun.pendingId = data.id;
+    } catch (err) {
+      console.warn("commands insert", err);
+      return setSunNote("보내기 실패");
+    }
+    clearTimeout(state.sun.timer);
+    state.sun.timer = setTimeout(checkSunAck, CONFIG.sun.ackTimeoutMs);
+  }
+
+  // 5초가 지나면 실시간을 놓쳤을 수도 있으니 한 번 더 읽어 봅니다
+  async function checkSunAck() {
+    const id = state.sun.pendingId;
+    if (id == null) return;
+    state.sun.pendingId = null;
+    try {
+      const { data } = await db().from("commands").select("done_at").eq("id", id).single();
+      if (data && data.done_at) return setSunNote("램프에 햇빛 전달됨");
+    } catch {}
+    setSunNote("램프 연결 안 됨");
+  }
+
+  // 받기: done_at이 채워진 줄 (누가 눌렀든 화면에 햇빛)
+  function onSunDone(row) {
+    if (row.cmd !== CONFIG.sun.cmd || !row.done_at) return;
+    if (row.id === state.sun.pendingId) {
+      state.sun.pendingId = null;
+      clearTimeout(state.sun.timer);
+      setSunNote("램프에 햇빛 전달됨");
+    }
+    shine();
+  }
+
+  // 보내기(램프 노트북): 새 'sun'을 받으면 먼저 done_at을 채워 내 것으로 하고 램프에 보냅니다.
+  // 램프가 없으면 그대로 두어 받기 화면이 "램프 연결 안 됨"을 보게 합니다
+  async function onSunCommand(row) {
+    if (row.cmd !== CONFIG.sun.cmd || row.done_at || !lampReady()) return;
+    try {
+      const { data, error } = await db()
+        .from("commands")
+        .update({ done_at: new Date().toISOString() })
+        .eq("id", row.id)
+        .is("done_at", null)
+        .select("id");
+      if (error) throw error;
+      if (!data || !data.length) return; // 다른 노트북이 먼저 받음
+    } catch (err) {
+      console.warn("commands update", err);
+      return;
+    }
+    // 이미 햇빛 중이면 다시 보내지 않습니다 (연타 방지)
+    if (Date.now() < state.sun.until) return setSunNote("다른 화면에서 햇빛 받음");
+    setSunNote((await lampSun()) ? "다른 화면에서 햇빛 받음" : "램프 연결 안 됨");
+  }
+
+  function listenCommands() {
+    if (!db()) return;
+    const ch = db().channel("onsil-commands");
+    if (state.mode === "send") {
+      ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "commands" }, (p) => onSunCommand(p.new));
+    } else {
+      ch.on("postgres_changes", { event: "UPDATE", schema: "public", table: "commands" }, (p) => onSunDone(p.new));
+    }
+    ch.subscribe();
+  }
+
   /* ---------- QR ---------- */
   function renderQr() {
     const box = $("[data-qr]");
@@ -1623,6 +2022,17 @@
     s.autoTest = !s.autoTest;
     render(env());
   });
+  // 가상 램프는 주소에 ?test=1 이 있을 때만 보입니다 (전시, 채점 화면에서는 숨김)
+  const TEST = PARAMS.get("test") === "1";
+  document.querySelectorAll("[data-test-only]").forEach((el) => (el.hidden = !TEST));
+  els.sun.addEventListener("click", giveSun);
+  els.vlamp.addEventListener("click", () => {
+    if (!TEST || state.sensor.connected) return renderVlamp(); // 진짜 램프가 있으면 켜지 않습니다
+    state.vlamp.on = !state.vlamp.on;
+    state.vlamp.sunUntil = 0;
+    renderVlamp();
+  });
+  listenCommands();
   if (state.mode === "receive") startReceiving();
   else setInterval(sendReading, CONFIG.sync.sendEveryMs);
 
@@ -1631,6 +2041,19 @@
   setInterval(() => render(env()), 1000); // 마지막 받은 시간, 자동 테스트 온도
   render(env());
 
+  // 첫 화면 화분 목록에서 왔을 때: ?specimen=monstera → 컬렉션을 열고 그 품종 도감을 엽니다.
+  // 모은 것이 있으면 가장 최근 것, 없으면 품종 설명만 보여 줍니다.
+  const wantSpecimen = PARAMS.get("specimen");
+  if (wantSpecimen && CONFIG.varieties[wantSpecimen]) {
+    history.replaceState(null, "", location.pathname);
+    Promise.resolve(show("collection")).then((items) => {
+      if (!items) return;
+      const i = items.findIndex((it) => it.variety === wantSpecimen);
+      if (i >= 0) openSpecimen(items[i], items.length - i);
+      else openSpecimen({ variety: wantSpecimen, category: CONFIG.varieties[wantSpecimen].category, unsaved: true }, 0);
+    });
+  }
+
   // 확인용
-  window.onsilGarden = { CONFIG, state, env, toScreenTemp, toHumIndex, autoTestTemp };
+  window.onsilGarden = { CONFIG, state, env, toScreenTemp, toHumIndex, autoTestTemp, sunActive };
 })();

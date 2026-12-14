@@ -11,8 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=onsil5" />
-    <link rel="stylesheet" href="garden.css?v=garden17" />
+    <link rel="stylesheet" href="style.css?v=ship1" />
+    <link rel="stylesheet" href="garden.css?v=ship1" />
   </head>
   <body>
     <header class="nav">
@@ -119,6 +119,11 @@
 
                   <p class="t-body-kr" aria-live="polite" data-out="plant-note">환경 읽는 중</p>
                   <p class="t-body-s muted" data-out="likes"></p>
+
+                  <div class="sun" data-sun-card>
+                    <button class="btn btn--utility btn--s" type="button" data-sun>[ 햇빛 주기 ]</button>
+                    <p class="t-caption muted" aria-live="polite" data-out="sun-note">램프가 3초 동안 가장 밝게 켜진다</p>
+                  </div>
                 </div>
               </article>
 
@@ -143,6 +148,12 @@
                     <button class="btn btn--secondary btn--s" type="button" data-connect>램프 연결</button>
                   </div>
                   <p class="t-caption muted" aria-live="polite" data-out="lamp-note" data-send-only>9600bps, 크롬에서 연결</p>
+                  <!-- 테스트용: 아두이노 없이 햇빛 명령 받기. 주소에 ?test=1 이 있을 때만 보이고, 기본은 꺼짐 -->
+                  <div class="vlamp t-caption" data-send-only data-test-only hidden>
+                    <button class="vlamp__toggle" type="button" aria-pressed="false" data-vlamp>가상 램프</button>
+                    <span class="vlamp__bulb" aria-hidden="true" data-vlamp-bulb></span>
+                    <span class="muted" data-out="vlamp-state">꺼짐</span>
+                  </div>
                 </div>
 
                 <div class="garden__group" data-sync-card>
@@ -213,6 +224,7 @@
         <div class="garden__view-toggle" role="group" aria-label="보기">
           <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-collection-view="cards">[ 카드 ]</button>
           <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="greenhouse">[ 배치 ]</button>
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="ring">[ 원형 ]</button>
         </div>
         <ul class="shelf garden__shelf" aria-label="모은 식물" data-collection></ul>
         <div class="greenhouse" data-greenhouse hidden>
@@ -223,6 +235,17 @@
           </div>
           <div class="greenhouse__scroll">
             <div class="greenhouse__space" data-greenhouse-space role="group" aria-label="배치 공간. 방향키로 옮기고 +, - 로 크기 조절"></div>
+          </div>
+        </div>
+        <div class="ring" data-ring hidden>
+          <p class="t-body-s muted">옆으로 끌거나 방향키로 돌린다. 화분을 누르면 도감이 열린다.</p>
+          <div class="ring__stage" data-ring-stage>
+            <ul class="ring__drum" data-ring-drum aria-label="둥글게 놓인 식물"></ul>
+          </div>
+          <div class="ring__nav">
+            <button class="btn btn--utility btn--s" type="button" data-ring-step="-1">[ 이전 ]</button>
+            <p class="ring__name t-body-kr" data-out="ring-name" aria-live="polite"></p>
+            <button class="btn btn--utility btn--s" type="button" data-ring-step="1">[ 다음 ]</button>
           </div>
         </div>
       </section>
@@ -279,6 +302,6 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" defer></script>
     <script src="garden-supabase.js?v=garden17" defer></script>
     <script src="garden-store.js?v=garden17" defer></script>
-    <script src="garden.js?v=garden17" defer></script>
+    <script src="garden.js?v=ship1" defer></script>
   </body>
 </html>

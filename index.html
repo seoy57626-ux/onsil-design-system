@@ -11,7 +11,12 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=onsil5" />
+    <link rel="stylesheet" href="style.css?v=ship1" />
+    <script>
+      // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        document.documentElement.classList.add("intro-on");
+    </script>
   </head>
   <body>
     <!-- Nav -->
@@ -27,18 +32,17 @@
     </header>
 
     <main id="top">
-      <!-- A. Hero -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="container hero__stack">
-          <figure class="hero__photo" id="lamp3d" data-autoplay aria-label="램프가 분해되고 조립되는 3D 장면. 위아래로 끌면 직접 움직인다.">
-            <canvas class="lamp3d__canvas" aria-hidden="true"></canvas>
-          </figure>
+      <!-- A. Hero: 불 켜진 램프가 돌며 아래에서 올라오고, 큰 원 위의 이름이 스크롤 따라 지나간다 (hero-motion.js) -->
+      <section class="hero" aria-labelledby="hero-title" data-hero>
+        <figure class="hero__lamp" id="lamp3d" data-showcase aria-label="불이 켜진 램프 3D 장면. 스크롤하면 램프가 한 바퀴 돈다.">
+          <canvas class="lamp3d__canvas" aria-hidden="true"></canvas>
+        </figure>
 
-          <div class="hero__text">
-            <h1 id="hero-title" class="t-heading-kr">온실 (溫室)</h1>
-            <p class="hero__intro t-body-kr">공간의 온도와 습도에 따라 화면 속 식물이 자라는 조명</p>
-            <div class="hero__actions">
-              <a class="btn btn--secondary" href="garden.html">온실 열기</a>
+        <div class="container hero__wheel" data-hero-wheel>
+          <div class="hero__slot">
+            <div class="hero__text">
+              <h1 id="hero-title" class="hero__name t-heading-kr">온실 (溫室)</h1>
+              <p class="hero__intro t-body-kr">공간의 온도와 습도에 따라 화면 속 식물이 자라는 조명</p>
             </div>
           </div>
         </div>
@@ -101,47 +105,75 @@
         </div>
       </section>
 
-      <!-- C. 화분 키우기 -->
-      <section class="section" id="garden" aria-labelledby="garden-title">
-        <div class="container">
-          <div class="grid section__head">
-            <div class="section__titles">
-              <h2 id="garden-title" class="t-h1">화분 키우기</h2>
-              <p class="section__lead t-body-kr">
-                화분을 하나 고르면 새싹부터 자란다. 램프가 읽은 온도와 습도가 화분에 맞으면 게이지가 차고, 다 차면 다음
-                단계로 넘어간다. 새싹 때의 환경에 따라 품종이 갈린다.
-              </p>
+      <!-- C. 화분 키우기: 품종에 마우스를 올리면 오른쪽 아래 상자에 완성 그림이 차오른다 (hero-motion.js) -->
+      <section class="pots" id="garden" aria-labelledby="garden-title" data-pots>
+        <div class="container pots__inner">
+          <div class="pots__head">
+            <h2 id="garden-title" class="t-h1">화분 키우기</h2>
+            <p class="section__lead t-body-kr">
+              화분을 하나 고르면 새싹부터 자란다. 램프가 읽은 온도와 습도가 화분에 맞으면 게이지가 차고, 다 차면 다음
+              단계로 넘어간다. 새싹 때의 환경에 따라 품종이 갈린다.
+            </p>
+          </div>
+          <ul class="pots__list" aria-label="품종. 누르면 온실에서 도감이 열린다.">
+            <li>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=monstera" data-pot="monstera">[ 몬스테라 ]<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
+            </li>
+            <li>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=alocasia" data-pot="alocasia">[ 알로카시아 ]<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
+            </li>
+            <li>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=plum" data-pot="plum">[ 매화 ]<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
+            </li>
+            <li>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=pine" data-pot="pine">[ 소나무 ]<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
+            </li>
+            <li>
+              <a class="btn btn--utility pots__link" href="garden.html?specimen=lemon" data-pot="lemon">[ 레몬 ]<span class="sr-only">, 열매 화분. 같은 온도가 오래 이어질 때 자란다.</span></a>
+            </li>
+            <!-- 딸기: 완성 그림(strawberry_done.png)이 생기면 다른 품종처럼 목록과 아래 미리보기에 다시 넣는다 -->
+          </ul>
+        </div>
+        <div class="pots__previews" aria-hidden="true">
+          <div class="pots__preview" data-preview="monstera">
+            <p class="pots__desc t-body-kr" data-from="left">덥고 습할수록 빨리 자란다.</p>
+            <p class="pots__title" data-from="right">몬스테라</p>
+            <p class="pots__type t-body-kr" data-from="top">열대 화분</p>
+            <div class="pots__media">
+              <div class="pots__frame"><img src="images/plants/monstera_done.png" alt="" loading="lazy" decoding="async" /></div>
             </div>
           </div>
-
-          <div class="grid concept__body">
-            <table class="table concept__table">
-              <caption class="sr-only">화분 종류</caption>
-              <thead>
-                <tr>
-                  <th class="t-caption" scope="col">화분</th>
-                  <th class="t-caption" scope="col">잘 자라는 조건</th>
-                  <th class="t-caption" scope="col">품종</th>
-                </tr>
-              </thead>
-              <tbody class="t-body-kr">
-                <tr>
-                  <td>열대</td>
-                  <td>덥고 습할수록 빨리 자란다.</td>
-                  <td>몬스테라, 알로카시아</td>
-                </tr>
-                <tr>
-                  <td>분재</td>
-                  <td>선선하고 습도가 알맞을 때 천천히 자란다.</td>
-                  <td>매화, 소나무</td>
-                </tr>
-                <tr>
-                  <td>열매</td>
-                  <td>같은 온도가 오래 이어질 때 자란다.</td>
-                  <td>레몬, 딸기</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="pots__preview" data-preview="alocasia">
+            <p class="pots__desc t-body-kr" data-from="left">덥고 습할수록 빨리 자란다.</p>
+            <p class="pots__title" data-from="right">알로카시아</p>
+            <p class="pots__type t-body-kr" data-from="top">열대 화분</p>
+            <div class="pots__media">
+              <div class="pots__frame"><img src="images/plants/alocasia_done.png" alt="" loading="lazy" decoding="async" /></div>
+            </div>
+          </div>
+          <div class="pots__preview" data-preview="plum">
+            <p class="pots__desc t-body-kr" data-from="left">선선하고 습도가 알맞을 때 천천히 자란다.</p>
+            <p class="pots__title" data-from="right">매화</p>
+            <p class="pots__type t-body-kr" data-from="top">분재 화분</p>
+            <div class="pots__media">
+              <div class="pots__frame"><img src="images/plants/plum_done.png" alt="" loading="lazy" decoding="async" /></div>
+            </div>
+          </div>
+          <div class="pots__preview" data-preview="pine">
+            <p class="pots__desc t-body-kr" data-from="left">선선하고 습도가 알맞을 때 천천히 자란다.</p>
+            <p class="pots__title" data-from="right">소나무</p>
+            <p class="pots__type t-body-kr" data-from="top">분재 화분</p>
+            <div class="pots__media">
+              <div class="pots__frame"><img src="images/plants/pine_done.png" alt="" loading="lazy" decoding="async" /></div>
+            </div>
+          </div>
+          <div class="pots__preview" data-preview="lemon">
+            <p class="pots__desc t-body-kr" data-from="left">같은 온도가 오래 이어질 때 자란다.</p>
+            <p class="pots__title" data-from="right">레몬</p>
+            <p class="pots__type t-body-kr" data-from="top">열매 화분</p>
+            <div class="pots__media">
+              <div class="pots__frame"><img src="images/plants/lemon_done.png" alt="" loading="lazy" decoding="async" /></div>
+            </div>
           </div>
         </div>
       </section>
@@ -214,6 +246,9 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
-    <script src="lamp-scene.js?v=hero1" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="lamp-scene.js?v=ship1" defer></script>
+    <script src="hero-motion.js?v=hw9" defer></script>
   </body>
 </html>

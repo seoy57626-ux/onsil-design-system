@@ -38,14 +38,6 @@
 .garden [hidden] {
   display: none;
 }
-.garden__nav {
-  display: flex;
-}
-@media (max-width: 767px) {
-  .garden__nav .btn--s {
-    padding-inline: var(--space-sm);
-  }
-}
 
 /* ---------- 1 · Pot picker ---------- */
 .pot-picker {
@@ -356,11 +348,108 @@
   outline-offset: var(--border-width-focus);
 }
 
-/* 보기 전환: [ 카드 ] [ 온실 ] */
+/* 보기 전환: [ 카드 ] [ 배치 ] [ 원형 ] */
 .garden__view-toggle {
   display: flex;
   gap: var(--space-xs);
   margin-bottom: var(--space-xl);
+}
+
+/* ---------- 3 · Collection · 원형 보기 (원통에 둘러 놓기) ----------
+   원통은 CSS 3D. 자리(회전, 반지름)와 앞뒤 흐림은 garden.js가 인라인으로 넣는다. */
+:root,
+[data-theme] {
+  --ring-pot-width: calc(var(--space-6xl) + var(--space-3xl));
+  --ring-stage-height: calc(var(--space-6xl) * 2 + var(--space-4xl));
+  --ring-perspective: calc(var(--space-6xl) * 8);
+}
+@media (min-width: 768px) {
+  :root,
+  [data-theme] {
+    --ring-pot-width: calc(var(--space-6xl) * 2);
+    --ring-stage-height: calc(var(--space-6xl) * 3 + var(--space-4xl));
+    --ring-perspective: calc(var(--space-6xl) * 12);
+  }
+}
+.ring {
+  display: grid;
+  gap: var(--space-md);
+}
+.ring[hidden] {
+  display: none;
+}
+.ring__stage {
+  position: relative;
+  height: var(--ring-stage-height);
+  overflow: clip;
+  perspective: var(--ring-perspective);
+  perspective-origin: 50% 0%;
+  background: var(--plant-bg);
+  border: var(--border-width-hairline) solid var(--card-border);
+  touch-action: pan-y; /* 세로 스크롤은 페이지, 가로로 끌면 회전 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.ring__stage.is-drag {
+  cursor: grabbing;
+}
+.ring__drum {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-3xl);
+  width: var(--space-0);
+  height: var(--space-0);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+  transform-style: preserve-3d;
+}
+.ring__drum.is-moving {
+  will-change: transform;
+}
+.ring__pot {
+  position: absolute;
+  left: calc(var(--ring-pot-width) / -2);
+  bottom: var(--space-0);
+  width: var(--ring-pot-width);
+  aspect-ratio: 1 / 1;
+  backface-visibility: hidden;
+}
+.ring__floor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: var(--border-width-hairline) solid var(--color-border-hairline);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%) rotateX(90deg);
+  pointer-events: none;
+}
+.ring__btn {
+  position: absolute;
+  inset: var(--space-0);
+  padding: var(--space-0);
+  border: none;
+  background: none;
+  cursor: inherit;
+}
+.ring__btn:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: var(--border-width-focus);
+}
+.ring__stage img {
+  -webkit-user-drag: none;
+}
+.ring__nav {
+  display: grid;
+  grid-template-columns: auto minmax(var(--space-0), 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+}
+.ring__name {
+  margin: var(--space-0);
+  text-align: center;
 }
 
 /* ---------- 3 · Collection · 온실 보기 (자유 배치) ---------- */
@@ -594,4 +683,70 @@ html:has(.specimen[open]) {
   .qr-card {
     grid-column: 4 / -1;
   }
+}
+
+/* ---------- 햇빛 주기 ----------
+   누르면 램프가 3초 동안 가장 밝게 켜진다. 햇빛을 받는 동안(data-sunlight="on") 화면 위쪽에서 빛이 비친다. */
+.sun {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+.screen {
+  position: relative;
+}
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-0);
+  z-index: var(--layer-ui);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--color-bg-accent-soft), transparent 60%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity var(--motion-duration-cinematic) var(--motion-ease-drift);
+}
+.screen[data-sunlight="on"]::before {
+  opacity: 1;
+  transition-duration: var(--motion-duration-slow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen::before {
+    transition: none;
+  }
+}
+
+/* 가상 램프 (테스트용, 눈에 덜 띄게) */
+.vlamp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+}
+.vlamp__toggle {
+  padding: var(--space-0);
+  border: var(--space-0);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--space-2xs);
+  cursor: pointer;
+}
+.vlamp__bulb {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: 50%;
+  transition: background-color var(--motion-duration-base) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-base) var(--motion-ease-standard);
+}
+.vlamp[data-state="on"] .vlamp__bulb {
+  background: var(--color-bg-accent-soft);
+}
+.vlamp[data-state="sun"] .vlamp__bulb {
+  border-color: var(--color-bg-accent);
+  background: var(--color-bg-accent);
+  box-shadow: 0 0 var(--space-sm) var(--space-2xs) var(--color-bg-accent);
 }
