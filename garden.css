@@ -40,30 +40,168 @@
   display: none;
 }
 
-/* ---------- 1 · Pot picker ---------- */
-.pot-picker {
+/* ---------- 1 · 화분 고르기 ----------
+   화면 높이를 세로 칸 셋(열대, 분재, 열매)으로 나눈다. 칸 사이는 얇은 선 하나.
+   새싹 그림(800칸 정사각, 화분은 세로 60~96%)을 칸보다 크게 깔아 화분이 칸 가운데쯤 크게 온다.
+   칸에 올리거나 포커스하면(휴대폰은 화면에 들어오면 한 번) 이름이 올라가고 설명이 마스크 안에서 올라온다. */
+.pick {
   display: grid;
-  grid-template-columns: minmax(var(--space-0), 1fr);
-  gap: var(--grid-gutter);
+  grid-template-rows: auto minmax(var(--space-0), 1fr);
 }
-.pot-choice {
+.pick__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-lg);
+  padding-bottom: var(--space-lg);
+}
+.pick__head > * {
+  margin: var(--space-0);
+}
+.pick__cols {
+  display: grid;
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+.pick__col {
+  height: calc(100svh * 0.6);
+}
+.pick__col + .pick__col {
+  border-top: var(--border-width-hairline) solid var(--color-border-hairline);
+}
+.pick__btn {
+  position: relative;
+  display: block;
   width: 100%;
   height: 100%;
+  overflow: clip;
+  color: var(--color-text-primary);
   text-align: left;
 }
-.pot-choice:focus-visible {
-  border-color: var(--card-border-strong);
+/* 포커스는 외곽선 대신 마우스를 올린 것과 같은 효과(이름과 설명, 화분이 떠오름)로 보인다 */
+.pick__btn:focus-visible {
+  outline: none;
 }
-.pot-choice__media {
+.pick__media {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -78%); /* 그림의 화분 가운데(세로 78%)를 칸 높이 40%에 */
+  transform-origin: 50% 78%; /* 화분 가운데를 기준으로 커진다 */
+  transition: transform var(--motion-duration-slow) var(--motion-ease-standard);
+  pointer-events: none;
+}
+/* 고른 칸의 화분: 살짝 커지며 조금 떠오른다 */
+.pick__btn:focus-visible .pick__media {
+  transform: translate(-50%, calc(-78% - var(--space-lg))) scale(1.06);
+}
+.pick__text {
+  position: absolute;
+  left: var(--space-xl);
+  right: var(--space-xl);
+  bottom: var(--space-2xl);
+  display: grid;
+}
+.pick__name {
   display: block;
-  background: var(--plant-bg);
 }
-.pot-choice__temp {
+/* 숨은 설명: 높이 0에서 내용 높이로 펼치면 이름이 그만큼 올라간다 */
+.pick__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-duration-slow) var(--motion-ease-standard);
+}
+.pick__more-in {
+  display: grid;
+  min-height: var(--space-0);
+  overflow: clip;
+}
+.pick__mask {
+  display: block;
+  overflow: clip;
+}
+.pick__mask:first-child {
+  padding-top: var(--space-md);
+}
+.pick__mask + .pick__mask {
+  padding-top: var(--space-xs);
+}
+.pick__line {
+  display: block;
+  max-width: var(--text-max-width);
+  transform: translateY(110%);
+  transition: transform var(--motion-duration-slow) var(--motion-ease-standard);
+}
+.pick__temp {
   font-variant-numeric: tabular-nums;
 }
+.pick__line.t-body-s {
+  color: var(--color-text-secondary);
+}
+/* 드러난 상태 */
+.pick__btn:focus-visible .pick__more,
+.pick__btn.is-in .pick__more {
+  grid-template-rows: 1fr;
+}
+.pick__btn:focus-visible .pick__line,
+.pick__btn.is-in .pick__line {
+  transform: none;
+}
+.pick__btn:focus-visible .pick__mask + .pick__mask .pick__line,
+.pick__btn.is-in .pick__mask + .pick__mask .pick__line {
+  transition-delay: var(--motion-duration-instant);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pick__btn:hover .pick__more {
+    grid-template-rows: 1fr;
+  }
+  .pick__btn:hover .pick__line {
+    transform: none;
+  }
+  .pick__btn:hover .pick__mask + .pick__mask .pick__line {
+    transition-delay: var(--motion-duration-instant);
+  }
+  .pick__btn:hover .pick__media {
+    transform: translate(-50%, calc(-78% - var(--space-lg))) scale(1.06);
+  }
+}
+/* 움직임 줄이기: 설명이 처음부터 보인다 */
+@media (prefers-reduced-motion: reduce) {
+  .pick__more {
+    grid-template-rows: 1fr;
+    transition: none;
+  }
+  .pick__line {
+    transform: none;
+    transition: none;
+  }
+  .pick__media,
+  .pick__btn:hover .pick__media,
+  .pick__btn:focus-visible .pick__media {
+    transform: translate(-50%, -78%);
+    transition: none;
+  }
+}
 @media (min-width: 768px) {
-  .pot-picker {
+  .pick {
+    height: calc(100svh - var(--nav-height) - var(--space-2xl));
+  }
+  .pick__cols {
     grid-template-columns: repeat(3, minmax(var(--space-0), 1fr));
+  }
+  .pick__col {
+    height: auto;
+    min-height: var(--space-0);
+  }
+  .pick__col + .pick__col {
+    border-top: none;
+    border-left: var(--border-width-hairline) solid var(--color-border-hairline);
+  }
+  .pick__media {
+    top: 46%;
   }
 }
 

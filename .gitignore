@@ -6,6 +6,7 @@
 !/.gitignore
 !/lamp-scene.js
 !/hero-motion.js
+!/nav-current.js
 !/garden.html
 !/garden.css
 !/garden.js

@@ -11,8 +11,8 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=nobr1" />
-    <link rel="stylesheet" href="garden.css?v=nobr1" />
+    <link rel="stylesheet" href="style.css?v=pick1" />
+    <link rel="stylesheet" href="garden.css?v=pick2" />
   </head>
   <body>
     <header class="nav">
@@ -20,56 +20,65 @@
         <a class="nav__logo t-tech-label" href="index.html">Onsil</a>
         <nav class="nav__links garden__nav" aria-label="온실 화면">
           <a class="btn btn--utility btn--s" href="index.html">컨셉</a>
-          <button class="btn btn--utility btn--s" type="button" data-go="garden">온실</button>
+          <button class="btn btn--utility btn--s" type="button" data-go="garden" aria-current="page">온실</button>
           <button class="btn btn--utility btn--s" type="button" data-go="collection">컬렉션</button>
         </nav>
       </div>
     </header>
 
     <main id="top" class="garden">
-      <!-- 1. 화분 고르기 -->
-      <section class="container" data-view="pick" aria-labelledby="pick-title">
-        <div class="grid section__head">
-          <div class="section__titles">
-            <h1 id="pick-title" class="t-h1">화분 고르기</h1>
-            <p class="section__lead t-body-kr">새싹부터 시작한다. 램프의 온도와 습도에 따라 품종이 갈린다.</p>
-          </div>
+      <!-- 1. 화분 고르기: 화면 높이를 세로 칸 셋으로 나눈다. 칸에 올리거나 포커스하면 이름이 올라가고 설명이 아래에서 올라온다 -->
+      <section class="container pick" data-view="pick" aria-labelledby="pick-title">
+        <div class="pick__head">
+          <h1 id="pick-title" class="t-h3">화분 고르기</h1>
+          <p class="t-body-s muted">새싹부터 시작한다. 램프의 온도와 습도에 따라 품종이 갈린다.</p>
         </div>
-
-        <ul class="pot-picker" aria-label="화분">
-          <li>
-            <button class="card-project pot-choice" type="button" data-pick="tropical">
-              <span class="card-project__media pot-choice__media">
+        <ul class="pick__cols" aria-label="화분" data-pick-cols>
+          <li class="pick__col">
+            <button class="pick__btn" type="button" data-pick="tropical">
+              <span class="pick__media" aria-hidden="true">
                 <span class="plant-box" data-preview="tropical"></span>
               </span>
-              <span class="card-project__content">
-                <span class="card-project__title t-h3">열대</span>
-                <span class="pot-choice__temp t-body-kr">화면 30~32°C</span>
-                <span class="card-project__desc t-body-s">따뜻하고 습한 곳을 좋아한다. 빠르게 자라고 몬스테라나 알로카시아가 된다.</span>
+              <span class="pick__text">
+                <span class="pick__name t-h1">열대</span>
+                <span class="pick__more">
+                  <span class="pick__more-in">
+                  <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 30~32°C</span></span>
+                  <span class="pick__mask"><span class="pick__line t-body-s">따뜻하고 습한 곳을 좋아한다. 빠르게 자라고 몬스테라나 알로카시아가 된다.</span></span>
+                  </span>
+                </span>
               </span>
             </button>
           </li>
-          <li>
-            <button class="card-project pot-choice" type="button" data-pick="bonsai">
-              <span class="card-project__media pot-choice__media">
+          <li class="pick__col">
+            <button class="pick__btn" type="button" data-pick="bonsai">
+              <span class="pick__media" aria-hidden="true">
                 <span class="plant-box" data-preview="bonsai"></span>
               </span>
-              <span class="card-project__content">
-                <span class="card-project__title t-h3">분재</span>
-                <span class="pot-choice__temp t-body-kr">화면 27~29°C</span>
-                <span class="card-project__desc t-body-s">선선하고 습도가 알맞은 곳을 좋아한다. 천천히 자라고 매화나 소나무가 된다.</span>
+              <span class="pick__text">
+                <span class="pick__name t-h1">분재</span>
+                <span class="pick__more">
+                  <span class="pick__more-in">
+                  <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 27~29°C</span></span>
+                  <span class="pick__mask"><span class="pick__line t-body-s">선선하고 습도가 알맞은 곳을 좋아한다. 천천히 자라고 매화나 소나무가 된다.</span></span>
+                  </span>
+                </span>
               </span>
             </button>
           </li>
-          <li>
-            <button class="card-project pot-choice" type="button" data-pick="fruit">
-              <span class="card-project__media pot-choice__media">
+          <li class="pick__col">
+            <button class="pick__btn" type="button" data-pick="fruit">
+              <span class="pick__media" aria-hidden="true">
                 <span class="plant-box" data-preview="fruit"></span>
               </span>
-              <span class="card-project__content">
-                <span class="card-project__title t-h3">열매</span>
-                <span class="pot-choice__temp t-body-kr">화면 27~31°C</span>
-                <span class="card-project__desc t-body-s">같은 온도가 오래 이어지면 좋아한다. 보통 속도로 자라고 레몬이 된다.</span>
+              <span class="pick__text">
+                <span class="pick__name t-h1">열매</span>
+                <span class="pick__more">
+                  <span class="pick__more-in">
+                  <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 27~31°C</span></span>
+                  <span class="pick__mask"><span class="pick__line t-body-s">같은 온도가 오래 이어지면 좋아한다. 보통 속도로 자라고 레몬이 된다.</span></span>
+                  </span>
+                </span>
               </span>
             </button>
           </li>
@@ -300,7 +309,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" defer></script>
     <script src="garden-supabase.js?v=garden17" defer></script>
     <script src="garden-store.js?v=garden17" defer></script>
-    <script src="garden.js?v=nobr1" defer></script>
+    <script src="garden.js?v=pick1" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
     <script src="lowpoly3d.js?v=lp3d2" defer></script>
   </body>

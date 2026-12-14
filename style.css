@@ -567,24 +567,38 @@ button {
   color: var(--button-secondary-text);
 }
 
-/* 대괄호 없이 밑줄로 누르는 곳임을 보인다. 올리면 밑줄이 굵어진다 */
+/* 밑줄과 바탕 없이 글자만. 올리거나 키보드로 오면 글자색이 바뀌고,
+   지금 고른 것(aria-pressed, aria-current)은 굵게 */
 .btn--utility {
   border-radius: var(--button-radius-utility);
   color: var(--button-utility-text);
   font: var(--text-label-mono-m);
   letter-spacing: var(--tracking-none);
-  text-decoration: underline;
-  text-decoration-thickness: var(--border-width-hairline);
-  text-underline-offset: var(--space-xs);
+  cursor: pointer;
 }
-.btn--utility:hover {
-  background: var(--button-utility-bg-hover);
-  text-decoration-thickness: var(--border-width-focus);
+.btn--utility:hover,
+.btn--utility:focus-visible,
+.btn--utility:active {
+  color: var(--color-text-secondary);
 }
-.btn--utility:active,
-.btn--utility[aria-pressed="true"] {
-  background: var(--button-utility-bg-pressed);
-  color: var(--color-text-on-accent);
+.btn--utility[aria-pressed="true"],
+.btn--utility[aria-current="page"],
+.btn--utility[aria-current="true"] {
+  font-weight: var(--fw-semibold);
+}
+/* 메뉴와 보기 전환처럼 하나를 고르는 묶음: 안 고른 것은 회색, 고른 것은 검정 굵게, 올리면 검정 */
+.nav__links .btn--utility,
+.garden__view-toggle .btn--utility {
+  color: var(--color-text-secondary);
+}
+.nav__links .btn--utility:hover,
+.nav__links .btn--utility:focus-visible,
+.garden__view-toggle .btn--utility:hover,
+.garden__view-toggle .btn--utility:focus-visible,
+.nav__links .btn--utility[aria-current="page"],
+.nav__links .btn--utility[aria-current="true"],
+.garden__view-toggle .btn--utility[aria-pressed="true"] {
+  color: var(--color-text-primary);
 }
 
 /* ---------- Card · Project = 화분 카드 (§12) ---------- */

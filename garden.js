@@ -1020,6 +1020,12 @@
     if (view === "garden" && !state.pot) view = "pick";
     state.view = view;
     document.querySelectorAll("[data-view]").forEach((el) => (el.hidden = el.dataset.view !== view));
+    // 위 메뉴에서 지금 화면을 굵게 (화분 고르기도 온실에 속함)
+    const navKey = view === "collection" ? "collection" : "garden";
+    document.querySelectorAll(".garden__nav [data-go]").forEach((b) => {
+      if (b.dataset.go === navKey) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
     window.scrollTo({ top: 0 });
     if (view === "collection") return renderCollection();
   }
@@ -2007,8 +2013,26 @@
     });
   }
 
+  // 화분 고르기: 마우스가 없는 기기(휴대폰, 태블릿)는 칸이 화면에 들어오면 한 번 이름이 올라가고 설명이 드러난다.
+  // 마우스가 있으면 CSS의 :hover와 :focus-visible이 같은 일을 한다.
+  function pickReveal() {
+    const cols = document.querySelectorAll(".pick__btn");
+    if (!cols.length || matchMedia("(hover: hover) and (pointer: fine)").matches || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }),
+      { threshold: 0.6 }
+    );
+    cols.forEach((b) => io.observe(b));
+  }
+
   setupSliders();
   previews();
+  pickReveal();
   document.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => startPot(b.dataset.pick)));
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(b.dataset.go)));
   $("[data-restart]").addEventListener("click", leavePot);
