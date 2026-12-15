@@ -695,8 +695,11 @@ html:has(.specimen[open]) {
 .specimen__close {
   color: var(--card-inverse-text);
 }
-.specimen__close:hover {
-  color: var(--button-utility-text);
+/* 검정 바 위: 올리거나 포커스해도 어두운 회색으로 가지 않고 밝은 신호색으로 (대비 4.5:1 이상) */
+.specimen__close:hover,
+.specimen__close:focus-visible,
+.specimen__close:active {
+  color: var(--color-bg-accent);
 }
 .specimen__scroll {
   flex: 1;
