@@ -149,6 +149,11 @@
 }
 .pick__line.t-body-s {
   color: var(--color-text-secondary);
+  word-break: keep-all; /* 한 문장이 넘쳐도 단어 사이에서만 줄을 바꾼다 */
+}
+/* 설명은 한 문장에 한 줄 */
+.pick__sentence {
+  display: block;
 }
 /* 드러난 상태 */
 .pick__btn:focus-visible .pick__more,
