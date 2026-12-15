@@ -827,6 +827,16 @@ button {
 .nav__logo {
   color: var(--color-text-primary);
   text-decoration: none;
+  transition: color var(--motion-duration-base) var(--motion-ease-standard);
+}
+/* 첫 화면(검정) 위에서는 어두운 테마: 바탕은 검정, 글자는 흰색 계열. 지나면 원래대로 (nav-current.js가 바꾼다) */
+.nav {
+  transition:
+    background-color var(--motion-duration-base) var(--motion-ease-standard),
+    border-color var(--motion-duration-base) var(--motion-ease-standard);
+}
+.nav[data-theme="dark"] {
+  border-bottom-color: var(--color-bg-canvas);
 }
 /* 휴대폰에서도 소개와 온실을 위에서 한 번에 오간다 */
 .nav__links {
@@ -887,13 +897,18 @@ html.intro-on body {
    램프는 한 바퀴 돌며 화면 아래(--lamp-shift/zoom)에서 가운데(전체가 위아래 --lamp-margin만 남기고 꽉 참)로 올라온다. */
 .hero {
   position: relative;
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
 }
 .hero__lamp {
   position: relative;
   z-index: var(--layer-subject);
   margin: var(--space-0);
   aspect-ratio: 4 / 3;
-  background: var(--card-media-bg);
+  background: var(--color-bg-inverse);
+  /* 3D 장면 바탕과 바닥 그리드도 검정 (lamp-scene.js가 읽는다) */
+  --scene-bg: var(--color-bg-inverse);
+  --scene-grid: var(--color-bg-inverse);
   --lamp-shift: 0;
   --lamp-zoom: fit;
   --lamp-margin: var(--space-lg);
@@ -937,7 +952,17 @@ html.intro-on body {
   --plate-r: 30vw; /* hero-motion.js가 화면에 맞춰 다시 정함 */
   height: calc(100svh - var(--nav-height));
   overflow: clip;
-  background: var(--card-media-bg);
+}
+/* 첫 화면 아래 화면 절반 높이: 검정에서 다음 섹션 바탕색으로. 경계는 직선이 아니라
+   아래 가운데를 중심으로 한 넓은 타원이라 가운데가 먼저 밝아지고 양옆은 늦게 밝아진다.
+   위 끝(가운데와 양옆 모두)은 검정, 아래 끝(양옆까지)은 바탕색이라 위아래 이음새가 없다. */
+.hero-fade {
+  height: 50svh;
+  background: radial-gradient(
+    120% 100% at 50% 100%,
+    var(--color-bg-canvas) 40%,
+    var(--color-bg-inverse) 100%
+  );
 }
 .hero.is-wheel .hero__lamp {
   position: absolute;

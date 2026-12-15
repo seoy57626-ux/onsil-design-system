@@ -66,7 +66,9 @@
   renderer.setClearColor(SCENE_BG, 1);
 
   const scene = new T.Scene();
-  scene.fog = new T.Fog(SCENE_BG, 1000, 3000);
+  // 화면 출력은 sRGB로 바뀌므로 안개와 그리드에는 선형 값을 줘야 바탕색(clear color)과 같은 색으로 보인다
+  const SCENE_BG_LIN = SCENE_BG.clone().convertSRGBToLinear();
+  scene.fog = new T.Fog(SCENE_BG_LIN, 1000, 3000);
   const camera = new T.PerspectiveCamera(28, 1, 5, 20000);
 
   /* ---------- 유틸 ---------- */
@@ -78,57 +80,75 @@
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const UP = V(0, 1, 0);
 
-  /* ---------- 환경맵 (검은 씬 + 소프트박스) ---------- */
-  function makeEnv() {
+  /* ---------- 환경맵: three.js RoomEnvironment (model-viewer 방 장면) ----------
+     크롬은 비칠 게 있어야 보인다. 흰 조명 상자가 있는 회색 방을 작은 큐브맵에 한 번 그려 PMREM으로 굽는다.
+     화면에 그려지는 색이 아니라 반사에만 쓰는 흑백 빛이라 토큰 규칙의 예외. 폰은 큐브 한 면 32px, 넓은 화면은 64px.
+     (r150의 fromScene은 256px로 고정이라, 작은 큐브를 먼저 그리고 fromCubemap으로 넘긴다) */
+  function roomScene() {
     const s = new T.Scene();
-    s.background = SCENE_ENV.clone().multiplyScalar(0.6);
-    const panel = (w, h, col, k, pos, map) => {
-      const m = new T.Mesh(
-        new T.PlaneGeometry(w, h),
-        new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide, map: map || null })
-      );
-      m.position.copy(pos);
-      m.lookAt(0, 0, 0);
-      s.add(m);
+    const geo = new T.BoxGeometry();
+    geo.deleteAttribute("uv");
+    // 벽과 상자는 어둡게: 검정 배경에서 크롬에 조명 상자만 밝은 띠로 또렷하게 비치도록
+    const wall = new T.MeshStandardMaterial({ side: T.BackSide });
+    wall.color.setScalar(0.06);
+    const boxM = new T.MeshStandardMaterial();
+    boxM.color.setScalar(0.06);
+    const light = new T.PointLight(0xffffff, 5.0, 28, 2);
+    light.position.set(0.418, 16.199, 0.3);
+    s.add(light);
+    const box = (m, p, r, sc) => {
+      const b = new T.Mesh(geo, m);
+      b.position.set(p[0], p[1], p[2]);
+      b.rotation.set(0, r, 0);
+      b.scale.set(sc[0], sc[1], sc[2]);
+      s.add(b);
     };
-    panel(7, 7, SOFTBOX, 3.2, V(0, 10, 1));
-    panel(4, 9, SOFTBOX, 2.4, V(-10, 3, 6));
-    panel(2.5, 9, SOFTBOX, 2.0, V(10, 2, -6));
-    const gc = document.createElement("canvas");
-    gc.width = 4;
-    gc.height = 128;
-    const g = gc.getContext("2d");
-    const gr = g.createLinearGradient(0, 0, 0, 128);
-    gr.addColorStop(0, "#666");
-    gr.addColorStop(1, "#000");
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 4, 128);
-    panel(24, 12, SOFTBOX, 1.6, V(0, 0, 12), new T.CanvasTexture(gc));
-    panel(30, 3, SOFTBOX, 0.9, V(0, -1, -12));
-    panel(3, 10, SOFTBOX, 1.4, V(-12, 0, -2));
+    box(wall, [-0.757, 13.219, 0.717], 0, [31.713, 28.305, 28.591]);
+    box(boxM, [-10.906, 2.009, 1.846], -0.195, [2.328, 7.905, 4.651]);
+    box(boxM, [-5.607, -0.754, -0.758], 0.994, [1.97, 1.534, 3.955]);
+    box(boxM, [6.167, 0.857, 7.803], 0.561, [3.927, 6.285, 3.687]);
+    box(boxM, [-2.017, 0.018, 6.124], 0.333, [2.002, 4.566, 2.064]);
+    box(boxM, [2.291, -0.756, -2.621], -0.286, [1.546, 1.552, 1.496]);
+    box(boxM, [-2.193, -0.369, -5.547], 0.516, [3.875, 3.487, 2.986]);
+    const lamp = (k) => {
+      const m = new T.MeshBasicMaterial();
+      m.color.setScalar(k);
+      return m;
+    };
+    box(lamp(50), [-16.116, 14.37, 8.208], 0, [0.1, 2.428, 2.739]);
+    box(lamp(50), [-16.109, 18.021, -8.207], 0, [0.1, 2.425, 2.751]);
+    box(lamp(17), [14.904, 12.198, -1.832], 0, [0.15, 4.265, 6.331]);
+    box(lamp(43), [-0.462, 8.89, 14.52], 0, [4.38, 5.441, 0.088]);
+    box(lamp(20), [3.235, 11.486, -12.541], 0, [2.5, 2.0, 0.1]);
+    box(lamp(100), [0, 20, 0], 0, [1.0, 0.1, 1.0]);
+    // 크롬 사진 스튜디오처럼 둘레에 세로로 긴 흰 조명 띠 6개: 램프와 원판이 돌면 반사 띠가 면을 따라 흐른다
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.3;
+      box(lamp(i % 2 ? 14 : 28), [Math.sin(a) * 13, 6, Math.cos(a) * 13], a, [i % 2 ? 0.5 : 1.1, 22, 0.1]);
+    }
+    // 발밑의 밝은 바닥 판: 세운 면에 아래는 밝고 위는 어두운 지평선 띠가 생겨 크롬으로 읽힌다
+    box(lamp(2.4), [0, -0.9, 0], 0, [2.6, 0.05, 2.6]);
+    return s;
+  }
+  function makeEnv() {
+    const size = innerWidth < 768 ? 32 : 64;
+    const room = roomScene();
+    const cubeRT = new T.WebGLCubeRenderTarget(size, { type: T.HalfFloatType });
+    const cubeCam = new T.CubeCamera(0.1, 100, cubeRT);
+    const tm = renderer.toneMapping;
+    renderer.toneMapping = T.NoToneMapping;
+    cubeCam.update(renderer, room);
+    renderer.toneMapping = tm;
     const pm = new T.PMREMGenerator(renderer);
-    const tex = pm.fromScene(s, 0.03).texture;
+    const tex = pm.fromCubemap(cubeRT.texture).texture;
     pm.dispose();
+    cubeRT.dispose();
+    room.traverse((o) => o.isMesh && o.material.dispose());
     return tex;
   }
   scene.environment = makeEnv();
 
   /* ---------- 텍스처 ---------- */
-  function brushTex() {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 4;
-    const g = c.getContext("2d");
-    for (let x = 0; x < 256; x++) {
-      const v = Math.round(165 + Math.random() * 80);
-      g.fillStyle = `rgb(${v},${v},${v})`;
-      g.fillRect(x, 0, 1, 4);
-    }
-    const t = new T.CanvasTexture(c);
-    t.wrapS = t.wrapT = T.RepeatWrapping;
-    t.repeat.set(1 / 40, 1 / 40);
-    return t;
-  }
   function glowTex() {
     const c = document.createElement("canvas");
     c.width = c.height = 64;
@@ -173,12 +193,12 @@
   }
 
   /* ---------- 재질 ---------- */
-  const brushed = brushTex();
   const M = {
-    alu: new T.MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: 0.4, roughnessMap: brushed }),
+    // 크롬: 거울처럼 반사 (환경맵의 밝은 띠가 모서리와 면에 또렷하게)
+    alu: new T.MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: 0.06 }),
     bracket: new T.MeshStandardMaterial({ color: 0xb9b4aa, metalness: 0.85, roughness: 0.42 }),
     bracketDark: new T.MeshStandardMaterial({ color: 0x4a4a4c, metalness: 0.6, roughness: 0.55 }),
-    bolt: new T.MeshStandardMaterial({ color: 0x8d9096, metalness: 1, roughness: 0.3 }),
+    bolt: new T.MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: 0.05 }),
     pcb: new T.MeshStandardMaterial({ color: 0x111214, metalness: 0, roughness: 0.5 }),
     ledBody: new T.MeshStandardMaterial({ color: 0xf2f0ea, metalness: 0, roughness: 0.6 }),
     ledLens: new T.MeshBasicMaterial({ color: 0xffffff }),
@@ -197,11 +217,25 @@
       emissiveMap: diffuserTex(0.5, CFG.Y0 + 16, CFG.H - 32),
       emissiveIntensity: 0,
     }),
-    // 상판: 불투명 흰색(스노우화이트) 아크릴
-    plate: new T.MeshStandardMaterial({ color: 0xf5f5f3, metalness: 0, roughness: 0.55, envMapIntensity: 0.6 }),
-    // 별 구멍 속 (불이 켜지면 빛 색)
-    starHole: new T.MeshBasicMaterial({ color: 0x3a3a3c, side: T.DoubleSide, toneMapped: false }),
+    // 상판: 크롬 원판. 돌 때 반사가 같이 흐르도록 반사 방향을 원판 각도만큼 돌린다 (uEnvRot, 아래 onBeforeCompile)
+    plate: new T.MeshStandardMaterial({ color: 0xf5f5f3, metalness: 1, roughness: 0.04 }),
+    // 별 구멍 속: 처음부터 끝까지 신호색(--scene-signal) 면. 빛 번짐 없음
+    starHole: new T.MeshBasicMaterial({ color: SIGNAL.clone().convertSRGBToLinear(), side: T.DoubleSide, toneMapped: false }),
   };
+
+  const plateEnvRot = { value: new T.Matrix3() };
+  M.plate.onBeforeCompile = (sh) => {
+    sh.uniforms.uEnvRot = plateEnvRot;
+    sh.fragmentShader = "uniform mat3 uEnvRot;\n" + sh.fragmentShader.replace(
+      "#include <envmap_physical_pars_fragment>",
+      T.ShaderChunk.envmap_physical_pars_fragment.replace(
+        "reflectVec = inverseTransformDirection( reflectVec, viewMatrix );",
+        "reflectVec = uEnvRot * inverseTransformDirection( reflectVec, viewMatrix );"
+      )
+    );
+  };
+  const _envM4 = new T.Matrix4();
+  const ENV_OFF_NARROW = 0.45; // 폰에서 처음과 중간에 원판 왼쪽 3분의 1쯤에 빛 띠가 걸리는 각도(라디안)
 
   /* ---------- 조명 ---------- */
   scene.add(new T.HemisphereLight(LIGHT_KEY, LIGHT_GROUND, 0.35));
@@ -530,45 +564,6 @@
     plateGroup.add(w, h);
   });
   addPart(plateGroup, V(0, 220, 0), 0.58, 0.64);
-  // 별 구멍 위로 새어 나오는 빛: 구멍마다 위로 갈수록 옅어지는 빛 번짐 3겹
-  const LEAK = [
-    [6, 0.45],
-    [11, 0.6],
-    [16, 0.5],
-    [22, 0.36],
-    [28, 0.2],
-    [34, 0.08],
-  ];
-  const leakGeo = new T.BufferGeometry();
-  const lp = new Float32Array(STARS.length * LEAK.length * 3),
-    la = new Float32Array(STARS.length * LEAK.length),
-    lk = [];
-  STARS.forEach(([x, z], i) =>
-    LEAK.forEach(([dy, w], j) => {
-      const k = i * LEAK.length + j;
-      lp.set([x, Y1 + CFG.PLATE_T + dy, z], k * 3);
-      // 가장자리 구멍은 조금 약하게 (안쪽 LED에서 멀다)
-      lk.push(w * (1 - 0.35 * Math.hypot(x, z) / CFG.PLATE_R));
-    })
-  );
-  leakGeo.setAttribute("position", new T.BufferAttribute(lp, 3));
-  leakGeo.setAttribute("alpha", new T.BufferAttribute(la, 1));
-  // 흰 상판과 밝은 배경 위에서도 보이게: 더하기가 아니라 신호색을 덮어 칠하는 빛 번짐
-  const LEAK_COL = SIGNAL.clone().lerp(SIGNAL_SOFT, 0.35);
-  const leakMat = new T.ShaderMaterial({
-    uniforms: { map: { value: GLOW_MAP }, color: { value: LEAK_COL }, uSize: { value: 22 }, uScale: { value: 400 } },
-    vertexShader: `attribute float alpha; varying float vA; uniform float uSize, uScale;
-      void main() { vA = alpha; vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = uSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D map; uniform vec3 color; varying float vA;
-      void main() { float t = texture2D(map, gl_PointCoord).r; gl_FragColor = vec4(color, t * vA); }`,
-    transparent: true,
-    depthWrite: false,
-  });
-  const leak = new T.Points(leakGeo, leakMat);
-  leak.renderOrder = 4;
-  root.add(leak);
-  const STAR_OFF = new T.Color(0x3a3a3c);
 
   // 10) 전원 케이블
   const cableCurve = new T.CatmullRomCurve3([
@@ -589,7 +584,8 @@
   root.add(cable);
 
   // 바닥 그리드
-  const grid = new T.GridHelper(4000, 66, SCENE_GRID, SCENE_GRID);
+  const GRID_LIN = SCENE_GRID.clone().convertSRGBToLinear();
+  const grid = new T.GridHelper(4000, 66, GRID_LIN, GRID_LIN);
   grid.material.transparent = true;
   grid.material.opacity = 0.7;
   scene.add(grid);
@@ -616,7 +612,7 @@
         const step = Math.max(1, Math.floor(pos.count / 400));
         for (let i = 0; i < pos.count; i += step) showFit.push(vtx.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(showSphere.center).clone());
       });
-    // 상판 위로 새는 빛도 화면 안에 들어오게 (빛 번짐 높이까지)
+    // 맞춤 여유: 상판 위 30mm까지 화면 안에 (예전 빛 번짐 높이. 구도를 그대로 두려고 남긴다)
     STARS.forEach(([x, z]) => showFit.push(V(x, Y1 + CFG.PLATE_T + 30, z).sub(showSphere.center)));
     const offsetG = new T.Group(),
       mouseG = new T.Group(),
@@ -722,7 +718,6 @@
     vw = Math.max(1, Math.round(r.width));
     vh = Math.max(1, Math.round(r.height));
     renderer.setSize(vw, vh, false);
-    leakMat.uniforms.uScale.value = (vh * renderer.getPixelRatio()) / 2;
     camera.aspect = vw / vh;
     if (SHOW) {
       const cs = getComputedStyle(host);
@@ -942,14 +937,6 @@
     M.diffuser.emissive.copy(tmpC);
     M.diffuser.emissiveIntensity = avg * 1.1;
     M.diffuser.opacity = 0.8 + avg * 0.12;
-    // 상판 별 구멍: 구멍 속이 빛 색으로, 위로 빛이 샌다
-    M.starHole.color.copy(STAR_OFF).lerp(LEAK_COL, avg);
-    // 큰 상판이 제자리에 거의 다 왔을 때부터 별 구멍 위로 빛이 샌다
-    const pm = SHOW ? host.lampRig.plate.m : 1;
-    const leakK = Math.pow(clamp((pm - 0.85) / 0.15), 2);
-    for (let k = 0; k < lk.length; k++) la[k] = lk[k] * avg * 0.5 * leakK;
-    leakGeo.attributes.alpha.needsUpdate = true;
-    leak.visible = avg > 0.001;
     lampLight.color.copy(tmpC);
     lampLight.intensity = avg * 1.8;
 
@@ -1004,6 +991,15 @@
     else if (SHOW) camera.clearViewOffset();
     camera.updateProjectionMatrix();
     if (SHOW) placePlate(dist);
+    // 크롬 원판의 반사: 평평한 거울은 제자리에서 돌아도 비치는 곳이 같아 멈춰 보인다.
+    // 원판이 화면에서 도는 각도와 램프가 도는 각도만큼 반사 방향을 같이 돌려 빛 띠가 흐르게 한다
+    if (SHOW) {
+      const r = host.lampRig;
+      // 폰(좁은 화면)은 원판의 가운데 부분만 보이므로 반사 띠가 화면 안 원판에 오도록 각도를 더 돌린다
+      const envOff = vw < 768 ? ENV_OFF_NARROW : 0;
+      _envM4.makeRotationY(envOff + r.spin.rotation.y + r.intro.rotation.y + (r.plate.angle * Math.PI) / 60);
+      plateEnvRot.value.setFromMatrix4(_envM4);
+    }
     scene.fog.near = dist + camR * 0.6;
     scene.fog.far = dist + camR * 5;
 

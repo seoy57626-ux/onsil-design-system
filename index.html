@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=feat1" />
+    <link rel="stylesheet" href="style.css?v=dark1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -20,7 +20,7 @@
   </head>
   <body>
     <!-- Nav -->
-    <header class="nav">
+    <header class="nav" data-theme="dark">
       <div class="container nav__inner">
         <a class="nav__logo t-tech-label" href="#top">Onsil</a>
         <nav class="nav__links" aria-label="섹션">
@@ -50,6 +50,8 @@
           </div>
         </div>
       </section>
+      <!-- 첫 화면 검정이 다음 섹션 바탕색으로: 가운데부터 둥글게 밝아진다 -->
+      <div class="hero-fade" aria-hidden="true"></div>
 
       <!-- A2. 메인 컨셉과 키워드 3개: 온기 → 자람 → 수집 순서로 이어지고, 키워드마다 해당 기능을 붙인다 -->
       <section class="section feature feature--star-left" id="about" aria-labelledby="about-title">
@@ -341,9 +343,9 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-    <script src="lamp-scene.js?v=ship1" defer></script>
+    <script src="lamp-scene.js?v=chrome6" defer></script>
     <script src="hero-motion.js?v=hw10" defer></script>
-    <script src="nav-current.js?v=nav1" defer></script>
+    <script src="nav-current.js?v=dark1" defer></script>
     <script src="feature-motion.js?v=feat1" defer></script>
   </body>
 </html>
