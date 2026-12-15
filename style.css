@@ -58,6 +58,8 @@
   --text-tech-xl: var(--fw-regular) var(--text-tech-xl-size)/1 var(--font-tech);
   --text-tech-l-size: 32px;
   --text-tech-l: var(--fw-regular) var(--text-tech-l-size)/1.1 var(--font-tech);
+  --text-tech-m-size: 24px; /* 휴대폰: 긴 이름(Strawberry)도 한 줄에 들어가게 */
+  --text-tech-m: var(--fw-regular) var(--text-tech-m-size)/1.1 var(--font-tech);
   --text-pixel-accent: var(--fw-regular) 24px/1 var(--font-pixel);
   --text-body-kr-m: var(--fw-regular) 16px/1.6 var(--font-sans-kr);
   --text-heading-kr: var(--fw-semibold) 24px/1.4 var(--font-sans-kr);
@@ -284,6 +286,7 @@
     --section-padding-y: 96px;
     --section-gap: 48px;
     --text-tech-xl-size: 48px;
+    --text-tech-m-size: 32px; /* 본문(16px)의 두 배 */
   }
 }
 
@@ -444,6 +447,10 @@ button {
 /* 영어 큰 제목과 영어 이름: 대문자로 바꾸지 않고 쓴 그대로 */
 .t-tech-xl {
   font: var(--text-tech-xl);
+  letter-spacing: var(--tracking-none);
+}
+.t-tech-m {
+  font: var(--text-tech-m);
   letter-spacing: var(--tracking-none);
 }
 .t-tech-l {

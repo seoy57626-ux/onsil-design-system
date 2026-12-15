@@ -236,6 +236,7 @@
     },
     plum: {
       en: "PLUM BLOSSOM",
+      short: "PLUM", // 컬렉션 원형 보기처럼 짧게 쓰는 곳
       latin: "Prunus mume",
       kind: "장미과 벚나무속",
       origin: "중국에서 왔고, 한국과 일본에서 오래 길러 왔다",
@@ -1517,7 +1518,7 @@
     });
     if (k !== ringFront) {
       ringFront = k;
-      out("ring-name", k < 0 ? "" : speciesName(ringPots[k].item));
+      setRingName(k < 0 ? null : ringPots[k].item);
     }
   }
 
@@ -1646,6 +1647,32 @@
     setCollectionView(localStorage.getItem(VIEW_KEY) || "ring");
   } catch {}
 
+  // 영어 이름(첫 글자만 대문자). 원형 보기는 짧은 이름을 쓴다
+  const speciesEn = (item, short = false) => {
+    const g = GUIDE[item.variety];
+    const raw = g ? (short && g.short) || g.en : "";
+    return raw ? raw.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase()) : "";
+  };
+  // 원형 보기 정면 화분 이름: 영어로 보이고, 스크린 리더용 한글 이름은 숨겨서 붙인다
+  function setRingName(item) {
+    document.querySelectorAll('[data-out="ring-name"]').forEach((el) => {
+      el.textContent = "";
+      el.removeAttribute("lang");
+      if (!item) return;
+      const en = speciesEn(item, true);
+      if (!en) {
+        el.textContent = speciesName(item);
+        return;
+      }
+      const name = document.createElement("span");
+      name.lang = "en";
+      name.textContent = en;
+      const ko = document.createElement("span");
+      ko.className = "sr-only";
+      ko.textContent = ` ${speciesName(item)}`;
+      el.append(name, ko);
+    });
+  }
   const speciesName = (item) => {
     const v = CONFIG.varieties[item.variety];
     return v ? v.name : CONFIG.retired[item.variety] || item.variety || "이름 없음";
