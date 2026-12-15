@@ -1456,3 +1456,143 @@ html.intro-on body {
 .screen .card-project {
   border-color: var(--card-border-strong);
 }
+
+/* ---------- H. 디자인 시스템 (index.html #ds, 값은 ds.js가 채운다) ---------- */
+.ds {
+  grid-template-columns: minmax(var(--space-0), 1fr);
+  gap: calc(var(--section-gap) * 2);
+  min-width: var(--space-0);
+}
+.ds__group {
+  display: grid;
+  gap: var(--space-lg);
+  min-width: var(--space-0);
+}
+.ds__head {
+  margin: var(--space-0);
+  font: var(--text-heading-h3);
+  letter-spacing: var(--tracking-h3);
+}
+.ds__note,
+.ds__use {
+  margin: var(--space-0);
+  max-width: var(--text-max-width);
+  font: var(--text-body-s);
+  color: var(--color-text-secondary);
+}
+.ds__colors,
+.ds__rows,
+.ds__comps {
+  display: grid;
+  grid-template-columns: minmax(var(--space-0), 1fr);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+.ds__colors {
+  grid-template-columns: repeat(auto-fill, minmax(var(--space-6xl), 1fr));
+  gap: var(--space-xl) var(--grid-gutter);
+}
+.ds__color {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: var(--space-0);
+}
+.ds__chip {
+  display: block;
+  aspect-ratio: 1 / 1;
+  outline: var(--border-width-hairline) solid var(--color-border-hairline);
+  outline-offset: calc(var(--border-width-hairline) * -1);
+}
+.ds__rows {
+  gap: var(--space-xl);
+}
+.ds__row {
+  display: grid;
+  grid-template-columns: minmax(var(--space-0), 1fr);
+  gap: var(--space-xs);
+  min-width: var(--space-0);
+}
+.ds__sample {
+  display: block;
+  overflow: clip;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+.ds__token,
+.ds__name {
+  margin: var(--space-0);
+  overflow-wrap: anywhere;
+}
+.ds__value {
+  margin: var(--space-0);
+  font: var(--text-body-s);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.ds__bar {
+  display: block;
+  max-width: 100%;
+  height: var(--space-sm);
+  background: var(--color-bg-inverse);
+}
+.ds__corner {
+  display: block;
+  width: var(--space-4xl);
+  height: var(--space-4xl);
+  background: var(--color-bg-accent);
+}
+.ds__comps {
+  gap: var(--space-3xl) var(--grid-gutter);
+}
+.ds__comp {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  min-width: var(--space-0);
+}
+.ds__demo {
+  padding-block: var(--space-lg);
+}
+.ds__demo .sun {
+  margin-top: var(--space-0);
+}
+.ds__demo--pick .pick__cols {
+  grid-template-columns: minmax(var(--space-0), 1fr);
+}
+.ds__demo--pick .pick__col {
+  height: calc(var(--space-6xl) * 3);
+}
+.ds__pot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ds__nav {
+  position: relative;
+  z-index: auto;
+}
+.ds__nav .nav__links {
+  mask-image: none;
+  padding-inline-end: var(--space-0);
+}
+@media (min-width: 768px) {
+  .feature--ds .feature__body {
+    grid-column: 1 / -1;
+  }
+  .ds__rows--two {
+    grid-template-columns: repeat(2, minmax(var(--space-0), 1fr));
+    column-gap: var(--grid-gutter);
+  }
+  .ds__comps {
+    grid-template-columns: repeat(2, minmax(var(--space-0), 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .ds__row--line {
+    grid-template-columns: minmax(var(--space-0), 3fr) minmax(var(--space-0), 2fr) minmax(var(--space-0), 2fr);
+    align-items: baseline;
+    column-gap: var(--grid-gutter);
+  }
+}

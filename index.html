@@ -8,10 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Bitcount+Prop+Single&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=fig1" />
+    <link rel="stylesheet" href="style.css?v=ds1" />
+    <link rel="stylesheet" href="garden.css?v=ds1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -27,6 +28,7 @@
           <a class="btn btn--utility btn--s" href="#about">컨셉</a>
           <a class="btn btn--utility btn--s" href="#how">작동 방식</a>
           <a class="btn btn--utility btn--s" href="#tools">툴</a>
+          <a class="btn btn--utility btn--s" href="#ds" lang="en">Design System</a>
           <a class="btn btn--utility btn--s" href="garden.html">온실</a>
         </nav>
       </div>
@@ -255,6 +257,111 @@
           </div>
         </div>
       </section>
+
+      <!-- H. 디자인 시스템: 값은 ds.js가 style.css에서 읽어 와 채운다 -->
+      <section class="section feature feature--ds" id="ds" aria-labelledby="ds-title">
+        <div class="container feature__inner">
+          <h2 id="ds-title" class="feature__title" lang="en"><span class="feature__mask"><span class="feature__word">DESIGN<br>SYSTEM</span></span></h2>
+          <div class="feature__body ds">
+            <p class="feature__kr">사이트를 만드는 값과 부품</p>
+            <p class="feature__lead">아래 값은 style.css에서 바로 읽어 온다. 토큰을 고치면 이 문서도 같이 바뀐다.</p>
+
+            <section class="ds__group" aria-labelledby="ds-color">
+              <h3 id="ds-color" class="ds__head">색</h3>
+              <p class="ds__note">화면의 모든 색은 이 토큰만 쓴다.</p>
+              <ul class="ds__colors" data-ds="color"></ul>
+            </section>
+
+            <section class="ds__group" aria-labelledby="ds-font">
+              <h3 id="ds-font" class="ds__head">글꼴</h3>
+              <p class="ds__note">영어 제목은 Michroma, 본문은 Hanken Grotesk와 IBM Plex Sans KR, 온도 숫자는 Bitcount를 쓴다.</p>
+              <ul class="ds__rows" data-ds="font"></ul>
+            </section>
+
+            <section class="ds__group" aria-labelledby="ds-text">
+              <h3 id="ds-text" class="ds__head">글자 크기</h3>
+              <p class="ds__note">실제 크기로 보인다. 큰 제목 크기는 화면 폭에 따라 바뀐다.</p>
+              <ul class="ds__rows" data-ds="text"></ul>
+            </section>
+
+            <section class="ds__group" aria-labelledby="ds-space">
+              <h3 id="ds-space" class="ds__head">간격</h3>
+              <p class="ds__note">여백과 사이 간격은 이 단계 안에서만 고른다.</p>
+              <ul class="ds__rows" data-ds="space"></ul>
+            </section>
+
+            <section class="ds__group" aria-labelledby="ds-radius">
+              <h3 id="ds-radius" class="ds__head">반경</h3>
+              <p class="ds__note">모서리는 거의 쓰지 않는다. 버튼과 첫 화면 기둥에만 쓴다.</p>
+              <ul class="ds__rows" data-ds="radius"></ul>
+            </section>
+
+            <section class="ds__group" aria-labelledby="ds-comp">
+              <h3 id="ds-comp" class="ds__head">컴포넌트</h3>
+              <p class="ds__note">사이트에서 쓰는 클래스를 그대로 가져와 보인다.</p>
+              <ul class="ds__comps">
+                <li class="ds__comp">
+                  <div class="ds__demo">
+                    <div class="sun">
+                      <button class="btn btn--utility btn--s" type="button">햇빛 주기</button>
+                      <p class="t-caption muted">램프가 3초 동안 가장 밝게 켜진다</p>
+                    </div>
+                  </div>
+                  <p class="ds__name t-mono-s">.sun .btn--utility</p>
+                  <p class="ds__use">햇빛 주기 버튼. 누르면 식물이 더 빨리 자란다.</p>
+                </li>
+                <li class="ds__comp">
+                  <div class="ds__demo ds__demo--pick">
+                    <ul class="pick__cols">
+                      <li class="pick__col">
+                        <button class="pick__btn is-in" type="button" tabindex="-1">
+                          <span class="pick__media" aria-hidden="true"><img class="ds__pot" src="images/plants/sprout_1.png" alt=""></span>
+                          <span class="pick__text">
+                            <span class="pick__name t-tech-l" lang="en">Tropical</span>
+                            <span class="pick__more"><span class="pick__more-in">
+                              <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 30~32°C</span></span>
+                              <span class="pick__mask"><span class="pick__line t-body-s">따뜻하고 습한 곳을 좋아한다.</span></span>
+                            </span></span>
+                          </span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                  <p class="ds__name t-mono-s">.pick__col .pick__btn</p>
+                  <p class="ds__use">화분 고르기 칸. 올리면 이름이 오르고 설명이 나온다.</p>
+                </li>
+                <li class="ds__comp">
+                  <div class="ds__demo">
+                    <ol class="stage-scale garden__stages" style="--stage-count: 3" aria-label="성장 단계 예시">
+                      <li aria-current="false"><span class="t-mono-s">01</span><span class="t-body-s" lang="en">Sprout</span></li>
+                      <li aria-current="true"><span class="t-mono-s">02</span><span class="t-body-s" lang="en">Grow</span></li>
+                      <li aria-current="false"><span class="t-mono-s">03</span><span class="t-body-s" lang="en">Finish</span></li>
+                    </ol>
+                  </div>
+                  <p class="ds__name t-mono-s">.stage-scale</p>
+                  <p class="ds__use">단계 표시줄. 지금 단계 위에 굵은 선이 붙는다.</p>
+                </li>
+                <li class="ds__comp">
+                  <div class="ds__demo">
+                    <div class="nav ds__nav">
+                      <div class="nav__inner">
+                        <span class="nav__logo t-tech-label">Onsil</span>
+                        <span class="nav__links">
+                          <span class="btn btn--utility btn--s" aria-current="true">컨셉</span>
+                          <span class="btn btn--utility btn--s">툴</span>
+                          <span class="btn btn--utility btn--s">온실</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="ds__name t-mono-s">.nav .nav__links</p>
+                  <p class="ds__use">상단 메뉴. 지금 보는 섹션의 링크가 굵어진다.</p>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Footer -->
@@ -275,5 +382,6 @@
     <script src="hero-motion.js?v=hw10" defer></script>
     <script src="nav-current.js?v=dark1" defer></script>
     <script src="feature-motion.js?v=feat1" defer></script>
+    <script src="ds.js?v=ds1" defer></script>
   </body>
 </html>
