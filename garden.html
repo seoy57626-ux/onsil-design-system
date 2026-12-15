@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Bitcount+Prop+Single&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=trim1" />
-    <link rel="stylesheet" href="garden.css?v=white3" />
+    <link rel="stylesheet" href="style.css?v=fig1" />
+    <link rel="stylesheet" href="garden.css?v=fig1" />
   </head>
   <body>
     <header class="nav">
@@ -30,8 +30,8 @@
       <!-- 1. 화분 고르기: 화면 높이를 세로 칸 셋으로 나눈다. 칸에 올리거나 포커스하면 이름이 올라가고 설명이 아래에서 올라온다 -->
       <section class="container pick" data-view="pick" aria-labelledby="pick-title">
         <div class="pick__head">
-          <h1 id="pick-title" class="t-h3">화분 고르기</h1>
-          <p class="t-body-s muted">새싹부터 시작한다. 램프의 온도와 습도에 따라 품종이 갈린다.</p>
+          <h1 id="pick-title" class="pick__title t-tech-xl" lang="en">Choose Your Pot!<span class="sr-only"> 화분 고르기</span></h1>
+          <p class="pick__lead t-body-s muted">새싹부터 시작한다. 램프의 온도와 습도에 따라 품종이 갈린다.</p>
         </div>
         <ul class="pick__cols" aria-label="화분" data-pick-cols>
           <li class="pick__col">
@@ -40,7 +40,7 @@
                 <span class="plant-box" data-preview="tropical"></span>
               </span>
               <span class="pick__text">
-                <span class="pick__name t-h1">열대</span>
+                <span class="pick__name t-tech-l" lang="en">Tropical<span class="sr-only"> 열대</span></span>
                 <span class="pick__more">
                   <span class="pick__more-in">
                   <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 30~32°C</span></span>
@@ -56,7 +56,7 @@
                 <span class="plant-box" data-preview="bonsai"></span>
               </span>
               <span class="pick__text">
-                <span class="pick__name t-h1">분재</span>
+                <span class="pick__name t-tech-l" lang="en">Bonsai<span class="sr-only"> 분재</span></span>
                 <span class="pick__more">
                   <span class="pick__more-in">
                   <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 27~29°C</span></span>
@@ -72,7 +72,7 @@
                 <span class="plant-box" data-preview="fruit"></span>
               </span>
               <span class="pick__text">
-                <span class="pick__name t-h1">열매</span>
+                <span class="pick__name t-tech-l" lang="en">Fruits<span class="sr-only"> 열매</span></span>
                 <span class="pick__more">
                   <span class="pick__more-in">
                   <span class="pick__mask"><span class="pick__line pick__temp t-body-kr">화면 27~31°C</span></span>
@@ -87,17 +87,15 @@
 
       <!-- 2. 온실 -->
       <section class="container" data-view="garden" hidden aria-labelledby="garden-title">
-        <div class="grid section__head">
-          <div class="section__titles">
-            <h1 id="garden-title" class="t-h1" data-out="heading">열대 화분</h1>
-            <p class="section__lead t-body-kr">2초마다 환경을 읽어 게이지를 채운다. 게이지가 다 차면 다음 단계로 자란다.</p>
-          </div>
-        </div>
-
         <div class="screen" data-stage="sprout" data-screen>
           <div class="screen__body">
             <div class="garden__grid">
               <article class="plant-card">
+                <!-- 제목과 설명: 휴대폰은 그림 위, 태블릿 이상은 그림 칸 왼쪽 위에 겹친다 -->
+                <div class="plant-card__head">
+                  <h1 id="garden-title" class="t-tech-l" lang="en" data-out="heading">Tropical Pot</h1>
+                  <p class="plant-card__lead t-body-kr">2초마다 환경을 읽어 게이지를 채운다. 게이지가 다 차면 다음 단계로 자란다.</p>
+                </div>
                 <div class="plant-card__media">
                   <div class="plant-box" data-plant-box></div>
                 </div>
@@ -139,13 +137,13 @@
               <div class="garden__panel">
                 <div class="garden__readout">
                   <p class="t-body-s muted">화면 온도</p>
-                  <p class="garden__metric t-tech-display"><span data-out="screen-temp">27.0</span><span class="unit">°C</span></p>
+                  <p class="garden__metric"><span data-out="screen-temp">27.0</span><span class="unit">°C</span></p>
                   <p class="t-body-s">습도 지수 <span data-out="hum-index-short">50</span>, 맞음 <span data-out="score-short">0.00</span></p>
                 </div>
 
                 <div class="garden__group" data-lamp-card>
                   <div class="garden__group-head t-body-s">
-                    <span data-out="lamp-title">램프 DHT22</span>
+                    <span class="garden__lamp-title" data-out="lamp-title">Onsil Lamp</span>
                     <span class="garden__state" data-out="lamp-state">끊김</span>
                   </div>
                   <dl class="readings t-body-s">
@@ -226,13 +224,13 @@
       <section class="container" data-view="collection" hidden aria-labelledby="collection-title">
         <div class="grid section__head">
           <div class="section__titles">
-            <h1 id="collection-title" class="t-h1">모은 식물</h1>
+            <h1 id="collection-title" class="t-tech-xl" lang="en">My Onsil<span class="sr-only"> 모은 식물</span></h1>
             <p class="section__lead t-body-kr" data-out="collection-lead">아직 모은 식물 없음</p>
           </div>
         </div>
         <div class="garden__view-toggle" role="group" aria-label="보기">
-          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="greenhouse">배치</button>
-          <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-collection-view="ring">원형</button>
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-collection-view="greenhouse" lang="en">Greenhouse</button>
+          <button class="btn btn--utility btn--s" type="button" aria-pressed="true" data-collection-view="ring" lang="en">Card Collection</button>
         </div>
         <div class="greenhouse" data-greenhouse hidden>
           <div class="greenhouse__bar">
@@ -268,7 +266,7 @@
           </div>
           <article class="specimen__info">
             <header class="specimen__head">
-              <h2 id="specimen-title" class="t-h1" data-specimen-out="name"></h2>
+              <h2 id="specimen-title" class="t-tech-l" data-specimen-out="name"></h2>
               <p class="specimen__latin t-body-kr" data-specimen-out="latin"></p>
             </header>
             <div data-specimen-sections></div>
@@ -281,7 +279,7 @@
         <div class="container">
           <div class="grid section__head">
             <div class="section__titles">
-              <h2 id="qr-title" class="t-h1">휴대폰으로 보기</h2>
+              <h2 id="qr-title" class="t-h2">휴대폰으로 보기</h2>
               <p class="section__lead t-body-kr">QR을 찍으면 휴대폰에서 받기 모드로 열린다. 노트북이 보내는 온도로 각자 화분을 키운다.</p>
             </div>
           </div>

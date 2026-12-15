@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=trim1" />
+    <link rel="stylesheet" href="style.css?v=fig1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -51,7 +51,7 @@
       <!-- 첫 화면 검정이 다음 섹션 바탕색으로: 가운데부터 둥글게 밝아진다 -->
       <div class="hero-fade" aria-hidden="true"></div>
 
-      <!-- A2. 메인 컨셉과 키워드 3개: 온기 → 자람 → 수집 순서로 이어지고, 키워드마다 해당 기능을 붙인다 -->
+      <!-- A2. 메인 컨셉과 기능 3개 -->
       <section class="section feature feature--star-left" id="about" aria-labelledby="about-title">
         <div class="feature__star-track" aria-hidden="true"><span class="feature__star"></span></div>
         <div class="container feature__inner">
@@ -61,19 +61,16 @@
 
             <ol class="feature__list">
               <li class="feature__item">
-                <h3 class="feature__sub">온기</h3>
-                <p class="feature__desc">온도에 따라 램프 밝기가 4단계로 바뀐다. 실제 24~30°C를 화면 속 온실 27~32°C로 바꿔 보여준다.</p>
-                <p class="feature__note">기능 1. 온습도 반영</p>
+                <h3 class="feature__meta">기능 1. 온습도 반영</h3>
+                <p class="feature__desc"><span class="feature__line">온도에 따라 램프 밝기가 4단계로 바뀐다.</span> <span class="feature__line">실제 24~30°C를 화면 속 온실 27~32°C로 바꿔 보여준다.</span></p>
               </li>
               <li class="feature__item">
-                <h3 class="feature__sub">자람</h3>
-                <p class="feature__desc">새싹에서 성장, 완성까지 자라고 온습도에 따라 품종이 갈린다. 햇빛 주기를 누르면 램프가 3초 동안 가장 밝게 켜지고 식물이 더 빨리 자란다.</p>
-                <p class="feature__note">기능 2. 성장과 햇빛 주기</p>
+                <h3 class="feature__meta">기능 2. 성장과 햇빛 주기</h3>
+                <p class="feature__desc"><span class="feature__line">새싹에서 성장, 완성까지 자라고 온습도에 따라 품종이 갈린다.</span> <span class="feature__line">햇빛 주기를 누르면 램프가 3초 동안 가장 밝게 켜지고 식물이 더 빨리 자란다.</span></p>
               </li>
               <li class="feature__item">
-                <h3 class="feature__sub">수집</h3>
+                <h3 class="feature__meta">기능 3. 컬렉션</h3>
                 <p class="feature__desc">다 자란 식물을 컬렉션에 모은다. 원형, 배치로 보고 도감에서 자세히 본다.</p>
-                <p class="feature__note">기능 3. 컬렉션</p>
               </li>
             </ol>
           </div>
@@ -87,9 +84,9 @@
           <h2 id="concept-title" class="feature__title" lang="en"><span class="feature__mask"><span class="feature__word">STRUCTURE</span></span></h2>
           <div class="feature__body">
             <p class="feature__kr">온실을 닮은 램프</p>
-            <p class="feature__lead">온실은 금속 골조에 유리를 끼워 만든 집이다. 이 램프도 같은 방식으로 만들었다. 알루미늄 프레임에 반투명 광확산 패널을 끼웠다.</p>
-            <p class="feature__lead">안에서 빛이 퍼지고, 센서가 주변 온도와 습도를 읽는다. 화면 속 화분은 그 값에 맞춰 새싹에서 완성까지 세 단계로 자란다.</p>
-            <ol class="feature__list">
+            <p class="feature__lead"><span class="feature__line">온실은 금속 골조에 유리를 끼워 만든 집이다. 이 램프도 같은 방식으로 만들었다.</span> <span class="feature__line">알루미늄 프레임에 반투명 광확산 패널을 끼웠다.</span></p>
+            <p class="feature__lead"><span class="feature__line">온습도 센서가 연결되고 화면 속 화분은 그 값에 맞춰</span> <span class="feature__line">새싹에서 완성까지 세 단계로 자란다.</span></p>
+            <ol class="feature__list feature__list--grid">
               <li class="feature__item">
                 <p class="feature__meta">온실의 금속 골조</p>
                 <h3 class="feature__sub">알루미늄 프레임</h3>
@@ -101,14 +98,13 @@
                 <p class="feature__desc">빛을 고르게 퍼뜨린다.</p>
               </li>
               <li class="feature__item">
-                <p class="feature__meta">온실의 온기</p>
-                <h3 class="feature__sub">센서가 읽는 온도와 습도</h3>
-                <p class="feature__desc">2초마다 새로 잰다.</p>
+                <p class="feature__meta">온실의 식물</p>
+                <h3 class="feature__sub">화면 속 식물</h3>
+                <p class="feature__desc">온도와 습도에 따라 세 단계로 자란다.</p>
               </li>
               <li class="feature__item">
-                <p class="feature__meta">온실의 식물</p>
-                <h3 class="feature__sub">화면 속 화분</h3>
-                <p class="feature__desc">온도와 습도에 따라 세 단계로 자란다.</p>
+                <p class="feature__meta">온실의 온기</p>
+                <h3 class="feature__sub">센서가 읽는 온도와 습도</h3>
               </li>
             </ol>
           </div>
@@ -194,8 +190,8 @@
         <div class="container feature__inner">
           <h2 id="how-title" class="feature__title" lang="en"><span class="feature__mask"><span class="feature__word">PROCESS</span></span></h2>
           <div class="feature__body">
-            <p class="feature__kr">작동 방식</p>
-            <p class="feature__lead">센서가 온도와 습도를 재면 노트북의 크롬이 그 값을 받아 화분을 키운다. 휴대폰은 같은 값을 받아 각자 화분을 키운다.</p>
+            <p class="feature__kr">작동방식</p>
+            <p class="feature__lead"><span class="feature__line">센서가 온도와 습도를 재면 노트북이 그 값을 받아 화분을 키운다.</span> <span class="feature__line">휴대폰은 같은 값을 받아 각자 화분을 키운다.</span></p>
             <ol class="feature__list">
               <li class="feature__item">
                 <p class="feature__meta">01</p>
@@ -214,7 +210,7 @@
               </li>
               <li class="feature__item">
                 <p class="feature__meta">04</p>
-                <h3 class="feature__sub">크롬</h3>
+                <h3 class="feature__sub">Site</h3>
                 <p class="feature__desc">Web Serial로 값을 받아 화면 속 화분을 키운다.</p>
               </li>
               <li class="feature__item">
@@ -227,16 +223,13 @@
         </div>
       </section>
 
-      <!-- G. 사용한 툴 -->
+      <!-- G. 사용 툴 -->
       <section class="section feature feature--star-right" id="tools" aria-labelledby="tools-title">
         <div class="feature__star-track" aria-hidden="true"><span class="feature__star"></span></div>
         <div class="container feature__inner">
           <h2 id="tools-title" class="feature__title" lang="en"><span class="feature__mask"><span class="feature__word">TOOLS</span></span></h2>
-          <div class="feature__body">
-            <p class="feature__kr">사용한 툴</p>
-            <p class="feature__lead">코드와 그림 파일은
-              <a href="https://github.com/seoy57626-ux/onsil-design-system" target="_blank" rel="noopener">GitHub 저장소</a>에
-              있다.</p>
+          <div class="feature__body feature__body--inset">
+            <p class="feature__kr">사용 툴</p>
             <ol class="feature__list">
               <li class="feature__item">
                 <h3 class="feature__sub"><span class="nowrap">GitHub Pages</span></h3>

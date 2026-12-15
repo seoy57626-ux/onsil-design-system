@@ -24,7 +24,7 @@
   --plant-ph-cut: 3;
 
   /* 도감 패널 뒤를 어둡게 */
-  --specimen-scrim: color-mix(in srgb, var(--color-bg-inverse) 45%, transparent);
+  --specimen-scrim: color-mix(in srgb, var(--color-bg-inverse) 45%, var(--color-clear));
 
   /* 시든 모습: 살짝 기울고 색이 바랩니다 */
   --plant-wilt-tilt: -6deg;
@@ -48,15 +48,24 @@
   display: grid;
   grid-template-rows: auto minmax(var(--space-0), 1fr);
 }
+/* 설명이 위, 영어 큰 제목이 아래. 왼쪽은 칸 안의 이름과 같은 자리에 맞춘다 */
 .pick__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-xs) var(--space-lg);
+  display: grid;
+  justify-items: start;
+  row-gap: var(--space-sm); /* 폰: 설명과 제목 사이 숨 쉴 틈 */
+  padding-inline: var(--space-xl);
   padding-bottom: var(--space-lg);
 }
 .pick__head > * {
   margin: var(--space-0);
+}
+.pick__lead {
+  order: -1;
+}
+.pick__title {
+  position: relative;
+  z-index: var(--layer-ui);
+  pointer-events: none; /* 칸 위에 겹쳐도 칸을 누를 수 있게 */
 }
 .pick__cols {
   display: grid;
@@ -189,6 +198,12 @@
   .pick {
     height: calc(100svh - var(--nav-height) - var(--space-2xl));
   }
+  /* 제목은 칸 위쪽에 겹친다: 칸은 제목 윗변에서 한 칸(--space-xl) 아래부터 */
+  .pick__head {
+    row-gap: var(--space-0);
+    padding-bottom: var(--space-0);
+    margin-bottom: calc(var(--space-xl) - var(--text-tech-xl-size));
+  }
   .pick__cols {
     grid-template-columns: repeat(3, minmax(var(--space-0), 1fr));
   }
@@ -216,6 +231,31 @@
   gap: var(--space-lg);
   align-content: start;
 }
+/* 제목과 설명: 휴대폰은 그림 위, 태블릿 이상은 그림 칸 왼쪽 위에 겹친다 */
+.plant-card__head {
+  display: grid;
+  gap: var(--space-xl);
+}
+.plant-card__head > * {
+  margin: var(--space-0);
+}
+.plant-card__lead {
+  max-width: var(--text-max-width);
+  color: var(--color-text-secondary);
+}
+@media (min-width: 768px) {
+  .plant-card {
+    position: relative;
+  }
+  .plant-card__head {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    right: var(--space-md);
+    z-index: var(--layer-ui);
+    pointer-events: none; /* 그림을 끌어 돌리는 손잡이를 가리지 않게 */
+  }
+}
 .plant-card__media {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -242,17 +282,26 @@
   display: grid;
   gap: var(--space-xs);
 }
+/* 화면 온도: 점으로 찍은 숫자. 크기는 영어 큰 제목과 같다 */
 .garden__metric {
+  font: var(--text-tech-xl);
+  font-family: var(--font-dot);
   font-variant-numeric: tabular-nums;
 }
-.garden__metric .unit {
-  font-family: var(--font-sans);
-}
+/* 묶음 사이는 선 없이 여백(--space-xl)으로만 나눈다 */
 .garden__group {
   display: grid;
   gap: var(--space-sm);
-  padding-top: var(--space-lg);
-  border-top: var(--border-width-hairline) solid var(--color-border-strong);
+}
+.garden__lamp-title {
+  font: var(--text-heading-h3);
+  font-family: var(--font-tech);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-none);
+}
+/* 조절 칸은 테두리 없이 */
+.garden__panel .field__control {
+  border: none;
 }
 .garden__group-head {
   display: flex;
@@ -274,6 +323,10 @@
 .garden__stages {
   margin-top: var(--space-xl);
   grid-template-columns: repeat(var(--stage-count, 3), minmax(var(--space-0), 1fr));
+}
+/* 단계 번호와 영어 이름은 로고와 같은 Michroma. 크기는 원래 글자 크기 그대로 */
+.garden__stages li > span {
+  font-family: var(--font-tech);
 }
 @media (min-width: 1280px) {
   .garden__grid {
@@ -481,7 +534,16 @@
 .garden__view-toggle {
   display: flex;
   gap: var(--space-xs);
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-sm);
+  /* 첫 버튼 글자를 제목 왼쪽 선에 맞춘다 */
+  margin-inline-start: calc(var(--button-padding-x-s) * -1);
+}
+/* 컬렉션 제목은 왼쪽 첫 칸부터 */
+[data-view="collection"] .section__head {
+  margin-bottom: var(--space-2xl);
+}
+.garden .section__titles {
+  grid-column: 1 / -1;
 }
 
 /* ---------- 3 · Collection · 원형 보기 (원통에 둘러 놓기) ----------
@@ -514,7 +576,6 @@
   perspective: var(--ring-perspective);
   perspective-origin: 50% 0%;
   background: var(--plant-bg);
-  border: var(--border-width-hairline) solid var(--card-border);
   touch-action: pan-y; /* 세로 스크롤은 페이지, 가로로 끌면 회전 */
   user-select: none;
   -webkit-user-select: none;
@@ -545,15 +606,6 @@
   width: var(--ring-pot-width);
   aspect-ratio: 1 / 1;
   backface-visibility: hidden;
-}
-.ring__floor {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border: var(--border-width-hairline) solid var(--color-border-hairline);
-  border-radius: var(--radius-pill);
-  transform: translate(-50%, -50%) rotateX(90deg);
-  pointer-events: none;
 }
 .ring__btn {
   position: absolute;
@@ -608,7 +660,6 @@
 }
 .greenhouse__scroll {
   overflow-x: auto;
-  border: var(--border-width-hairline) solid var(--card-border);
 }
 .greenhouse__space {
   position: relative;
@@ -785,8 +836,16 @@ html:has(.specimen[open]) {
 }
 
 /* ---------- 4 · QR ---------- */
+/* 위쪽 선 없이. 제목, 설명, QR을 바짝 붙이고 왼쪽은 온실 화면 안쪽 글과 같은 자리에 */
 .garden__qr {
   margin-top: var(--section-padding-y);
+  border-top: none;
+}
+.garden__qr .section__head {
+  margin-bottom: var(--space-sm);
+}
+.garden__qr .section__lead {
+  margin-top: var(--space-0);
 }
 .qr-card {
   display: grid;
@@ -794,6 +853,16 @@ html:has(.specimen[open]) {
   grid-column: 1 / -1;
   margin: var(--space-0);
   justify-self: start;
+}
+@media (min-width: 768px) {
+  .garden__qr .container {
+    padding-inline-start: calc(var(--grid-margin) + var(--space-xl));
+  }
+}
+@media (min-width: 1280px) {
+  .garden__qr .container {
+    padding-inline-start: calc(var(--grid-margin) + var(--space-2xl));
+  }
 }
 .qr {
   width: calc(var(--space-6xl) + var(--space-4xl));
@@ -808,16 +877,6 @@ html:has(.specimen[open]) {
 }
 .qr-card a {
   color: var(--color-text-secondary);
-}
-@media (min-width: 768px) {
-  .qr-card {
-    grid-column: 3 / -1;
-  }
-}
-@media (min-width: 1280px) {
-  .qr-card {
-    grid-column: 4 / -1;
-  }
 }
 
 /* ---------- 햇빛 주기 ----------
@@ -837,7 +896,7 @@ html:has(.specimen[open]) {
   inset: var(--space-0);
   z-index: var(--layer-ui);
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--color-bg-accent-soft), transparent 60%);
+  background: linear-gradient(to bottom, var(--color-bg-accent-soft), var(--color-clear) 60%);
   mix-blend-mode: multiply;
   opacity: 0;
   transition: opacity var(--motion-duration-cinematic) var(--motion-ease-drift);

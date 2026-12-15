@@ -61,6 +61,7 @@
     categories: {
       tropical: {
         name: "열대",
+        en: "Tropical", // 화면 제목에 쓰는 영어 이름
         speedName: "빠르게 자람",
         temp: [30, 32],
         tempFalloff: 2, // 범위에서 이만큼 벗어나면 온도 점수 0
@@ -70,6 +71,7 @@
       },
       bonsai: {
         name: "분재",
+        en: "Bonsai",
         speedName: "천천히 자람",
         temp: [27, 29],
         tempFalloff: 2,
@@ -80,6 +82,7 @@
       },
       fruit: {
         name: "열매",
+        en: "Fruits",
         speedName: "보통으로 자람",
         temp: [27, 31], // 새싹 단계. 품종이 갈린 뒤에는 품종의 temp를 따릅니다
         tempFalloff: 2,
@@ -927,7 +930,7 @@
       out("lamp-state", sourceName);
       els.hud.dataset.lamp = e.waiting ? "off" : "on";
     } else {
-      out("lamp-title", "램프 DHT22");
+      out("lamp-title", "Onsil Lamp");
       out("lamp-state", state.sensor.connected ? "연결됨" : "끊김");
       els.hud.dataset.lamp = state.sensor.connected ? "on" : "off";
     }
@@ -954,7 +957,7 @@
     const done = isDone(pot);
 
     out("score-short", pot.ticks ? pot.score.toFixed(2) : "0.00");
-    out("heading", `${c.name} 화분`);
+    out("heading", `${c.en} Pot`);
     out("plant-meta", `${c.name} ${v ? v.name : "품종 미정"}`);
     renderLikes(pot.cat, pot.variety);
     out("plant-time", clock(pot.seconds));
@@ -987,6 +990,9 @@
     }
   }
 
+  // 성장 단계 표에 보이는 영어 이름. 단계 이름(새싹, 자람 등)은 그대로 두고 표에서만 바꿔 씁니다
+  const STEP_EN = { 새싹: "Sprout", 자람: "Grow", 성장: "Grow", 꽃: "Bloom", 열매: "Fruit", 완성: "Finish" };
+
   // 성장 단계 표. 레몬처럼 단계가 많은 품종이면 칸이 늘어납니다.
   function renderSteps(names, current) {
     const ol = els.steps;
@@ -997,7 +1003,8 @@
       names.forEach((name, i) => {
         const li = document.createElement("li");
         li.innerHTML = `<span class="t-mono-s">${pad2(i + 1)}</span><span class="t-body-s"></span>`;
-        li.lastChild.textContent = name;
+        li.lastChild.textContent = STEP_EN[name] || name;
+        if (STEP_EN[name]) li.lastChild.lang = "en";
         ol.append(li);
       });
     }
@@ -1414,11 +1421,6 @@
   function renderRing(items) {
     if (!ringDrum) return; // 원형 보기가 없는 화면(로우폴리 시험판 등)
     ringDrum.replaceChildren();
-    // 화분이 놓인 둥근 바닥 (원통의 아랫면)
-    const floor = document.createElement("li");
-    floor.className = "ring__floor";
-    floor.setAttribute("aria-hidden", "true");
-    ringDrum.append(floor);
     ringPots = items.map((item, i) => {
       const li = document.createElement("li");
       li.className = "ring__pot";
@@ -1469,8 +1471,6 @@
         ringRadius = hi;
       }
     }
-    const floor = ringDrum.querySelector(".ring__floor");
-    floor.style.width = floor.style.height = `${(ringRadius * 2).toFixed(1)}px`;
     drawRing();
   }
 
@@ -1696,7 +1696,19 @@
 
   function openSpecimen(item, index) {
     const guide = GUIDE[item.variety];
-    specimenOut("name", speciesName(item));
+    const nameEl = specimen.querySelector('[data-specimen-out="name"]');
+    const en = guide && guide.en ? guide.en.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase()) : "";
+    if (en) {
+      nameEl.lang = "en";
+      nameEl.textContent = en;
+      const ko = document.createElement("span");
+      ko.className = "sr-only";
+      ko.textContent = ` ${speciesName(item)}`;
+      nameEl.append(ko);
+    } else {
+      nameEl.removeAttribute("lang");
+      nameEl.textContent = speciesName(item);
+    }
     specimenOut("latin", guide ? guide.latin : "");
 
     const box = specimen.querySelector("[data-specimen-sections]");

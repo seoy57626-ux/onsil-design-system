@@ -21,6 +21,8 @@
   --font-mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace;
   --font-tech: "Michroma", "Hanken Grotesk", sans-serif;
   --font-pixel: "Silkscreen", "IBM Plex Mono", monospace;
+  /* 점으로 찍은 숫자 (온실 화면 온도) */
+  --font-dot: "Bitcount Prop Single", "IBM Plex Mono", monospace;
   --font-sans-kr: "IBM Plex Sans KR", "Hanken Grotesk", sans-serif;
 
   --fw-regular: 400;
@@ -48,6 +50,14 @@
   /* 섹션 제목 영어 단어: 가장 긴 단어(STRUCTURE)가 글 상자 폭을 꽉 채우는 크기. cqi = 감싼 섹션의 폭 */
   --text-tech-giant-size: calc((min(100cqi, var(--container-max-width)) - 2 * var(--grid-margin)) / 8.6);
   --text-tech-giant: var(--fw-regular) var(--text-tech-giant-size)/0.8 var(--font-tech);
+  /* 오른쪽에 붙는 섹션 제목(CONCEPT, PROCESS)은 한 단계 작게 */
+  --text-tech-giant-s-size: calc((min(100cqi, var(--container-max-width)) - 2 * var(--grid-margin)) / 9);
+  --text-tech-giant-s: var(--fw-regular) var(--text-tech-giant-s-size)/0.8 var(--font-tech);
+  /* 영어 큰 제목(Choose Your Pot!, My Onsil)과 영어 이름(Tropical, Fruits Pot, Lemon). 크기는 Layout 모드에서 바뀐다 */
+  --text-tech-xl-size: 40px;
+  --text-tech-xl: var(--fw-regular) var(--text-tech-xl-size)/1 var(--font-tech);
+  --text-tech-l-size: 32px;
+  --text-tech-l: var(--fw-regular) var(--text-tech-l-size)/1.1 var(--font-tech);
   --text-pixel-accent: var(--fw-regular) 24px/1 var(--font-pixel);
   --text-body-kr-m: var(--fw-regular) 16px/1.6 var(--font-sans-kr);
   --text-heading-kr: var(--fw-semibold) 24px/1.4 var(--font-sans-kr);
@@ -146,6 +156,7 @@
   --color-bg-inverse: var(--neutral-950);
   --color-bg-accent: var(--lime-500);
   --color-bg-accent-soft: var(--lime-200);
+  --color-clear: transparent; /* 비워 두는 색 */
   --color-text-primary: var(--neutral-950);
   --color-text-secondary: var(--neutral-600);
   --color-text-inverse: var(--neutral-100);
@@ -272,6 +283,7 @@
     --container-max-width: 768px;
     --section-padding-y: 96px;
     --section-gap: 48px;
+    --text-tech-xl-size: 48px;
   }
 }
 
@@ -283,6 +295,8 @@
     --container-max-width: 1280px;
     --section-padding-y: 128px;
     --section-gap: 64px;
+    --text-tech-xl-size: 96px;
+    --text-tech-l-size: 48px;
   }
 }
 
@@ -386,6 +400,10 @@ button {
   font: var(--text-heading-h1);
   letter-spacing: var(--tracking-h1);
 }
+.t-h2 {
+  font: var(--text-heading-h2);
+  letter-spacing: var(--tracking-h2);
+}
 .t-h3 {
   font: var(--text-heading-h3);
   letter-spacing: var(--tracking-h3);
@@ -422,6 +440,15 @@ button {
   font: var(--text-tech-label);
   letter-spacing: var(--tracking-tech-label);
   text-transform: uppercase;
+}
+/* 영어 큰 제목과 영어 이름: 대문자로 바꾸지 않고 쓴 그대로 */
+.t-tech-xl {
+  font: var(--text-tech-xl);
+  letter-spacing: var(--tracking-none);
+}
+.t-tech-l {
+  font: var(--text-tech-l);
+  letter-spacing: var(--tracking-none);
 }
 .t-pixel {
   font: var(--text-pixel-accent);
@@ -518,7 +545,7 @@ button {
   gap: var(--button-gap);
   height: var(--button-height-m);
   padding: var(--button-padding-y-m) var(--button-padding-x-m);
-  border: var(--border-width-hairline) solid transparent;
+  border: var(--border-width-hairline) solid var(--color-clear);
   border-radius: var(--button-radius);
   font: var(--text-ui-button);
   text-decoration: none;
@@ -772,7 +799,7 @@ button {
   flex: 1;
   height: var(--hit-area-min);
   margin: var(--space-0);
-  background: transparent;
+  background: var(--color-clear);
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
@@ -851,7 +878,7 @@ button {
     overflow-x: auto;
     scrollbar-width: none;
     /* 오른쪽 끝을 흐리게 해 옆으로 더 있다는 걸 보인다 (마스크는 불투명도만 쓴다) */
-    mask-image: linear-gradient(to right, var(--color-bg-inverse) calc(100% - var(--space-2xl)), transparent);
+    mask-image: linear-gradient(to right, var(--color-bg-inverse) calc(100% - var(--space-2xl)), var(--color-clear));
     padding-inline-end: var(--space-2xl); /* 끝까지 밀면 마지막 메뉴가 흐린 곳 밖으로 나온다 */
   }
   .nav__links::-webkit-scrollbar {
@@ -1007,6 +1034,12 @@ html.intro-on body {
   font-weight: var(--fw-regular);
   letter-spacing: var(--tracking-tech-display);
 }
+/* 데스크톱은 영어 큰 제목 크기 96px. 휴대폰과 태블릿은 위의 64px 그대로 */
+@media (min-width: 1280px) {
+  .hero.is-wheel .hero__name {
+    font-size: var(--text-tech-xl-size);
+  }
+}
 
 /* ---------- C · 화분 키우기 (품종 목록과 미리보기) ----------
    품종에 마우스를 올리면 오른쪽 아래 상자(360×495)에 완성 그림이 아래 변에서 위로 차오르고
@@ -1153,7 +1186,7 @@ html.intro-on body {
   z-index: var(--layer-type);
 }
 .feature__title {
-  margin-bottom: var(--section-gap);
+  margin-bottom: calc(var(--section-gap) * 2);
   font: var(--text-tech-giant);
   letter-spacing: var(--tracking-tech-giant);
   white-space: nowrap;
@@ -1168,12 +1201,17 @@ html.intro-on body {
 .feature__word {
   display: block;
 }
+/* 별이 왼쪽인 섹션: 제목은 한 단계 작게, 오른쪽 끝에 붙인다 */
+.feature--star-left .feature__title {
+  font: var(--text-tech-giant-s);
+  text-align: end;
+}
 
 /* 별 자리: 제목 바로 아래에서 시작. 폰은 글 위 한 칸, 넓은 화면은 글 옆 */
 .feature__star-track {
   position: absolute;
   z-index: var(--layer-canvas);
-  top: calc(var(--section-padding-y) + var(--text-tech-giant-size) * 0.8 + var(--section-gap));
+  top: calc(var(--section-padding-y) + var(--text-tech-giant-size) * 0.8 + var(--section-gap) * 2);
   width: var(--feature-star-size);
   height: calc(var(--feature-star-size) * 1.3);
   display: grid;
@@ -1215,10 +1253,11 @@ html.intro-on body {
 .feature__list {
   display: grid;
   gap: var(--space-2xl);
-  margin-top: var(--space-lg);
+  margin-top: var(--space-xl);
 }
 .feature__item {
   display: grid;
+  align-content: start; /* 옆 칸이 길어도 줄 간격이 벌어지지 않게 */
   gap: var(--space-xs);
   max-width: var(--text-max-width);
 }
@@ -1234,9 +1273,10 @@ html.intro-on body {
 .feature__desc {
   font: var(--text-body-kr-m);
 }
-.feature__note {
-  font: var(--text-body-s);
-  color: var(--color-text-secondary);
+/* 칸으로 놓는 목록(STRUCTURE): 이름도 설명과 같은 본문 크기 */
+.feature__list--grid .feature__sub {
+  font: var(--text-body-kr-m);
+  letter-spacing: var(--tracking-none);
 }
 
 @media (min-width: 768px) {
@@ -1271,10 +1311,26 @@ html.intro-on body {
     font: var(--text-heading-h2);
     letter-spacing: var(--tracking-h2);
   }
+  /* 문장마다 줄을 바꾼다. 휴대폰은 이어서 흐른다 */
+  .feature__line {
+    display: block;
+  }
+  .feature__list--grid {
+    grid-template-columns: repeat(2, minmax(var(--space-0), 1fr));
+    column-gap: var(--grid-gutter);
+    row-gap: var(--space-4xl);
+    margin-top: calc(var(--space-5xl) - var(--space-xl));
+  }
+  .feature__body--inset {
+    padding-inline-start: var(--space-3xl);
+  }
 }
 @media (min-width: 1280px) {
   .feature--star-left .feature__body {
-    grid-column: 7 / -1;
+    grid-column: 6 / -1;
+  }
+  .feature--star-left .feature__kr {
+    max-width: none;
   }
   .feature--star-right .feature__body {
     grid-column: 1 / 7;
