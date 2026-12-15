@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Bitcount+Prop+Single&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=ds1" />
+    <link rel="stylesheet" href="style.css?v=ds2" />
     <link rel="stylesheet" href="garden.css?v=ds1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
@@ -113,79 +113,6 @@
         </div>
       </section>
 
-      <!-- C. 화분 키우기: 품종에 마우스를 올리면 오른쪽 아래 상자에 완성 그림이 차오른다 (hero-motion.js) -->
-      <section class="pots" id="garden" aria-labelledby="garden-title" data-pots>
-        <div class="container pots__inner">
-          <div class="pots__head">
-            <h2 id="garden-title" class="t-h1">화분 키우기</h2>
-            <p class="section__lead t-body-kr">
-              화분을 하나 고르면 새싹부터 자란다. 램프가 읽은 온도와 습도가 화분에 맞으면 게이지가 차고, 다 차면 다음
-              단계로 넘어간다. 새싹 때의 환경에 따라 품종이 갈린다.
-            </p>
-          </div>
-          <ul class="pots__list" aria-label="품종. 누르면 온실에서 도감이 열린다.">
-            <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=monstera" data-pot="monstera">몬스테라<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
-            </li>
-            <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=alocasia" data-pot="alocasia">알로카시아<span class="sr-only">, 열대 화분. 덥고 습할수록 빨리 자란다.</span></a>
-            </li>
-            <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=plum" data-pot="plum">매화<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
-            </li>
-            <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=pine" data-pot="pine">소나무<span class="sr-only">, 분재 화분. 선선하고 습도가 알맞을 때 천천히 자란다.</span></a>
-            </li>
-            <li>
-              <a class="btn btn--utility pots__link" href="garden.html?specimen=lemon" data-pot="lemon">레몬<span class="sr-only">, 열매 화분. 같은 온도가 오래 이어질 때 자란다.</span></a>
-            </li>
-            <!-- 딸기: 완성 그림(strawberry_done.png)이 생기면 다른 품종처럼 목록과 아래 미리보기에 다시 넣는다 -->
-          </ul>
-        </div>
-        <div class="pots__previews" aria-hidden="true">
-          <div class="pots__preview" data-preview="monstera">
-            <p class="pots__desc t-body-kr" data-from="left">덥고 습할수록 빨리 자란다.</p>
-            <p class="pots__title" data-from="right">몬스테라</p>
-            <p class="pots__type t-body-kr" data-from="top">열대 화분</p>
-            <div class="pots__media">
-              <div class="pots__frame"><img src="images/plants-3d/monstera_done.png" alt="" loading="lazy" decoding="async" /></div>
-            </div>
-          </div>
-          <div class="pots__preview" data-preview="alocasia">
-            <p class="pots__desc t-body-kr" data-from="left">덥고 습할수록 빨리 자란다.</p>
-            <p class="pots__title" data-from="right">알로카시아</p>
-            <p class="pots__type t-body-kr" data-from="top">열대 화분</p>
-            <div class="pots__media">
-              <div class="pots__frame"><img src="images/plants-3d/alocasia_done.png" alt="" loading="lazy" decoding="async" /></div>
-            </div>
-          </div>
-          <div class="pots__preview" data-preview="plum">
-            <p class="pots__desc t-body-kr" data-from="left">선선하고 습도가 알맞을 때 천천히 자란다.</p>
-            <p class="pots__title" data-from="right">매화</p>
-            <p class="pots__type t-body-kr" data-from="top">분재 화분</p>
-            <div class="pots__media">
-              <div class="pots__frame"><img src="images/plants-3d/plum_done.png" alt="" loading="lazy" decoding="async" /></div>
-            </div>
-          </div>
-          <div class="pots__preview" data-preview="pine">
-            <p class="pots__desc t-body-kr" data-from="left">선선하고 습도가 알맞을 때 천천히 자란다.</p>
-            <p class="pots__title" data-from="right">소나무</p>
-            <p class="pots__type t-body-kr" data-from="top">분재 화분</p>
-            <div class="pots__media">
-              <div class="pots__frame"><img src="images/plants-3d/pine_done.png" alt="" loading="lazy" decoding="async" /></div>
-            </div>
-          </div>
-          <div class="pots__preview" data-preview="lemon">
-            <p class="pots__desc t-body-kr" data-from="left">같은 온도가 오래 이어질 때 자란다.</p>
-            <p class="pots__title" data-from="right">레몬</p>
-            <p class="pots__type t-body-kr" data-from="top">열매 화분</p>
-            <div class="pots__media">
-              <div class="pots__frame"><img src="images/plants-3d/lemon_done.png" alt="" loading="lazy" decoding="async" /></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- D. 작동 방식 -->
       <section class="section feature feature--star-left" id="how" aria-labelledby="how-title">
         <div class="feature__star-track" aria-hidden="true"><span class="feature__star"></span></div>
@@ -263,42 +190,34 @@
         <div class="container feature__inner">
           <h2 id="ds-title" class="feature__title" lang="en"><span class="feature__mask"><span class="feature__word">DESIGN<br>SYSTEM</span></span></h2>
           <div class="feature__body ds">
-            <p class="feature__kr">사이트를 만드는 값과 부품</p>
-            <p class="feature__lead">아래 값은 style.css에서 바로 읽어 온다. 토큰을 고치면 이 문서도 같이 바뀐다.</p>
 
             <section class="ds__group" aria-labelledby="ds-color">
               <h3 id="ds-color" class="ds__head">색</h3>
-              <p class="ds__note">화면의 모든 색은 이 토큰만 쓴다.</p>
               <ul class="ds__colors" data-ds="color"></ul>
             </section>
 
             <section class="ds__group" aria-labelledby="ds-font">
               <h3 id="ds-font" class="ds__head">글꼴</h3>
-              <p class="ds__note">영어 제목은 Michroma, 본문은 Hanken Grotesk와 IBM Plex Sans KR, 온도 숫자는 Bitcount를 쓴다.</p>
               <ul class="ds__rows" data-ds="font"></ul>
             </section>
 
             <section class="ds__group" aria-labelledby="ds-text">
               <h3 id="ds-text" class="ds__head">글자 크기</h3>
-              <p class="ds__note">실제 크기로 보인다. 큰 제목 크기는 화면 폭에 따라 바뀐다.</p>
               <ul class="ds__rows" data-ds="text"></ul>
             </section>
 
             <section class="ds__group" aria-labelledby="ds-space">
               <h3 id="ds-space" class="ds__head">간격</h3>
-              <p class="ds__note">여백과 사이 간격은 이 단계 안에서만 고른다.</p>
               <ul class="ds__rows" data-ds="space"></ul>
             </section>
 
             <section class="ds__group" aria-labelledby="ds-radius">
               <h3 id="ds-radius" class="ds__head">반경</h3>
-              <p class="ds__note">모서리는 거의 쓰지 않는다. 버튼과 첫 화면 기둥에만 쓴다.</p>
               <ul class="ds__rows" data-ds="radius"></ul>
             </section>
 
             <section class="ds__group" aria-labelledby="ds-comp">
               <h3 id="ds-comp" class="ds__head">컴포넌트</h3>
-              <p class="ds__note">사이트에서 쓰는 클래스를 그대로 가져와 보인다.</p>
               <ul class="ds__comps">
                 <li class="ds__comp">
                   <div class="ds__demo">
@@ -308,7 +227,6 @@
                     </div>
                   </div>
                   <p class="ds__name t-mono-s">.sun .btn--utility</p>
-                  <p class="ds__use">햇빛 주기 버튼. 누르면 식물이 더 빨리 자란다.</p>
                 </li>
                 <li class="ds__comp">
                   <div class="ds__demo ds__demo--pick">
@@ -328,7 +246,6 @@
                     </ul>
                   </div>
                   <p class="ds__name t-mono-s">.pick__col .pick__btn</p>
-                  <p class="ds__use">화분 고르기 칸. 올리면 이름이 오르고 설명이 나온다.</p>
                 </li>
                 <li class="ds__comp">
                   <div class="ds__demo">
@@ -339,7 +256,6 @@
                     </ol>
                   </div>
                   <p class="ds__name t-mono-s">.stage-scale</p>
-                  <p class="ds__use">단계 표시줄. 지금 단계 위에 굵은 선이 붙는다.</p>
                 </li>
                 <li class="ds__comp">
                   <div class="ds__demo">
@@ -355,7 +271,6 @@
                     </div>
                   </div>
                   <p class="ds__name t-mono-s">.nav .nav__links</p>
-                  <p class="ds__use">상단 메뉴. 지금 보는 섹션의 링크가 굵어진다.</p>
                 </li>
               </ul>
             </section>
@@ -379,7 +294,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
     <script src="lamp-scene.js?v=alu3" defer></script>
-    <script src="hero-motion.js?v=hw10" defer></script>
+    <script src="hero-motion.js?v=hw11" defer></script>
     <script src="nav-current.js?v=dark1" defer></script>
     <script src="feature-motion.js?v=feat1" defer></script>
     <script src="ds.js?v=ds1" defer></script>
