@@ -28,8 +28,8 @@
 
   /* 시든 모습: 살짝 기울고 색이 바랩니다 */
   --plant-wilt-tilt: -6deg;
-  --plant-wilt-saturate: 0.3;
-  --plant-wilt-opacity: 0.7;
+  --plant-wilt-saturate: 0.8; /* 시들어도 색은 크게 바래지 않게 */
+  --plant-wilt-opacity: 0.8;
 }
 
 /* ---------- Page ---------- */
