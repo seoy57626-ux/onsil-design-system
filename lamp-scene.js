@@ -124,10 +124,10 @@
     // 크롬 사진 스튜디오처럼 둘레에 세로로 긴 흰 조명 띠 6개: 램프와 원판이 돌면 반사 띠가 면을 따라 흐른다
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 + 0.3;
-      box(lamp(i % 2 ? 14 : 28), [Math.sin(a) * 13, 6, Math.cos(a) * 13], a, [i % 2 ? 0.5 : 1.1, 22, 0.1]);
+      box(lamp(i % 2 ? 24 : 48), [Math.sin(a) * 13, 6, Math.cos(a) * 13], a, [i % 2 ? 0.5 : 1.1, 22, 0.1]);
     }
     // 발밑의 밝은 바닥 판: 세운 면에 아래는 밝고 위는 어두운 지평선 띠가 생겨 크롬으로 읽힌다
-    box(lamp(2.4), [0, -0.9, 0], 0, [2.6, 0.05, 2.6]);
+    box(lamp(0.6), [0, -0.9, 0], 0, [2.6, 0.05, 2.6]);
     return s;
   }
   function makeEnv() {
@@ -194,10 +194,12 @@
 
   /* ---------- 재질 ---------- */
   const M = {
-    // 크롬: 거울처럼 반사 (환경맵의 밝은 띠가 모서리와 면에 또렷하게)
-    alu: new T.MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: 0.06 }),
+    // 알루미늄 프로파일: 거울이 아니라 은색 바탕에 반짝임이 강한 금속. 거칠기를 조금 둬 바탕이 은색으로 차고,
+    // 환경의 밝은 띠는 세게 받아 둥근 모서리와 슬롯 경사면에 하이라이트가 또렷하게 맺힌다
+    alu: new T.MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: 0.12, envMapIntensity: 0.9 }),
     bracket: new T.MeshStandardMaterial({ color: 0xb9b4aa, metalness: 0.85, roughness: 0.42 }),
     bracketDark: new T.MeshStandardMaterial({ color: 0x4a4a4c, metalness: 0.6, roughness: 0.55 }),
+    // 볼트: 크롬
     bolt: new T.MeshStandardMaterial({ color: 0xd2d5da, metalness: 1, roughness: 0.05 }),
     pcb: new T.MeshStandardMaterial({ color: 0x111214, metalness: 0, roughness: 0.5 }),
     ledBody: new T.MeshStandardMaterial({ color: 0xf2f0ea, metalness: 0, roughness: 0.6 }),
@@ -217,25 +219,19 @@
       emissiveMap: diffuserTex(0.5, CFG.Y0 + 16, CFG.H - 32),
       emissiveIntensity: 0,
     }),
-    // 상판: 크롬 원판. 돌 때 반사가 같이 흐르도록 반사 방향을 원판 각도만큼 돌린다 (uEnvRot, 아래 onBeforeCompile)
-    plate: new T.MeshStandardMaterial({ color: 0xf5f5f3, metalness: 1, roughness: 0.04 }),
+    // 상판: 광확산 패널과 같은 불투명한 우윳빛 아크릴 (색, 거칠기, 반사 세기는 패널과 같고 비치지 않는다).
+    // 검정 배경에서 묻히지 않게 판 자체 색으로 은은하게 밝힌다 (새 색 없음)
+    plate: new T.MeshStandardMaterial({
+      color: 0xf3f3f1,
+      metalness: 0,
+      roughness: 0.85,
+      envMapIntensity: 0.5,
+      emissive: 0xf3f3f1,
+      emissiveIntensity: 0.1,
+    }),
     // 별 구멍 속: 처음부터 끝까지 신호색(--scene-signal) 면. 빛 번짐 없음
     starHole: new T.MeshBasicMaterial({ color: SIGNAL.clone().convertSRGBToLinear(), side: T.DoubleSide, toneMapped: false }),
   };
-
-  const plateEnvRot = { value: new T.Matrix3() };
-  M.plate.onBeforeCompile = (sh) => {
-    sh.uniforms.uEnvRot = plateEnvRot;
-    sh.fragmentShader = "uniform mat3 uEnvRot;\n" + sh.fragmentShader.replace(
-      "#include <envmap_physical_pars_fragment>",
-      T.ShaderChunk.envmap_physical_pars_fragment.replace(
-        "reflectVec = inverseTransformDirection( reflectVec, viewMatrix );",
-        "reflectVec = uEnvRot * inverseTransformDirection( reflectVec, viewMatrix );"
-      )
-    );
-  };
-  const _envM4 = new T.Matrix4();
-  const ENV_OFF_NARROW = 0.45; // 폰에서 처음과 중간에 원판 왼쪽 3분의 1쯤에 빛 띠가 걸리는 각도(라디안)
 
   /* ---------- 조명 ---------- */
   scene.add(new T.HemisphereLight(LIGHT_KEY, LIGHT_GROUND, 0.35));
@@ -255,8 +251,11 @@
       w = 5.5,
       d1 = 1.8,
       d2 = 6.1;
+    // 한 변: 둥근 바깥 모서리(반지름 1) → 슬롯 입구(폭 6.2) → 턱(두께 1.8) → 안쪽 폭 11 → 경사 바닥(깊이 6.1)
     const side = [
-      [-10, 10],
+      [-10, 9],
+      [-9.71, 9.71],
+      [-9, 10],
       [-o, 10],
       [-o, 10 - d1],
       [-w, 10 - d1],
@@ -991,15 +990,6 @@
     else if (SHOW) camera.clearViewOffset();
     camera.updateProjectionMatrix();
     if (SHOW) placePlate(dist);
-    // 크롬 원판의 반사: 평평한 거울은 제자리에서 돌아도 비치는 곳이 같아 멈춰 보인다.
-    // 원판이 화면에서 도는 각도와 램프가 도는 각도만큼 반사 방향을 같이 돌려 빛 띠가 흐르게 한다
-    if (SHOW) {
-      const r = host.lampRig;
-      // 폰(좁은 화면)은 원판의 가운데 부분만 보이므로 반사 띠가 화면 안 원판에 오도록 각도를 더 돌린다
-      const envOff = vw < 768 ? ENV_OFF_NARROW : 0;
-      _envM4.makeRotationY(envOff + r.spin.rotation.y + r.intro.rotation.y + (r.plate.angle * Math.PI) / 60);
-      plateEnvRot.value.setFromMatrix4(_envM4);
-    }
     scene.fog.near = dist + camR * 0.6;
     scene.fog.far = dist + camR * 5;
 
