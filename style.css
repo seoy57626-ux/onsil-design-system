@@ -1137,6 +1137,17 @@ html.intro-on body {
   gap: var(--space-xs);
   max-width: var(--text-max-width);
 }
+/* CONCEPT 키워드: 컨셉 문장보다 크게, Michroma로 한 줄에 */
+.feature__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md); /* 휴대폰: 세 단어가 한 줄에 들어가게 */
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+  font: var(--text-tech-l);
+  letter-spacing: var(--tracking-none);
+}
 .feature__meta {
   order: -1;
   font: var(--text-body-s);
@@ -1273,6 +1284,9 @@ html.intro-on body {
 }
 
 @media (min-width: 768px) {
+  .feature__keys {
+    column-gap: var(--space-xl);
+  }
   .screen__body {
     padding: var(--space-xl);
   }
