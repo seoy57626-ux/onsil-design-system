@@ -402,7 +402,7 @@
   inset: var(--space-0);
   transform-origin: 50% 95%;
   transform: scale(var(--plant-scale, 1));
-  filter: saturate(var(--plant-saturate, 1)) opacity(var(--plant-tone, 1));
+  filter: saturate(var(--plant-saturate, 1)); /* 점수에 따라 색 진하기만 바뀐다. 흰 바탕에서 뿌옇게 보이지 않게 투명도는 쓰지 않는다 */
   transition:
     transform var(--plant-grow-duration) var(--motion-ease-drift),
     filter var(--plant-grow-duration) var(--motion-ease-drift);
