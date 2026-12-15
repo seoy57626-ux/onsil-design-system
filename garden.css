@@ -236,17 +236,13 @@
   gap: var(--space-lg);
   align-content: start;
 }
-/* 제목과 설명: 휴대폰은 그림 위, 태블릿 이상은 그림 칸 왼쪽 위에 겹친다 */
+/* 제목: 휴대폰은 그림 위, 태블릿 이상은 그림 칸 왼쪽 위에 겹친다 */
 .plant-card__head {
   display: grid;
   gap: var(--space-xl);
 }
 .plant-card__head > * {
   margin: var(--space-0);
-}
-.plant-card__lead {
-  max-width: var(--text-max-width);
-  color: var(--color-text-secondary);
 }
 @media (min-width: 768px) {
   .plant-card {
