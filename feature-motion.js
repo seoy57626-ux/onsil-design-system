@@ -1,15 +1,17 @@
 /* 소개 페이지 CONCEPT, STRUCTURE, PROCESS, TOOLS 섹션의 스크롤 움직임.
    첫 화면 원판과 같은 GSAP + ScrollTrigger를 쓴다. 첫 화면 움직임(hero-motion.js)은 건드리지 않는다.
-   - 별: 섹션 별은 첫 화면 상판에서 떨어져 내려앉는다 (star-fall.js). 여기서는 움직이지 않는다.
+   - 별: 섹션 별은 첫 화면 상판에서 쏟아진 별이 내려앉은 것이다 (star-fall.js). 여기서는 움직이지 않는다.
    - 큰 제목: 섹션에 들어오면 마스크 안에서 아래에서 위로 올라온다.
    - 설명: 제목보다 살짝 늦게 아래에서 올라온다.
+   - 섹션 사이 이야기 한 줄(.story): 떨어지는 별이 옆을 지날 즈음 설명과 같은 방식으로 아래에서 올라온다.
    움직임 줄이기 설정이면 아무것도 움직이지 않고 처음부터 다 보인다. */
 (() => {
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
 
   const sections = [...document.querySelectorAll(".feature")];
-  if (!sections.length) return;
+  const stories = [...document.querySelectorAll("[data-story]")];
+  if (!sections.length && !stories.length) return;
 
   // 길이는 CSS 모션 토큰에서 읽는다 (ms → s)
   const css = getComputedStyle(document.documentElement);
@@ -39,6 +41,15 @@
           word ? SLOW * 0.5 : 0
         );
       }
+    });
+    stories.forEach((story) => {
+      gsap.from(story, {
+        y: 48,
+        autoAlpha: 0,
+        duration: CINEMATIC,
+        ease: "power3.out",
+        scrollTrigger: { trigger: story, start: "top 80%", toggleActions: "play none none reverse" },
+      });
     });
   });
 })();

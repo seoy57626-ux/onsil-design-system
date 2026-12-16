@@ -261,7 +261,6 @@
   /* 소개 섹션의 큰 별: 첫 화면 원판 별과 같은 색, 화면 가장자리에 3분의 2만 보인다 */
   --feature-star-color: var(--scene-signal);
   --feature-star-size: 44vw;
-  --starfall-base: 100px; /* 떨어지는 별 요소의 기본 크기. 실제 크기는 star-fall.js가 변환으로 */
   --scene-cable: var(--color-text-primary);
 }
 
@@ -1118,39 +1117,74 @@ html.intro-on body {
   will-change: transform;
 }
 
-/* 상판에서 떨어진 별들 (star-fall.js): 첫 화면 뒤, 섹션 글자 아래 층에 문서 좌표로 놓인다.
-   움직일 때는 섹션 별 자리(.feature__star)는 자리 표시로만 쓰고 숨긴다.
-   움직임 줄이기면 star-fall.js가 아무것도 하지 않아 섹션 별이 제자리에 보인다. */
-.starfall {
+/* 해에서 햇빛이 쏟아진다 (star-fall.js)
+   움직일 때(.has-sunfall): 장면은 자리를 차지하지 않고, 캔버스와 문장이 화면에 붙는다.
+   층: 첫 화면 램프(--layer-subject) 위, 섹션 글자(--layer-type) 아래에 별, 그 위에 문장.
+   문장은 가운데 아래, 램프 가로대 밑 검정 자리에 놓는다. 글자 둘레를 검정으로 번지게 해 램프 기둥 위에서도 읽힌다.
+   섹션 별 자리(.feature__star)는 별이 내려앉을 때까지 숨긴다.
+   움직임 줄이기: 첫 화면 아래 검정 한 화면에 멈춘 별이 흩어져 있고 가운데에 문장이 있다. */
+.sunfall {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 70svh;
+  /* 위아래 검정과 한 줄 겹쳐 소수점 자리에서 생기는 흰 틈을 막는다 */
+  margin-block: calc(var(--border-width-hairline) * -1);
+  padding: var(--section-padding-y) var(--grid-margin);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+.sunfall__canvas {
   position: absolute;
-  top: var(--space-0);
-  left: var(--space-0);
+  inset: var(--space-0);
   width: 100%;
-  height: var(--space-0);
-  overflow-x: clip;
+  height: 100%;
   pointer-events: none;
 }
-.starfall__star {
-  position: absolute;
-  top: calc(var(--starfall-base) / -2);
-  left: calc(var(--starfall-base) / -2);
-  width: var(--starfall-base);
-  height: var(--starfall-base);
-  background: var(--feature-star-color);
-  -webkit-mask: url("images/onsil_star.svg") center / contain no-repeat;
-  mask: url("images/onsil_star.svg") center / contain no-repeat;
-  transform-origin: 50% 50%;
-  will-change: transform;
+.sunfall__line {
+  position: relative;
+  font: var(--text-heading-h3);
+  letter-spacing: var(--tracking-h3);
+  text-align: center;
+  text-wrap: balance;
 }
-.starfall__star[hidden] {
-  display: none;
+.has-sunfall .sunfall {
+  display: block;
+  margin-block: var(--space-0);
+  min-height: var(--space-0);
+  height: var(--space-0);
+  padding: var(--space-0);
+  background: none;
 }
-.has-starfall .feature__star {
+.has-sunfall .sunfall__canvas {
+  position: fixed;
+  z-index: calc(var(--layer-subject) + 1);
+}
+.has-sunfall .sunfall__line {
+  position: fixed;
+  inset: var(--space-0);
+  z-index: calc(var(--layer-subject) + 2);
+  display: grid;
+  place-items: end center;
+  padding: var(--space-0) var(--grid-margin) var(--space-5xl);
+  color: var(--color-text-inverse);
+  text-shadow:
+    0 0 var(--space-sm) var(--color-bg-inverse),
+    0 0 var(--space-xl) var(--color-bg-inverse);
+  pointer-events: none;
   visibility: hidden;
 }
-/* 푸터는 떨어진 별보다 위 층 */
-.footer {
+.has-sunfall .feature__star {
+  visibility: hidden;
+}
+
+/* 섹션 사이 이야기 한 줄: 본문보다 조금 크고 큰 영어 제목보다 훨씬 작다. 별보다 위 층 */
+.story {
   position: relative;
+  z-index: var(--layer-type);
+  font: var(--text-body-l);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .feature__body {
@@ -1211,6 +1245,14 @@ html.intro-on body {
 @media (min-width: 768px) {
   .feature {
     --feature-star-size: min(56vw, 800px);
+  }
+  .sunfall__line {
+    font: var(--text-heading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .story {
+    font: var(--text-heading-h3);
+    letter-spacing: var(--tracking-h3);
   }
   .feature__inner {
     display: grid;
