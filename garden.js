@@ -1863,7 +1863,8 @@
   function renderSync(e) {
     if (state.mode === "receive") {
       const r = state.remote;
-      const live = r.status === "live";
+      // 브라우저가 오프라인이면 Supabase가 끊김을 알리기 전이라도 끊긴 것으로 본다
+      const live = r.status === "live" && navigator.onLine;
       els.syncCard.dataset.sync = live ? "on" : "off";
       out("sync-title", "실시간 받기");
       out("sync-state", r.error ? "읽기 실패" : live ? "실시간 연결됨" : r.status === "connecting" ? "연결 중" : "끊김");
@@ -1876,9 +1877,20 @@
         r.error ? "Supabase 읽기 실패" : !live ? "다시 연결 중" : e.waiting ? "노트북 값 대기 중" : "노트북 값으로 자라는 중"
       );
       // 받기 모드: 다이얼 아래 작은 표시로 노트북 연결 상태와 마지막 받은 시간
-      els.link.dataset.on = live && !r.error ? "on" : "off";
-      out("link-state", r.error ? "노트북 읽기 실패" : live ? "노트북 연결됨" : r.status === "connecting" ? "노트북 연결 중" : "노트북 끊김");
-      out("link-time", r.t == null ? "받은 값 없음" : `마지막 받음 ${timeOf(r.at)} ${ago(r.at)}`);
+      // 실시간 연결이 끊기면 인터넷 끊김, 마지막 값이 freshMs(10초) 안이면 연결됨, 넘으면 값 없음
+      const fresh = r.t != null && Date.now() - r.at <= CONFIG.sync.freshMs;
+      const d = new Date(r.at);
+      els.link.dataset.on = live && fresh ? "on" : "off";
+      out(
+        "link-state",
+        !live
+          ? "인터넷 연결 끊김"
+          : fresh
+            ? "노트북 연결됨"
+            : r.t == null
+              ? "노트북 값 없음"
+              : `노트북 값 없음 (마지막 받음 ${pad2(d.getHours())}:${pad2(d.getMinutes())})`
+      );
     } else {
       const s = state.send;
       els.syncCard.dataset.sync = s.on && !s.failed ? "on" : "off";
@@ -1959,6 +1971,11 @@
       });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) fetchLatest();
+    });
+    window.addEventListener("offline", () => renderSync(env()));
+    window.addEventListener("online", () => {
+      renderSync(env());
+      fetchLatest();
     });
   }
 
