@@ -544,10 +544,16 @@
   plateGroup.position.y = Y1; // 기둥 윗면에 틈 없이 얹음
   plateGroup.add(new T.Mesh(plateGeo, M.plate));
   // 별 구멍 속: 두께 가운데에 별 모양 면. 불이 켜지면 빛 색으로
-  const starGeo = new T.ShapeGeometry(STARS.map(([x, z]) => starPath(new T.Shape(), x, z)), 10);
-  starGeo.rotateX(-Math.PI / 2);
-  const starFill = new T.Mesh(starGeo, M.starHole);
+  // 별마다 따로 둔다: 소개 페이지에서 별이 하나씩 빠져나가면(star-fall.js) 그 자리는 빈 구멍이 된다
+  const starFill = new T.Group();
   starFill.position.y = CFG.PLATE_T / 2;
+  const starMeshes = STARS.map(([x, z]) => {
+    const g = new T.ShapeGeometry(starPath(new T.Shape(), x, z), 10);
+    g.rotateX(-Math.PI / 2);
+    const m = new T.Mesh(g, M.starHole);
+    starFill.add(m);
+    return m;
+  });
   plateGroup.add(starFill);
   // M5 둥근머리 볼트(머리 지름 9.5, 높이 2.75) + 와셔(바깥지름 10, 두께 1), 기둥 중심(±55) 위
   const headGeo = new T.LatheGeometry(
@@ -643,6 +649,28 @@
       view: { rise: 0 },
       plate: { m: 1, angle: 0, cx: 0, cy: 0, r: 0 },
       size: showSphere.radius * 2,
+      // 상판 별 (star-fall.js): 별 하나 숨기기, 화면(캔버스 px)에서의 자리와 모양
+      stars: {
+        count: STARS.length,
+        hide(i, hidden) {
+          if (starMeshes[i]) starMeshes[i].visible = !hidden;
+        },
+        // 중심(x, y)과 별의 가로축(ax, ay), 세로축(bx, by) 벡터. 별 꼭짓점 반지름(11mm)만큼의 길이
+        project(i) {
+          const s = STARS[i];
+          if (!s) return null;
+          plateGroup.updateMatrixWorld(true);
+          const top = CFG.PLATE_T;
+          const pt = (x, z) => {
+            const v = V(x, top, z).applyMatrix4(plateGroup.matrixWorld).project(camera);
+            return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh];
+          };
+          const [cx, cy] = pt(s[0], s[1]);
+          const [ax, ay] = pt(s[0] + 11, s[1]);
+          const [bx, by] = pt(s[0], s[1] + 11);
+          return { x: cx, y: cy, ax: ax - cx, ay: ay - cy, bx: bx - cx, by: by - cy };
+        },
+      },
     };
   }
 

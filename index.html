@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Bitcount+Prop+Single&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=key1" />
+    <link rel="stylesheet" href="style.css?v=fall1" />
     <link rel="stylesheet" href="garden.css?v=ds1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
@@ -52,6 +52,8 @@
       </section>
       <!-- 첫 화면 검정이 다음 섹션 바탕색으로: 가운데부터 둥글게 밝아진다 -->
       <div class="hero-fade" aria-hidden="true"></div>
+      <!-- 상판에서 떨어진 별들 (star-fall.js). 섹션 글자보다 아래 층 -->
+      <div class="starfall" data-starfall aria-hidden="true"></div>
 
       <!-- A2. 메인 컨셉과 기능 3개 -->
       <section class="section feature feature--star-left" id="about" aria-labelledby="about-title">
@@ -298,10 +300,11 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-    <script src="lamp-scene.js?v=alu3" defer></script>
+    <script src="lamp-scene.js?v=fall1" defer></script>
     <script src="hero-motion.js?v=hw11" defer></script>
     <script src="nav-current.js?v=dark1" defer></script>
-    <script src="feature-motion.js?v=feat1" defer></script>
+    <script src="feature-motion.js?v=feat2" defer></script>
+    <script src="star-fall.js?v=fall2" defer></script>
     <script src="ds.js?v=ds1" defer></script>
   </body>
 </html>

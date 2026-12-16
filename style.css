@@ -261,6 +261,7 @@
   /* 소개 섹션의 큰 별: 첫 화면 원판 별과 같은 색, 화면 가장자리에 3분의 2만 보인다 */
   --feature-star-color: var(--scene-signal);
   --feature-star-size: 44vw;
+  --starfall-base: 100px; /* 떨어지는 별 요소의 기본 크기. 실제 크기는 star-fall.js가 변환으로 */
   --scene-cable: var(--color-text-primary);
 }
 
@@ -1109,6 +1110,41 @@ html.intro-on body {
   -webkit-mask: url("images/onsil_star.svg") center / contain no-repeat;
   mask: url("images/onsil_star.svg") center / contain no-repeat;
   will-change: transform;
+}
+
+/* 상판에서 떨어진 별들 (star-fall.js): 첫 화면 뒤, 섹션 글자 아래 층에 문서 좌표로 놓인다.
+   움직일 때는 섹션 별 자리(.feature__star)는 자리 표시로만 쓰고 숨긴다.
+   움직임 줄이기면 star-fall.js가 아무것도 하지 않아 섹션 별이 제자리에 보인다. */
+.starfall {
+  position: absolute;
+  top: var(--space-0);
+  left: var(--space-0);
+  width: 100%;
+  height: var(--space-0);
+  overflow-x: clip;
+  pointer-events: none;
+}
+.starfall__star {
+  position: absolute;
+  top: calc(var(--starfall-base) / -2);
+  left: calc(var(--starfall-base) / -2);
+  width: var(--starfall-base);
+  height: var(--starfall-base);
+  background: var(--feature-star-color);
+  -webkit-mask: url("images/onsil_star.svg") center / contain no-repeat;
+  mask: url("images/onsil_star.svg") center / contain no-repeat;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.starfall__star[hidden] {
+  display: none;
+}
+.has-starfall .feature__star {
+  visibility: hidden;
+}
+/* 푸터는 떨어진 별보다 위 층 */
+.footer {
+  position: relative;
 }
 
 .feature__body {
