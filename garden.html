@@ -13,8 +13,8 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Bitcount+Prop+Single&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=plain1" />
-    <link rel="stylesheet" href="garden.css?v=plain2" />
+    <link rel="stylesheet" href="style.css?v=fig1" />
+    <link rel="stylesheet" href="garden.css?v=fig2" />
   </head>
   <body>
     <header class="nav">
@@ -109,7 +109,8 @@
 
                   <div class="gauge" data-gauge>
                     <div class="gauge__row t-body-s">
-                      <span>성장</span>
+                      <!-- 자라는 상태: 작은 상판 별. 잘 자람 노랗게 채움, 느림 연하게, 멈춤 빈 테두리 (data-growth) -->
+                      <span class="gauge__label">성장<svg class="grow-star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0,-11 Q1.98,-1.98 11,0 Q1.98,1.98 0,11 Q-1.98,1.98 -11,0 Q-1.98,-1.98 0,-11 Z" /></svg></span>
                     </div>
                     <div
                       class="gauge__track"
@@ -126,51 +127,40 @@
                     <ol class="stage-icons" aria-label="성장 단계" data-stage-scale></ol>
                   </div>
 
-                  <!-- 자라는 상태 문구는 화면에서 빼고 스크린 리더용으로만. 화면에서는 다이얼 가운데 별이 보여 준다 -->
-                  <p class="sr-only" aria-live="polite" data-out="plant-note">환경 읽는 중</p>
+                  <!-- 자라는 상태 문구는 화면에서 빼고 스크린 리더용으로만. 화면에서는 왼쪽 성장 단계 아이콘이 보여 준다 -->
+                  <p class="note t-caption sr-only" aria-live="polite" data-out="plant-note">환경 읽는 중</p>
 
                   <div class="sun" data-sun-card>
                     <button class="btn btn--utility btn--s" type="button" data-sun><span class="btn__icon btn__icon--star" aria-hidden="true"></span>햇빛 주기</button>
-                    <p class="t-caption muted" aria-live="polite" data-out="sun-note">램프가 3초 동안 가장 밝게 켜진다</p>
+                    <p class="note t-caption sr-only" aria-live="polite" data-out="sun-note">램프가 3초 동안 가장 밝게 켜진다</p>
                   </div>
                 </div>
               </article>
 
               <div class="garden__panel">
                 <!-- 환경 다이얼: 상판(해) 모양. 바깥 링 화면 온도 27~32°C, 안쪽 링 습도 지수 0~100.
-                     노란 띠는 좋아하는 범위, 별 표시는 지금 값. 가운데 숫자는 화면 온도, 뒤의 큰 별은 자라는 상태 -->
+                     노란 띠는 좋아하는 범위, 별 표시는 지금 값. 가운데 숫자는 화면 온도 -->
                 <div class="dial" data-dial data-growth="stop">
-                  <button class="dial__lamp" type="button" aria-expanded="false" aria-describedby="dial-lamp-time" data-dial-lamp>
-                    <svg class="dial__lamp-icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <ellipse cx="12" cy="5.5" rx="9" ry="2.5" />
-                      <path d="M7 8.5 H17 L15.5 19 H8.5 Z" />
-                      <path class="dial__lamp-stand" d="M12 19 V22 M8 22 H16" />
-                    </svg>
-                    <span class="sr-only" data-out="dial-lamp">램프 끊김</span>
-                  </button>
-                  <p class="dial__lamp-time t-caption" id="dial-lamp-time" role="status" data-out="dial-lamp-time">받은 값 없음</p>
                   <div class="dial__face">
                     <svg class="dial__svg" viewBox="0 0 200 200" aria-hidden="true">
-                      <circle class="dial__disc" cx="100" cy="100" r="98" />
                       <g class="dial__ring dial__ring--temp">
-                        <circle class="dial__track" cx="100" cy="100" r="84" pathLength="360" />
                         <circle class="dial__band" cx="100" cy="100" r="84" pathLength="360" data-dial-band="temp" />
                       </g>
                       <g class="dial__ring dial__ring--hum">
-                        <circle class="dial__track" cx="100" cy="100" r="66" pathLength="360" />
                         <circle class="dial__band" cx="100" cy="100" r="66" pathLength="360" data-dial-band="hum" />
                       </g>
-                      <text class="dial__tick" font-size="9" x="56" y="186" text-anchor="middle">27</text>
-                      <text class="dial__tick" font-size="9" x="144" y="186" text-anchor="middle">32</text>
-                      <text class="dial__tick" font-size="9" x="74" y="167" text-anchor="middle">0</text>
-                      <text class="dial__tick" font-size="9" x="126" y="167" text-anchor="middle">100</text>
-                      <path class="dial__grow" d="M0,-11 Q1.98,-1.98 11,0 Q1.98,1.98 0,11 Q-1.98,1.98 -11,0 Q-1.98,-1.98 0,-11 Z" transform="translate(100 100) scale(4.6)" />
+                      <text class="dial__tick" font-size="9" x="56" y="174" text-anchor="middle">27</text>
+                      <text class="dial__tick" font-size="9" x="144" y="174" text-anchor="middle">32</text>
+                      <text class="dial__tick" font-size="9" x="64" y="158" text-anchor="middle">0</text>
+                      <text class="dial__tick" font-size="9" x="133" y="158" text-anchor="middle">100</text>
                       <g class="dial__mark" data-dial-mark="temp"><path d="M0,-11 Q1.98,-1.98 11,0 Q1.98,1.98 0,11 Q-1.98,1.98 -11,0 Q-1.98,-1.98 0,-11 Z" transform="translate(100 16) scale(0.8)" /></g>
                       <g class="dial__mark" data-dial-mark="hum"><path d="M0,-11 Q1.98,-1.98 11,0 Q1.98,1.98 0,11 Q-1.98,1.98 -11,0 Q-1.98,-1.98 0,-11 Z" transform="translate(100 34) scale(0.8)" /></g>
                     </svg>
                     <p class="dial__value"><span data-out="screen-temp">27.0</span><span class="dial__unit">°C</span></p>
                   </div>
                   <p class="dial__real t-caption">실제 <span data-out="real-temp">24.0°C</span> <span data-out="hum">50%</span></p>
+                  <!-- 받기 모드만: 노트북 연결 상태와 마지막 받은 시간 -->
+                  <p class="link t-caption" role="status" data-link data-receive-only><span class="link__dot" aria-hidden="true"></span><span data-out="link-state">노트북 끊김</span> <span class="muted" data-out="link-time">받은 값 없음</span></p>
                   <p class="sr-only" data-out="dial-sr"></p>
                 </div>
 
@@ -182,7 +172,7 @@
                   <div class="presets" data-send-only>
                     <button class="btn btn--secondary btn--s" type="button" data-connect>램프 연결</button>
                   </div>
-                  <p class="t-caption muted" aria-live="polite" data-out="lamp-note" data-send-only>9600bps, 크롬에서 연결</p>
+                  <p class="note t-caption sr-only" aria-live="polite" data-out="lamp-note" data-send-only>9600bps, 크롬에서 연결</p>
                   <!-- 테스트용: 아두이노 없이 햇빛 명령 받기. 주소에 ?test=1 이 있을 때만 보이고, 기본은 꺼짐 -->
                   <div class="vlamp t-caption" data-send-only data-test-only hidden>
                     <button class="vlamp__toggle" type="button" aria-pressed="false" data-vlamp>가상 램프</button>
@@ -202,9 +192,9 @@
                   </dl>
                   <div class="presets" data-send-only>
                     <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-send>온도 보내기</button>
-                    <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-autotest>자동 테스트</button>
+                    <button class="btn btn--utility btn--s" type="button" aria-pressed="false" data-autotest hidden>자동 테스트</button>
                   </div>
-                  <p class="t-caption muted" aria-live="polite" data-out="sync-note">켜면 2초마다 Supabase로 보냄</p>
+                  <p class="note t-caption sr-only" aria-live="polite" data-out="sync-note">켜면 2초마다 Supabase로 보냄</p>
                 </div>
 
                 <div class="garden__group" data-send-only>
@@ -367,7 +357,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js" defer></script>
     <script src="garden-supabase.js?v=garden17" defer></script>
     <script src="garden-store.js?v=garden17" defer></script>
-    <script src="garden.js?v=plain2" defer></script>
+    <script src="garden.js?v=fig2" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js" defer></script>
     <script src="lowpoly3d.js?v=lp3d3" defer></script>
     <script src="postcard.js?v=card1" defer></script>

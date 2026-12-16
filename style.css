@@ -816,20 +816,23 @@ button {
   height: var(--space-2xs);
   background: var(--input-border-filled);
 }
+/* 손잡이: 상판 별 (다이얼 위 별 표시와 같은 모양) */
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: var(--space-lg);
-  height: var(--space-xl);
-  margin-top: calc((var(--space-xl) - var(--space-2xs)) / -2);
-  border-radius: var(--radius-xs);
+  width: var(--hit-area-min);
+  height: var(--hit-area-min);
+  margin-top: calc((var(--hit-area-min) - var(--space-2xs)) / -2);
   background: var(--color-bg-inverse);
+  -webkit-mask: url("images/onsil_star.svg") center / contain no-repeat;
+  mask: url("images/onsil_star.svg") center / contain no-repeat;
 }
 .range::-moz-range-thumb {
-  width: var(--space-lg);
-  height: var(--space-xl);
+  width: var(--hit-area-min);
+  height: var(--hit-area-min);
   border: var(--space-0);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-none);
   background: var(--color-bg-inverse);
+  mask: url("images/onsil_star.svg") center / contain no-repeat;
 }
 
 
@@ -1143,13 +1146,17 @@ html.intro-on body {
   text-wrap: balance;
 }
 
-/* 섹션 사이 이야기 한 줄: 본문보다 조금 크고 큰 영어 제목보다 훨씬 작다. 별보다 위 층 */
+/* 섹션 사이 이야기 한 줄: 본문보다 조금 크고 큰 영어 제목보다 훨씬 작다. 별보다 위 층.
+   다음 섹션 제목 바로 위(--space-xl)에 붙는다. 섹션 위 여백 안으로 내려가 앞뒤 섹션 자리는 그대로 */
 .story {
   position: relative;
   z-index: var(--layer-type);
+  margin-block: calc(var(--section-padding-y) - var(--space-xl)) calc(var(--space-xl) - var(--section-padding-y));
   font: var(--text-body-l);
-  text-align: center;
   text-wrap: balance;
+}
+.story__text {
+  display: block;
 }
 
 .feature__body {
@@ -1214,9 +1221,19 @@ html.intro-on body {
   .sunfall__line {
     font: var(--text-tech-l);
   }
+  /* 제목이 왼쪽인 섹션 앞은 왼쪽 끝, 제목이 오른쪽인 섹션 앞(story--inset)은 넷째 칸에서 시작 */
   .story {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(var(--space-0), 1fr));
+    column-gap: var(--grid-gutter);
     font: var(--text-heading-h3);
     letter-spacing: var(--tracking-h3);
+  }
+  .story__text {
+    grid-column: 1 / -1;
+  }
+  .story--inset .story__text {
+    grid-column: 4 / -1;
   }
   .feature__inner {
     display: grid;

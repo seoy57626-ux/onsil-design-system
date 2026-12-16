@@ -41,7 +41,7 @@
 }
 
 /* ---------- 1 · 화분 고르기 ----------
-   화면 높이를 세로 칸 셋(열대, 분재, 열매)으로 나눈다. 칸 사이는 얇은 선 하나.
+   화면 높이를 세로 칸 셋(열대, 분재, 열매)으로 나눈다. 칸 사이는 선 없이 여백으로만 나눈다.
    새싹 그림(800칸 정사각, 화분은 세로 60~96%)을 칸보다 크게 깔아 화분이 칸 가운데쯤 크게 온다.
    칸에 올리거나 포커스하면(휴대폰은 화면에 들어오면 한 번) 이름이 올라가고 설명이 마스크 안에서 올라온다. */
 .pick {
@@ -75,9 +75,6 @@
 }
 .pick__col {
   height: calc(100svh * 0.6);
-}
-.pick__col + .pick__col {
-  border-top: var(--border-width-hairline) solid var(--color-border-hairline);
 }
 .pick__btn {
   position: relative;
@@ -204,8 +201,10 @@
     height: calc(100svh - var(--nav-height) - var(--space-2xl));
   }
   /* 제목은 칸 위쪽에 겹친다: 칸은 제목 윗변에서 한 칸(--space-xl) 아래부터 */
+  /* 설명은 제목과 한 틈(--space-sm) 띄우고, 큰 제목 첫 글자의 보이는 왼쪽 끝에 맞춘다.
+     띄운 만큼 위로 올려 제목과 칸 자리는 그대로 */
   .pick__head {
-    row-gap: var(--space-0);
+    margin-top: calc(var(--space-sm) * -1);
     padding-bottom: var(--space-0);
     margin-bottom: calc(var(--space-xl) - var(--text-tech-xl-size));
   }
@@ -216,9 +215,8 @@
     height: auto;
     min-height: var(--space-0);
   }
-  .pick__col + .pick__col {
-    border-top: none;
-    border-left: var(--border-width-hairline) solid var(--color-border-hairline);
+  .pick__lead {
+    padding-inline-start: var(--space-sm);
   }
   .pick__media {
     top: 46%;
@@ -281,7 +279,7 @@
 }
 /* ---------- 환경 다이얼 (상판 모양) ----------
    바깥 링 화면 온도, 안쪽 링 습도 지수. 노란 띠는 좋아하는 범위, 링 위 별은 지금 값.
-   가운데 숫자는 화면 온도(점 글씨), 그 뒤 큰 별은 자라는 상태: 잘 자람 채움, 느림 연하게, 멈춤 빈 테두리.
+   바탕 원판 없이 흰 바탕 위에 띠만 놓는다. 가운데 숫자는 화면 온도(점 글씨).
    햇빛을 받는 3초 동안(data-sunlight="on") 다이얼 전체가 가장 밝아진다 */
 .dial {
   --dial-size: calc(var(--space-6xl) * 3.5);
@@ -304,48 +302,20 @@
   height: auto;
   overflow: visible;
 }
-.dial__disc {
-  fill: var(--color-bg-surface-muted);
-  transition: fill var(--motion-duration-cinematic) var(--motion-ease-drift);
-}
-/* 링: 원 둘레를 360으로 두고 12시에서 시작하게 돌린다. 아래 90도는 비운다 */
-.dial__track,
+/* 링: 원 둘레를 360으로 두고 12시에서 시작하게 돌린다. 띠 끝은 둥글게 */
 .dial__band {
   fill: none;
+  stroke: var(--scene-signal);
   stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 0 360;
   transform: rotate(-90deg);
   transform-box: view-box;
   transform-origin: 50% 50%;
 }
-.dial__track {
-  stroke: var(--color-bg-canvas);
-  stroke-dasharray: 270 90;
-  stroke-dashoffset: -225;
-}
-.dial__band {
-  stroke: var(--scene-signal);
-  stroke-dasharray: 0 360;
-}
 .dial__tick {
   fill: var(--color-text-secondary);
-  font-family: var(--font-mono);
-}
-/* 자라는 상태 별 */
-.dial__grow {
-  fill: var(--scene-signal);
-  stroke: var(--color-clear);
-  stroke-width: var(--border-width-focus);
-  vector-effect: non-scaling-stroke;
-  transition:
-    fill var(--motion-duration-slow) var(--motion-ease-standard),
-    stroke var(--motion-duration-slow) var(--motion-ease-standard);
-}
-.dial[data-growth="slow"] .dial__grow {
-  fill: var(--color-bg-accent-soft);
-}
-.dial[data-growth="stop"] .dial__grow {
-  fill: var(--color-clear);
-  stroke: var(--color-text-primary);
+  font-family: var(--font-dot);
 }
 /* 지금 값: 링 위 별. 값이 바뀌면 원을 따라 부드럽게 옮겨 간다 */
 .dial__mark {
@@ -385,69 +355,9 @@
   box-shadow: var(--effect-glow-lime);
   transition-duration: var(--motion-duration-slow);
 }
-.screen[data-sunlight="on"] .dial__disc {
-  fill: var(--color-bg-accent-soft);
-  transition-duration: var(--motion-duration-slow);
-}
-.screen[data-sunlight="on"] .dial__grow {
-  fill: var(--scene-signal);
-}
-/* 램프 아이콘: 연결되면 채움, 끊기면 빈 아이콘. 올리거나 누르면 마지막 받은 시간이 작게 */
-.dial__lamp {
-  position: absolute;
-  top: var(--space-0);
-  right: var(--space-0);
-  z-index: var(--layer-ui);
-  display: grid;
-  place-items: center;
-  width: var(--hit-area-min);
-  height: var(--hit-area-min);
-  padding: var(--space-0);
-  border: none;
-  background: none;
-  color: var(--color-text-primary);
-  cursor: pointer;
-}
-.dial__lamp-icon {
-  width: calc(var(--icon-size) * 1.5);
-  height: calc(var(--icon-size) * 1.5);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.dial__lamp[data-on="on"] .dial__lamp-icon :is(ellipse, path:not(.dial__lamp-stand)) {
-  fill: var(--scene-signal);
-}
-.dial__lamp-time {
-  position: absolute;
-  top: var(--hit-area-min);
-  right: var(--space-0);
-  z-index: var(--layer-ui);
-  margin: var(--space-0);
-  padding: var(--space-2xs) var(--space-xs);
-  background: var(--color-bg-canvas);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--motion-duration-fast) var(--motion-ease-standard),
-    visibility var(--motion-duration-fast);
-}
-.dial__lamp:hover + .dial__lamp-time,
-.dial__lamp:focus-visible + .dial__lamp-time,
-.dial__lamp[aria-expanded="true"] + .dial__lamp-time {
-  opacity: 1;
-  visibility: visible;
-}
 @media (prefers-reduced-motion: reduce) {
   .dial__face,
-  .dial__disc,
-  .dial__grow,
-  .dial__mark,
-  .dial__lamp-time {
+  .dial__mark {
     transition: none;
   }
 }
@@ -485,6 +395,14 @@
 .garden__group {
   display: grid;
   gap: var(--space-sm);
+}
+/* 램프 묶음: 제목과 연결 버튼 사이를 조금 더 띄운다. 묶음 사이는 패널 간격에 한 틈 더 */
+.garden__group[data-lamp-card] {
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+.garden__group:has(> .field) {
+  margin-top: var(--space-xl);
 }
 .garden__lamp-title {
   font: var(--text-heading-h3);
@@ -542,6 +460,32 @@
   transform-origin: left center;
   transform: scaleX(var(--gauge, 0));
   transition: transform var(--motion-duration-cinematic) var(--motion-ease-standard);
+}
+/* 자라는 상태 별: 성장 글자 옆에 작게. 잘 자람 채움, 느림 연하게, 멈춤 빈 테두리 */
+.gauge__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.grow-star {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: var(--scene-signal);
+  stroke: var(--color-text-primary);
+  stroke-width: var(--border-width-hairline);
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--motion-duration-slow) var(--motion-ease-standard);
+}
+.gauge[data-growth="slow"] .grow-star {
+  fill: var(--color-bg-accent-soft);
+}
+.gauge[data-growth="stop"] .grow-star {
+  fill: var(--color-clear);
+}
+@media (prefers-reduced-motion: reduce) {
+  .grow-star {
+    transition: none;
+  }
 }
 .gauge[data-done] .gauge__row,
 .gauge[data-done] .gauge__track {
@@ -1016,8 +960,33 @@ html:has(.specimen[open]) {
 }
 
 /* ---------- 실시간 (Supabase) ---------- */
-.garden[data-mode="receive"] [data-send-only] {
+.garden[data-mode="receive"] [data-send-only],
+.garden:not([data-mode="receive"]) [data-receive-only] {
   display: none;
+}
+/* 문제가 생겼을 때만 보이는 안내 (garden.js note). 평소에는 sr-only로 숨는다 */
+.note {
+  margin: var(--space-0);
+  color: var(--color-text-primary);
+}
+/* 받기 모드: 노트북 연결 표시. 연결되면 노란 점, 끊기면 빈 점 */
+.link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-sm);
+  margin: var(--space-0);
+}
+.link__dot {
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-clear);
+}
+.link[data-on="on"] .link__dot {
+  background: var(--scene-signal);
 }
 .garden__mode-link {
   justify-self: start;

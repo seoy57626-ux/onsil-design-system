@@ -737,7 +737,7 @@
 
   async function connectLamp() {
     if (!("serial" in navigator)) {
-      setLampNote("이 브라우저는 연결 불가, 크롬 필요");
+      setLampNote("이 브라우저는 연결 불가, 크롬 필요", true);
       return;
     }
     try {
@@ -745,7 +745,7 @@
       await serial.port.open({ baudRate: CONFIG.serial.baudRate });
     } catch (err) {
       serial.port = null;
-      setLampNote(err && err.name === "NotFoundError" ? "포트 선택 안 됨" : "연결 실패, 다시 시도");
+      setLampNote(err && err.name === "NotFoundError" ? "포트 선택 안 됨" : "연결 실패, 다시 시도", true, true);
       return;
     }
     state.sensor = { connected: true, t: null, h: null, sun: 0, at: 0 };
@@ -809,7 +809,7 @@
     Object.assign(serial, { port: null, reader: null, piped: null, closing: false });
     const was = state.sensor.connected;
     state.sensor = { connected: false, t: null, h: null, sun: 0, at: 0 };
-    if (was) setLampNote("연결 끊김, 슬라이더 값 사용");
+    if (was) setLampNote("연결 끊김, 슬라이더 값 사용", true, true);
     render(env());
   }
 
@@ -840,6 +840,19 @@
      ========================================================= */
   const $ = (sel) => document.querySelector(sel);
   const out = (key, text) => document.querySelectorAll(`[data-out="${key}"]`).forEach((el) => (el.textContent = text));
+  // 안내 문구: 문제가 생겼을 때(alert)만 화면에 보이고, 평소에는 스크린 리더용으로만 남긴다.
+  // 한 번 일어난 문제(brief)는 ALERT_MS 뒤 다시 숨긴다. 계속되는 문제는 풀릴 때까지 보인다
+  const ALERT_MS = 5000;
+  const noteTimers = {};
+  const note = (key, text, alert, brief = false) => {
+    clearTimeout(noteTimers[key]);
+    const nodes = document.querySelectorAll(`[data-out="${key}"]`);
+    nodes.forEach((el) => {
+      el.textContent = text;
+      el.classList.toggle("sr-only", !alert);
+    });
+    if (alert && brief) noteTimers[key] = setTimeout(() => nodes.forEach((el) => el.classList.add("sr-only")), ALERT_MS);
+  };
   const SOURCE_NAME = { sensor: "램프 센서", slider: "슬라이더", test: "자동 테스트" };
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // 받침에 따라 "로" 또는 "으로"
@@ -871,13 +884,13 @@
     sun: $("[data-sun]"),
     vlamp: $("[data-vlamp]"),
     dial: $("[data-dial]"),
-    dialLamp: $("[data-dial-lamp]"),
+    link: $("[data-link]"),
   };
   const plantView = createPlantView($("[data-plant-box]"));
   let lampNote = "9600bps, 크롬에서 연결";
-  const setLampNote = (text) => {
+  const setLampNote = (text, alert = false, brief = false) => {
     lampNote = text;
-    out("lamp-note", text);
+    note("lamp-note", text, alert, brief);
   };
 
   function setupSliders() {
@@ -973,8 +986,10 @@
     renderLikes(pot.cat, pot.variety);
     out("plant-time", clock(pot.seconds));
     out("plant-title", v ? `${v.name} ${stageName}` : stageName);
-    out("plant-note", noteFor(pot, e));
-    els.dial.dataset.growth = growthState(pot);
+    note("plant-note", noteFor(pot, e), pot.waiting && state.remote.t != null);
+    const growth = growthState(pot);
+    els.dial.dataset.growth = growth;
+    els.gauge.dataset.growth = growth;
 
     const pct = Math.floor(pot.gauge * 100);
     out("gauge-num", `${pct}%`);
@@ -1069,17 +1084,6 @@
     const L = pot && likedRanges(pot.cat, pot.variety);
     const now = e.missing ? "받은 값 없음" : `화면 ${e.screenT.toFixed(1)}°C, 습도 지수 ${Math.round(e.hIdx)}`;
     out("dial-sr", L ? `${now}. 좋아하는 범위 화면 ${L.temp[0]}~${L.temp[1]}°C, 습도 지수 ${L.hum[0]}~${L.hum[1]}` : now);
-  }
-
-  // 램프 아이콘: 연결되면 채움, 끊기면 빈 아이콘. 올리거나 누르면 마지막 받은 시간
-  function renderLampIcon() {
-    const receive = state.mode === "receive";
-    const r = state.remote;
-    const on = receive ? r.status === "live" && !r.error : state.sensor.connected;
-    const at = receive ? (r.t == null ? 0 : r.at) : state.sensor.at;
-    els.dialLamp.dataset.on = on ? "on" : "off";
-    out("dial-lamp", on ? "램프 연결됨" : "램프 끊김");
-    out("dial-lamp-time", at ? `마지막 받음 ${timeOf(at)} ${ago(at)}` : "받은 값 없음");
   }
 
   // 품종이 갈려서 좋아하는 범위가 바뀌면 다시 그립니다
@@ -1857,7 +1861,6 @@
   };
 
   function renderSync(e) {
-    renderLampIcon();
     if (state.mode === "receive") {
       const r = state.remote;
       const live = r.status === "live";
@@ -1872,6 +1875,10 @@
         "sync-note",
         r.error ? "Supabase 읽기 실패" : !live ? "다시 연결 중" : e.waiting ? "노트북 값 대기 중" : "노트북 값으로 자라는 중"
       );
+      // 받기 모드: 다이얼 아래 작은 표시로 노트북 연결 상태와 마지막 받은 시간
+      els.link.dataset.on = live && !r.error ? "on" : "off";
+      out("link-state", r.error ? "노트북 읽기 실패" : live ? "노트북 연결됨" : r.status === "connecting" ? "노트북 연결 중" : "노트북 끊김");
+      out("link-time", r.t == null ? "받은 값 없음" : `마지막 받음 ${timeOf(r.at)} ${ago(r.at)}`);
     } else {
       const s = state.send;
       els.syncCard.dataset.sync = s.on && !s.failed ? "on" : "off";
@@ -1881,9 +1888,10 @@
       out("sync-value-1", `${SOURCE_NAME[e.source]} ${e.realT.toFixed(1)}°C`);
       out("sync-label-2", "마지막 보냄");
       out("sync-value-2", s.lastAt ? `${timeOf(s.lastAt)} ${ago(s.lastAt)}` : "없음");
-      out(
+      note(
         "sync-note",
-        s.failed ? "보내기 실패, 인터넷과 테이블 권한 확인 필요" : s.on ? "2초마다 Supabase로 보내는 중" : "켜면 2초마다 Supabase로 보냄"
+        s.failed ? "보내기 실패, 인터넷과 테이블 권한 확인 필요" : s.on ? "2초마다 Supabase로 보내는 중" : "켜면 2초마다 Supabase로 보냄",
+        s.on && s.failed
       );
       els.send.setAttribute("aria-pressed", String(s.on));
       els.autotest.setAttribute("aria-pressed", String(s.autoTest));
@@ -1960,10 +1968,11 @@
      진짜 램프가 없고 가상 램프가 켜져 있으면 'S' 대신 화면의 작은 램프가 3초 동안 가장 밝아집니다. */
   const SUN_IDLE = "램프가 3초 동안 가장 밝게 켜진다";
   let sunNoteTimer = 0;
+  const SUN_ALERTS = ["보내기 실패", "램프 연결 안 됨"];
   function setSunNote(text, keep) {
-    out("sun-note", text);
+    note("sun-note", text, SUN_ALERTS.includes(text));
     clearTimeout(sunNoteTimer);
-    if (!keep) sunNoteTimer = setTimeout(() => out("sun-note", SUN_IDLE), CONFIG.sun.noteMs);
+    if (!keep) sunNoteTimer = setTimeout(() => note("sun-note", SUN_IDLE, false), CONFIG.sun.noteMs);
   }
 
   // 화면에 햇빛을 lampMs 동안 비춥니다 (게이지도 그동안 조금 더 빨리 참)
@@ -2154,7 +2163,8 @@
     state.demo = !state.demo;
     render(env());
   });
-  setLampNote(HAS_SERIAL ? lampNote : "이 브라우저는 연결 불가, 크롬 필요");
+  if (HAS_SERIAL) setLampNote(lampNote);
+  else setLampNote("이 브라우저는 연결 불가, 크롬 필요", true);
 
   // 보내기 / 받기
   $(".garden").dataset.mode = state.mode;
@@ -2191,11 +2201,6 @@
   const TEST = PARAMS.get("test") === "1";
   document.querySelectorAll("[data-test-only]").forEach((el) => (el.hidden = !TEST));
   els.sun.addEventListener("click", giveSun);
-  // 램프 아이콘: 누르면 마지막 받은 시간을 보였다 숨긴다 (마우스를 올려도 보인다)
-  els.dialLamp.addEventListener("click", () => {
-    const open = els.dialLamp.getAttribute("aria-expanded") !== "true";
-    els.dialLamp.setAttribute("aria-expanded", String(open));
-  });
   els.vlamp.addEventListener("click", () => {
     if (!TEST || state.sensor.connected) return renderVlamp(); // 진짜 램프가 있으면 켜지 않습니다
     state.vlamp.on = !state.vlamp.on;
