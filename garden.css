@@ -543,6 +543,10 @@
   transform: scaleX(var(--gauge, 0));
   transition: transform var(--motion-duration-cinematic) var(--motion-ease-standard);
 }
+.gauge[data-done] .gauge__row,
+.gauge[data-done] .gauge__track {
+  display: none;
+}
 .gauge.is-falling .gauge__fill {
   background: var(--color-text-secondary);
 }

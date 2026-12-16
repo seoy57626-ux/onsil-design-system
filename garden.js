@@ -980,7 +980,8 @@
     out("gauge-num", `${pct}%`);
     els.gauge.style.setProperty("--gauge", pot.gauge.toFixed(4));
     els.gauge.classList.toggle("is-falling", pot.falling);
-    els.gauge.hidden = done;
+    // 다 자라면 막대만 숨기고 새싹, 성장, 완성 아이콘은 남긴다
+    els.gauge.toggleAttribute("data-done", done);
     els.gaugeBar.setAttribute("aria-valuenow", String(pct));
 
     renderSteps(names, pot.stage);
