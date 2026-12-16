@@ -264,18 +264,6 @@
   --scene-cable: var(--color-text-primary);
 }
 
-/* ---------- Temperature stages ----------
-   The doc defines no stage colors ("온도 단계마다 색을 새로 만들지 않기").
-   The demo screen therefore reuses existing semantic tokens in order
-   cool to warm: fog grey, diffuser light, lamp light, temperature signal. */
-:root {
-  --stage-sprout-bg: var(--color-bg-surface); /* 새싹 단계 화면은 흰 바탕 (사이트 바탕과 같음) */
-  --stage-leaf-bg: var(--color-bg-surface);
-  --stage-bud-bg: var(--color-bg-accent-soft);
-  --stage-bloom-bg: var(--color-bg-accent);
-  --stage-text: var(--color-text-on-accent);
-}
-
 /* ---------- Layout modes (Layout collection) ---------- */
 @media (min-width: 768px) {
   :root {
@@ -1285,25 +1273,10 @@ html.intro-on body {
 }
 
 /* ---------- C · Demo (shelf grid on a stage screen) ---------- */
-/* 화면 패널은 테두리 없이 바탕색과 여백으로만 나뉜다 */
+/* 화면 패널은 바탕색, 테두리, 선 없이 여백으로만 나뉜다. 자라는 단계와 상관없이 페이지와 같은 흰 바탕 */
 .screen {
-  background: var(--stage-bg, var(--stage-leaf-bg));
-  color: var(--stage-text);
-  transition: background-color var(--motion-duration-cinematic) var(--motion-ease-drift);
-}
-.screen[data-stage="sprout"] {
-  --stage-bg: var(--stage-sprout-bg);
-}
-.screen[data-stage="leaf"] {
-  --stage-bg: var(--stage-leaf-bg);
-}
-.screen[data-stage="bud"] {
-  --stage-bg: var(--stage-bud-bg);
-}
-.screen[data-stage="bloom"] {
-  --stage-bg: var(--stage-bloom-bg);
-  /* 진한 라임 위에서는 회색 글자가 4.5:1에 못 미쳐(4.47) 보조 글자도 화면 글자색으로 */
-  --color-text-secondary: var(--stage-text);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
 }
 .screen__bar {
   display: flex;
@@ -1398,7 +1371,7 @@ html.intro-on body {
 /* Text inside the stage screen follows the stage text color for contrast on every stage */
 .screen .field__label,
 .screen .field__helper {
-  color: var(--stage-text);
+  color: var(--color-text-primary);
 }
 
 /* On the stage screen the card edge must stay visible on every stage color,

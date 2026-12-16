@@ -175,7 +175,6 @@
     qrUrl: "https://seoy57626-ux.github.io/onsil-design-system/garden.html",
 
     stages: ["새싹"], // 카테고리 공통 단계. 그다음부터는 품종 단계
-    screenStages: ["sprout", "leaf", "bud", "bloom"], // style.css의 화면 배경 단계
 
     // 그림 파일. 없으면 임시 그림이 나옵니다.
     // plants-lowpoly: images/plants의 내 그림을 garden-lowpoly-extract.py로 바꾼 로우폴리 그림 (같은 크기, 같은 이름)
@@ -984,8 +983,6 @@
     els.gauge.hidden = done;
     els.gaugeBar.setAttribute("aria-valuenow", String(pct));
 
-    const bg = CONFIG.screenStages;
-    els.screen.dataset.stage = bg[Math.round(((pot.stage - 1) / (names.length - 1)) * (bg.length - 1))];
     renderSteps(names, pot.stage);
 
     plantView.setImage(stageSpec(pot.cat, pot.stage, pot.variety), pot.ticks > 0);
