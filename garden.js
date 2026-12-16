@@ -1206,6 +1206,8 @@
     el.setAttribute("role", "button");
     el.tabIndex = 0;
     el.setAttribute("aria-label", speciesName(item));
+    el.dataset.variety = item.variety || ""; // 엽서 우표에 쓰는 이름 (postcard.js)
+    el.dataset.en = speciesEn(item, true);
     el.innerHTML = '<div class="plant-box"></div><span class="greenhouse__handle" aria-hidden="true"></span>';
     const p = { item, index, el, place: item.placement ? { ...item.placement } : { x: 0.5, y: 1, scale: 1 } };
     showFinalPlant(el.querySelector(".plant-box"), item, true);

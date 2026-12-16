@@ -945,3 +945,222 @@ html:has(.specimen[open]) {
   background: var(--color-bg-accent);
   box-shadow: 0 0 var(--space-sm) var(--space-2xs) var(--color-bg-accent);
 }
+
+/* ---------- 3-2 · 엽서 (postcard.js) ----------
+   가로 148:100 흰 엽서. 자리와 크기는 엽서 1mm(--postcard-u = 엽서 너비 / 148) 단위로,
+   postcard.js의 배치 표와 같은 값을 쓴다. 저장 PNG도 같은 표로 그린다. */
+html:has(.postcard[open]) {
+  overflow: hidden;
+}
+.postcard {
+  width: min(100% - var(--space-xl), var(--container-max-width));
+  max-width: none;
+  max-height: calc(100dvh - var(--space-xl));
+  padding: var(--space-0);
+  border: none;
+  background: var(--color-bg-surface-muted);
+  color: var(--color-text-primary);
+  overflow: hidden;
+}
+.postcard[open] {
+  display: flex;
+  flex-direction: column;
+}
+.postcard::backdrop {
+  background: var(--specimen-scrim);
+}
+.postcard__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-lg);
+  background: var(--card-hud-header-bg);
+  color: var(--card-inverse-text);
+}
+.postcard__title {
+  margin: var(--space-0);
+}
+.postcard__status {
+  flex: 1;
+  margin: var(--space-0);
+  color: var(--card-inverse-text);
+}
+.postcard__action {
+  color: var(--card-inverse-text);
+}
+/* 검정 바 위: 올리거나 포커스하면 밝은 신호색 (도감 닫기와 같게) */
+.postcard__action:hover,
+.postcard__action:focus-visible,
+.postcard__action:active {
+  color: var(--color-bg-accent);
+}
+.postcard__scroll {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-sm); /* 휴대폰: 엽서를 화면 폭에 가깝게 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.postcard__card {
+  --postcard-u: calc(100cqi / 148);
+  position: relative;
+  width: min(100%, calc((100dvh - var(--space-6xl) * 2) * 1.48));
+  aspect-ratio: 148 / 100;
+  container-type: inline-size;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+.postcard__card > * {
+  position: absolute;
+  margin: var(--space-0);
+}
+.postcard__brand,
+.postcard__url {
+  left: var(--space-0);
+  right: var(--space-0);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-tech);
+  line-height: 1;
+  letter-spacing: var(--tracking-none);
+}
+.postcard__brand {
+  top: calc(var(--postcard-u) * (7 - 2.6 * 0.85));
+  gap: calc(var(--postcard-u) * 1.2);
+  font-size: calc(var(--postcard-u) * 2.6);
+}
+.postcard__star {
+  display: block;
+  width: calc(var(--postcard-u) * 2.6);
+  aspect-ratio: 1;
+  background: var(--color-bg-accent);
+  -webkit-mask: url("images/onsil_star.svg") center / contain no-repeat;
+  mask: url("images/onsil_star.svg") center / contain no-repeat;
+}
+.postcard__url {
+  top: calc(var(--postcard-u) * (94 - 2.1 * 0.85));
+  font-size: calc(var(--postcard-u) * 2.1);
+  color: var(--color-text-secondary);
+}
+.postcard__shot {
+  display: block;
+  object-fit: contain;
+}
+.postcard__meta {
+  font-family: var(--font-sans-kr);
+  font-size: calc(var(--postcard-u) * 2.6);
+  line-height: 1;
+  color: var(--color-text-secondary);
+}
+.postcard__divider {
+  width: var(--border-width-hairline);
+  translate: -50% 0;
+  background: var(--color-border-strong);
+}
+.postcard__line {
+  padding: var(--space-0);
+  border: none;
+  border-bottom: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-none);
+  background: var(--color-clear);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans-kr);
+  font-size: calc(var(--postcard-u) * 4);
+  line-height: 1;
+  outline: none;
+}
+.postcard__line:focus-visible {
+  border-bottom-color: var(--color-border-focus);
+  box-shadow: inset 0 calc(var(--border-width-focus) * -1) 0 var(--color-border-focus);
+}
+.postcard__stamp {
+  display: grid;
+  place-items: center;
+  padding: var(--space-0);
+  border: none;
+  background: var(--color-clear);
+  outline: var(--border-width-hairline) dashed var(--color-border-hairline);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.postcard__stamp:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+  outline-offset: var(--space-2xs);
+}
+.postcard__stamp.has-stamp {
+  outline-color: var(--color-clear);
+}
+.postcard__stamp-art {
+  position: absolute;
+  inset: calc(var(--postcard-u) * -1);
+  width: calc(100% + var(--postcard-u) * 2);
+  height: calc(100% + var(--postcard-u) * 2);
+  pointer-events: none;
+}
+.postcard__stamp-empty {
+  font-family: var(--font-sans-kr);
+  font-size: calc(var(--postcard-u) * 2.6);
+}
+.postcard__stamp.has-stamp .postcard__stamp-empty {
+  visibility: hidden;
+}
+/* 우표 고르기: 모은 식물 목록 */
+.postcard__picker {
+  display: grid;
+  gap: var(--space-sm);
+  width: min(100%, calc((100dvh - var(--space-6xl) * 2) * 1.48));
+}
+.postcard__picker[hidden] {
+  display: none;
+}
+.postcard__picker > p {
+  margin: var(--space-0);
+}
+.postcard__plants {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--space-6xl), 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+.postcard__plant {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-sm) var(--space-0);
+  border: none;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.postcard__plant img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.postcard__plant-name {
+  font: var(--text-tech-label);
+  letter-spacing: var(--tracking-none);
+}
+.postcard__plant[aria-pressed="true"] .postcard__plant-name {
+  text-decoration: underline;
+  text-underline-offset: var(--space-xs);
+}
+.postcard__plant:hover,
+.postcard__plant:focus-visible {
+  background: var(--color-bg-accent-soft);
+}
+.postcard__plant:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-border-focus);
+}
+@media (min-width: 768px) {
+  .postcard__scroll {
+    padding: var(--space-lg);
+  }
+}
