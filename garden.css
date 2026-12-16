@@ -279,15 +279,207 @@
   align-content: start;
   gap: var(--space-xl);
 }
-.garden__readout {
+/* ---------- 환경 다이얼 (상판 모양) ----------
+   바깥 링 화면 온도, 안쪽 링 습도 지수. 노란 띠는 좋아하는 범위, 링 위 별은 지금 값.
+   가운데 숫자는 화면 온도(점 글씨), 그 뒤 큰 별은 자라는 상태: 잘 자람 채움, 느림 연하게, 멈춤 빈 테두리.
+   햇빛을 받는 3초 동안(data-sunlight="on") 다이얼 전체가 가장 밝아진다 */
+.dial {
+  --dial-size: calc(var(--space-6xl) * 3.5);
+  position: relative;
   display: grid;
-  gap: var(--space-xs);
+  justify-items: center;
+  gap: var(--space-sm);
 }
-/* 화면 온도: 점으로 찍은 숫자. 크기는 영어 큰 제목과 같다 */
-.garden__metric {
-  font: var(--text-tech-xl);
+.dial__face {
+  position: relative;
+  width: min(100%, var(--dial-size));
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  container-type: inline-size;
+  transition: box-shadow var(--motion-duration-cinematic) var(--motion-ease-drift);
+}
+.dial__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dial__disc {
+  fill: var(--color-bg-surface-muted);
+  transition: fill var(--motion-duration-cinematic) var(--motion-ease-drift);
+}
+/* 링: 원 둘레를 360으로 두고 12시에서 시작하게 돌린다. 아래 90도는 비운다 */
+.dial__track,
+.dial__band {
+  fill: none;
+  stroke-width: 9;
+  transform: rotate(-90deg);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.dial__track {
+  stroke: var(--color-bg-canvas);
+  stroke-dasharray: 270 90;
+  stroke-dashoffset: -225;
+}
+.dial__band {
+  stroke: var(--scene-signal);
+  stroke-dasharray: 0 360;
+}
+.dial__tick {
+  fill: var(--color-text-secondary);
+  font-family: var(--font-mono);
+}
+/* 자라는 상태 별 */
+.dial__grow {
+  fill: var(--scene-signal);
+  stroke: var(--color-clear);
+  stroke-width: var(--border-width-focus);
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill var(--motion-duration-slow) var(--motion-ease-standard),
+    stroke var(--motion-duration-slow) var(--motion-ease-standard);
+}
+.dial[data-growth="slow"] .dial__grow {
+  fill: var(--color-bg-accent-soft);
+}
+.dial[data-growth="stop"] .dial__grow {
+  fill: var(--color-clear);
+  stroke: var(--color-text-primary);
+}
+/* 지금 값: 링 위 별. 값이 바뀌면 원을 따라 부드럽게 옮겨 간다 */
+.dial__mark {
+  fill: var(--color-text-primary);
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform var(--motion-duration-cinematic) var(--motion-ease-standard);
+}
+.dial[data-missing] .dial__mark {
+  visibility: hidden;
+}
+.dial__value {
+  position: absolute;
+  inset: var(--space-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-0);
   font-family: var(--font-dot);
+  font-size: 17cqi;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.dial__unit {
+  font-size: 0.4em;
+  align-self: flex-start;
+  margin-top: 40cqi;
+}
+.dial__real {
+  margin: var(--space-0);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+/* 햇빛 3초: 램프와 같은 때 다이얼 전체가 가장 밝게 */
+.screen[data-sunlight="on"] .dial__face {
+  box-shadow: var(--effect-glow-lime);
+  transition-duration: var(--motion-duration-slow);
+}
+.screen[data-sunlight="on"] .dial__disc {
+  fill: var(--color-bg-accent-soft);
+  transition-duration: var(--motion-duration-slow);
+}
+.screen[data-sunlight="on"] .dial__grow {
+  fill: var(--scene-signal);
+}
+/* 램프 아이콘: 연결되면 채움, 끊기면 빈 아이콘. 올리거나 누르면 마지막 받은 시간이 작게 */
+.dial__lamp {
+  position: absolute;
+  top: var(--space-0);
+  right: var(--space-0);
+  z-index: var(--layer-ui);
+  display: grid;
+  place-items: center;
+  width: var(--hit-area-min);
+  height: var(--hit-area-min);
+  padding: var(--space-0);
+  border: none;
+  background: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.dial__lamp-icon {
+  width: calc(var(--icon-size) * 1.5);
+  height: calc(var(--icon-size) * 1.5);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dial__lamp[data-on="on"] .dial__lamp-icon :is(ellipse, path:not(.dial__lamp-stand)) {
+  fill: var(--scene-signal);
+}
+.dial__lamp-time {
+  position: absolute;
+  top: var(--hit-area-min);
+  right: var(--space-0);
+  z-index: var(--layer-ui);
+  margin: var(--space-0);
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-duration-fast) var(--motion-ease-standard),
+    visibility var(--motion-duration-fast);
+}
+.dial__lamp:hover + .dial__lamp-time,
+.dial__lamp:focus-visible + .dial__lamp-time,
+.dial__lamp[aria-expanded="true"] + .dial__lamp-time {
+  opacity: 1;
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial__face,
+  .dial__disc,
+  .dial__grow,
+  .dial__mark,
+  .dial__lamp-time {
+    transition: none;
+  }
+}
+
+/* 성장 단계 아이콘: 지금 단계만 진하게 */
+.stage-icons {
+  display: flex;
+  gap: var(--space-md);
+  margin: var(--space-xs) var(--space-0) var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+.stage-icons__item {
+  display: grid;
+  color: var(--color-text-secondary);
+  opacity: 0.4;
+}
+.stage-icons__item[aria-current="step"] {
+  color: var(--color-text-primary);
+  opacity: 1;
+}
+.stage-icons__item svg {
+  width: calc(var(--icon-size) * 1.75);
+  height: calc(var(--icon-size) * 1.75);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.stage-icons__item[aria-current="step"] svg {
+  stroke-width: 2;
 }
 /* 묶음 사이는 선 없이 여백(--space-xl)으로만 나눈다 */
 .garden__group {
@@ -320,14 +512,6 @@
 .garden__group[data-sync="on"] .garden__state {
   background: var(--color-bg-accent);
   color: var(--color-text-on-accent);
-}
-.garden__stages {
-  margin-top: var(--space-xl);
-  grid-template-columns: repeat(var(--stage-count, 3), minmax(var(--space-0), 1fr));
-}
-/* 단계 번호와 영어 이름은 로고와 같은 Michroma. 크기는 원래 글자 크기 그대로 */
-.garden__stages li > span {
-  font-family: var(--font-tech);
 }
 @media (min-width: 1280px) {
   .garden__grid {

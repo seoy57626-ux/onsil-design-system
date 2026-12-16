@@ -871,6 +871,8 @@
     modeLink: $("[data-mode-link]"),
     sun: $("[data-sun]"),
     vlamp: $("[data-vlamp]"),
+    dial: $("[data-dial]"),
+    dialLamp: $("[data-dial-lamp]"),
   };
   const plantView = createPlantView($("[data-plant-box]"));
   let lampNote = "9600bps, 크롬에서 연결";
@@ -914,6 +916,14 @@
     return hint ? `${base}, ${hint}` : base;
   }
 
+  // 다이얼 가운데 별: 잘 자람(채움), 느림(연하게), 멈춤(빈 테두리). 문구(noteFor)와 같은 기준입니다
+  function growthState(pot) {
+    if (isDone(pot)) return "good";
+    if (pot.waiting || !pot.ticks) return "stop";
+    const s = pot.score;
+    return s >= 0.75 ? "good" : s >= CONFIG.growth.growFrom ? "slow" : "stop";
+  }
+
   function render(e) {
     // 환경 값
     const dash = e.missing;
@@ -945,6 +955,7 @@
     const help = e.fromSensor ? "램프 센서 값 사용 중" : "램프가 없을 때 쓰는 값";
     out("temp-help", e.auto ? "자동 테스트로 온도 움직이는 중" : help);
     renderSync(e);
+    renderDial(e);
     els.temp.setAttribute("aria-valuetext", `실제 ${e.realT.toFixed(1)}°C, 화면 ${e.screenT.toFixed(1)}°C`);
     els.hum.setAttribute("aria-valuetext", `${Math.round(e.h)}%, 습도 지수 ${Math.round(e.hIdx)}`);
     els.demo.setAttribute("aria-pressed", String(state.demo));
@@ -964,6 +975,7 @@
     out("plant-time", clock(pot.seconds));
     out("plant-title", v ? `${v.name} ${stageName}` : stageName);
     out("plant-note", noteFor(pot, e));
+    els.dial.dataset.growth = growthState(pot);
 
     const pct = Math.floor(pot.gauge * 100);
     out("gauge-num", `${pct}%`);
@@ -991,36 +1003,95 @@
     }
   }
 
-  // 성장 단계 표에 보이는 영어 이름. 단계 이름(새싹, 자람 등)은 그대로 두고 표에서만 바꿔 씁니다
-  const STEP_EN = { 새싹: "Sprout", 자람: "Grow", 성장: "Grow", 꽃: "Bloom", 열매: "Fruit", 완성: "Finish" };
+  // 성장 단계 아이콘 (24 칸 선 그림). 단계 이름(새싹, 자람 등)은 그대로 두고 아이콘만 고릅니다
+  const STEP_ICON = {
+    sprout:
+      '<path d="M12 21V13"/><path d="M12 14C12 10.5 9.5 8.5 6 8.5C6 12 8.5 14 12 14Z"/><path d="M12 13C12 9.5 14.5 7.5 18 7.5C18 11 15.5 13 12 13Z"/>',
+    grow:
+      '<path d="M12 21V5"/><path d="M12 17C9 17 7 15 7 12C10 12 12 14 12 17Z"/><path d="M12 13C15 13 17 11 17 8C14 8 12 10 12 13Z"/><path d="M12 9C10 9 8.5 7.5 8.5 5.5C10.5 5.5 12 7 12 9Z"/>',
+    bloom:
+      '<path d="M12 21V12"/><circle cx="12" cy="7.5" r="1.6"/><circle cx="12" cy="4.2" r="1.9"/><circle cx="15.2" cy="6.6" r="1.9"/><circle cx="14" cy="10.3" r="1.9"/><circle cx="10" cy="10.3" r="1.9"/><circle cx="8.8" cy="6.6" r="1.9"/>',
+    fruit: '<circle cx="12" cy="14.5" r="6"/><path d="M12 8.5V6"/><path d="M12 6.5C12 4.5 13.8 3 16.5 3C16.5 5 14.7 6.5 12 6.5Z"/>',
+    done:
+      '<path d="M7 15H17L15.8 21H8.2Z"/><path d="M12 15V8"/><path d="M12 11C9.5 11 8 9.5 8 7C10.5 7 12 8.5 12 11Z"/><path d="M12 10C14.5 10 16 8.5 16 6C13.5 6 12 7.5 12 10Z"/>',
+  };
+  const STEP_KIND = { 새싹: "sprout", 자람: "grow", 성장: "grow", 꽃: "bloom", 열매: "fruit", 완성: "done" };
 
-  // 성장 단계 표. 레몬처럼 단계가 많은 품종이면 칸이 늘어납니다.
+  // 성장 단계 아이콘. 레몬처럼 단계가 많은 품종이면 아이콘이 늘어납니다. 지금 단계만 진하게
   function renderSteps(names, current) {
     const ol = els.steps;
     if (ol.dataset.names !== names.join("|")) {
       ol.dataset.names = names.join("|");
-      ol.style.setProperty("--stage-count", names.length);
       ol.innerHTML = "";
-      names.forEach((name, i) => {
+      names.forEach((name) => {
         const li = document.createElement("li");
-        li.innerHTML = `<span class="t-mono-s">${pad2(i + 1)}</span><span class="t-body-s"></span>`;
-        li.lastChild.textContent = STEP_EN[name] || name;
-        if (STEP_EN[name]) li.lastChild.lang = "en";
+        li.className = "stage-icons__item";
+        li.title = name;
+        li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${STEP_ICON[STEP_KIND[name] || "grow"]}</svg><span class="sr-only"></span>`;
+        li.lastChild.textContent = name;
         ol.append(li);
       });
     }
-    [...ol.children].forEach((li, i) => li.setAttribute("aria-current", String(i + 1 === current)));
+    [...ol.children].forEach((li, i) => {
+      if (i + 1 === current) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+  }
+
+  /* ---------- 환경 다이얼 ----------
+     바깥 링 화면 온도(27~32°C), 안쪽 링 습도 지수(0~100). 링은 아래가 트인 270도.
+     좋아하는 범위는 노란 띠, 지금 값은 링 위의 별. 값을 보여 주기만 하고 점수 계산은 하지 않습니다 */
+  const DIAL = { start: -135, span: 270 }; // 12시에서 시계 방향 각도
+  const dialAngle = (q) => DIAL.start + DIAL.span * clamp(q, 0, 1);
+  const tempQ = (t) => (t - CONFIG.temp.screenMin) / (CONFIG.temp.screenMax - CONFIG.temp.screenMin);
+  const dialBand = (key) => els.dial.querySelector(`[data-dial-band="${key}"]`);
+  const dialMark = (key) => els.dial.querySelector(`[data-dial-mark="${key}"]`);
+
+  // 좋아하는 범위. 점수 규칙(SCORE, hintFor)과 같은 범위입니다.
+  // 습도: 분재는 hum 범위, 열대는 습할수록 좋음(지수 60 미만이면 "습도가 낮음"), 열매는 습도와 상관없음
+  function likedRanges(cat, variety) {
+    const c = CONFIG.categories[cat];
+    const v = variety && CONFIG.varieties[variety];
+    return { temp: (v && v.temp) || c.temp, hum: c.hum || (cat === "tropical" ? [60, 100] : [0, 100]) };
+  }
+
+  // 링 위 띠: lo~hi (0~1). 원은 pathLength 360, CSS로 12시에서 시작하게 돌려 둡니다
+  function setBand(el, lo, hi) {
+    const a = (dialAngle(lo) + 360) % 360;
+    const len = DIAL.span * (clamp(hi, 0, 1) - clamp(lo, 0, 1));
+    el.style.strokeDasharray = `${len} ${360 - len}`;
+    el.style.strokeDashoffset = String(-a);
+  }
+
+  function renderDial(e) {
+    els.dial.toggleAttribute("data-missing", Boolean(e.missing));
+    dialMark("temp").style.transform = `rotate(${dialAngle(tempQ(e.screenT)).toFixed(2)}deg)`;
+    dialMark("hum").style.transform = `rotate(${dialAngle(e.hIdx / 100).toFixed(2)}deg)`;
+    const pot = state.pot;
+    const L = pot && likedRanges(pot.cat, pot.variety);
+    const now = e.missing ? "받은 값 없음" : `화면 ${e.screenT.toFixed(1)}°C, 습도 지수 ${Math.round(e.hIdx)}`;
+    out("dial-sr", L ? `${now}. 좋아하는 범위 화면 ${L.temp[0]}~${L.temp[1]}°C, 습도 지수 ${L.hum[0]}~${L.hum[1]}` : now);
+  }
+
+  // 램프 아이콘: 연결되면 채움, 끊기면 빈 아이콘. 올리거나 누르면 마지막 받은 시간
+  function renderLampIcon() {
+    const receive = state.mode === "receive";
+    const r = state.remote;
+    const on = receive ? r.status === "live" && !r.error : state.sensor.connected;
+    const at = receive ? (r.t == null ? 0 : r.at) : state.sensor.at;
+    els.dialLamp.dataset.on = on ? "on" : "off";
+    out("dial-lamp", on ? "램프 연결됨" : "램프 끊김");
+    out("dial-lamp-time", at ? `마지막 받음 ${timeOf(at)} ${ago(at)}` : "받은 값 없음");
   }
 
   // 품종이 갈려서 좋아하는 범위가 바뀌면 다시 그립니다
   function renderLikes(cat, variety) {
-    const box = $('[data-out="likes"]');
     const key = `${cat}/${variety || ""}`;
-    if (box.dataset.key === key) return;
-    box.dataset.key = key;
-    const c = CONFIG.categories[cat];
-    const v = variety && CONFIG.varieties[variety];
-    box.textContent = [...((v && v.likes) || c.likes), c.speedName].join(", ");
+    if (els.dial.dataset.likes === key) return;
+    els.dial.dataset.likes = key;
+    const L = likedRanges(cat, variety);
+    setBand(dialBand("temp"), tempQ(L.temp[0]), tempQ(L.temp[1]));
+    setBand(dialBand("hum"), L.hum[0] / 100, L.hum[1] / 100);
   }
 
   /* ---------- 화면 전환 ---------- */
@@ -1788,6 +1859,7 @@
   };
 
   function renderSync(e) {
+    renderLampIcon();
     if (state.mode === "receive") {
       const r = state.remote;
       const live = r.status === "live";
@@ -2121,6 +2193,11 @@
   const TEST = PARAMS.get("test") === "1";
   document.querySelectorAll("[data-test-only]").forEach((el) => (el.hidden = !TEST));
   els.sun.addEventListener("click", giveSun);
+  // 램프 아이콘: 누르면 마지막 받은 시간을 보였다 숨긴다 (마우스를 올려도 보인다)
+  els.dialLamp.addEventListener("click", () => {
+    const open = els.dialLamp.getAttribute("aria-expanded") !== "true";
+    els.dialLamp.setAttribute("aria-expanded", String(open));
+  });
   els.vlamp.addEventListener("click", () => {
     if (!TEST || state.sensor.connected) return renderVlamp(); // 진짜 램프가 있으면 켜지 않습니다
     state.vlamp.on = !state.vlamp.on;
