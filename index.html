@@ -11,7 +11,7 @@
       href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Michroma&family=Bitcount+Prop+Single&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css?v=pour1" />
+    <link rel="stylesheet" href="style.css?v=rain2" />
     <link rel="stylesheet" href="garden.css?v=ds1" />
     <script>
       // 첫 화면 인트로(가운데 기둥에서 전체 화면으로)를 그리기 전에 가려 둔다. 모션 줄이기면 하지 않는다.
@@ -36,7 +36,7 @@
 
     <main id="top">
       <!-- A. Hero: 불 켜진 램프가 돌며 아래에서 올라오고, 큰 원 위의 이름이 스크롤 따라 지나간다 (hero-motion.js) -->
-      <section class="hero" aria-labelledby="hero-title" data-hero data-sunfall-pin="0.4">
+      <section class="hero" aria-labelledby="hero-title" data-hero>
         <figure class="hero__lamp" id="lamp3d" data-showcase aria-label="불이 켜진 램프 3D 장면. 스크롤하면 램프가 한 바퀴 돈다.">
           <canvas class="lamp3d__canvas" aria-hidden="true"></canvas>
         </figure>
@@ -50,11 +50,12 @@
           </div>
         </div>
       </section>
-      <!-- A1. 해에서 햇빛이 쏟아진다: 원판이 램프에 얹힌 뒤 고정된 채 별 구멍에서 별이 쏟아진다 (star-fall.js).
-           별은 화면 전체 캔버스 하나에 그린다. 섹션 글자보다 아래 층, 문장보다 아래 층 -->
-      <section class="sunfall" data-sunfall aria-label="The sun spills its light">
+      <!-- A1. 해에서 햇빛이 쏟아진다: 상판이 얹힌 뒤 별 구멍에서 별이 하나둘 빠져나오고,
+           이어지는 어두운 구간에는 별이 시간에 따라 은은하게 계속 내린다 (star-fall.js).
+           별은 화면 캔버스 하나에 그린다. 문구보다 아래 층 -->
+      <section class="sunfall" data-sunfall aria-labelledby="sunfall-line">
         <canvas class="sunfall__canvas" aria-hidden="true"></canvas>
-        <p class="sunfall__line" lang="en" data-sunfall-line>The sun spills its light</p>
+        <p class="sunfall__line" id="sunfall-line" lang="en" data-sunfall-line>The sun spills its light.</p>
       </section>
       <!-- 첫 화면 검정이 다음 섹션 바탕색으로: 가운데부터 둥글게 밝아진다 -->
       <div class="hero-fade" aria-hidden="true"></div>
@@ -314,10 +315,10 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
     <script src="lamp-scene.js?v=pour1" defer></script>
-    <script src="hero-motion.js?v=pour1" defer></script>
+    <script src="hero-motion.js?v=rain1" defer></script>
     <script src="nav-current.js?v=dark1" defer></script>
-    <script src="feature-motion.js?v=pour1" defer></script>
-    <script src="star-fall.js?v=pour1" defer></script>
+    <script src="feature-motion.js?v=rain1" defer></script>
+    <script src="star-fall.js?v=rain2" defer></script>
     <script src="ds.js?v=ds1" defer></script>
   </body>
 </html>

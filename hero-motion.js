@@ -5,8 +5,6 @@
       가운데로 올라온다 (scrub, power1.inOut). 화면 아래에 크게 걸친 상판과 그 위 이름이 함께 돌다가,
       후반에 이름은 원을 따라 화면 밖으로 나가고 상판은 작아지며 누워 램프 위 제자리에 얹힌다
    4) 마우스: 램프가 0.6초 늦게 따라 기운다 (quickTo, power3)
-   5) 햇빛: 원판이 얹힌 뒤에도 고정 길이의 0.4배(data-sunfall-pin) 동안 더 고정한다. 그동안 별이 쏟아진다 (star-fall.js).
-      타임라인 끝에 같은 비율의 빈 구간을 붙여 1~3의 스크롤 위치는 그대로다.
    휴대폰도 데스크톱과 같은 순서로 하고, 원판 크기와 고정 길이만 세로 화면에 맞춘다. 4는 마우스가 있을 때만.
    모션 줄이기에서는 1~4를 하지 않는다. */
 (function () {
@@ -73,12 +71,10 @@
     hero.classList.add("is-wheel");
     // 고정 길이 = 화면 폭 3배. 세로로 긴 휴대폰은 첫 화면 높이 3배 (주소창과 상관없는 높이)
     const dist = () => Math.max(3 * innerWidth, 3 * hero.clientHeight);
-    // 원판이 얹힌 뒤 더 고정하는 비율 (햇빛이 쏟아지는 장면)
-    const sunPin = parseFloat(hero.dataset.sunfallPin) || 0;
     const trigger = {
       trigger: hero,
       start: () => `top ${navHeight()}px`,
-      end: () => `+=${dist() * (1 + sunPin)}`,
+      end: () => `+=${dist()}`,
       scrub: true,
       invalidateOnRefresh: true,
     };
@@ -142,8 +138,6 @@
       };
       if (matchMedia("(pointer: fine)").matches) addEventListener("mousemove", onMove);
     }
-    // 5. 빈 구간: 원판이 얹힌 채로 고정 (고정 길이를 늘린 만큼 타임라인도 같은 비율로 늘린다)
-    if (sunPin) tl.to({}, { duration: tl.duration() * sunPin });
     return () => {
       hero.classList.remove("is-wheel");
       ro.disconnect();
