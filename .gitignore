@@ -1,6 +1,7 @@
 # Publish only the Onsil site files
 /*
 !/index.html
+!/favicon.svg
 !/style.css
 !/.nojekyll
 !/.gitignore

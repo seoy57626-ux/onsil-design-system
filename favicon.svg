@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.5 25 25">
+  <!-- 탭 아이콘: 상판 별(images/onsil_star.svg)과 같은 모양.
+       채움은 scene-signal 토큰 값(lime-500 #e3ee06), 테두리는 bg-inverse 토큰 값(neutral-950 #09090b)이라
+       흰 탭과 검정 탭 모두에서 보인다. SVG 아이콘은 CSS 변수를 읽지 못해 값을 그대로 적는다.
+       XML 주석 안에는 하이픈 두 개를 이어 쓸 수 없어 토큰 이름 앞 기호는 뺐다. -->
+  <path d="M11,0 Q12.98,9.02 22,11 Q12.98,12.98 11,22 Q9.02,12.98 0,11 Q9.02,9.02 11,0 Z" fill="#e3ee06" stroke="#09090b" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>
